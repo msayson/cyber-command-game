@@ -12,8 +12,8 @@ export default eventSchema.parse({
     {
       id: 'insist',
       label: 'Insist on the rules',
-      tradeoff: 'The public sees you act. It is a fight, and {partner} pays for it.',
-      result: 'The hospital complies, loudly. Dr. Carrow gives an interview about officials and their gadgets. Sign-ins are protected by Friday, and {partner} spends the following week returning calls that begin with "I thought we were friends".',
+      tradeoff: 'The public sees you act. Hospital staff will lose time to it, and {partner} takes the complaints.',
+      result: 'The hospital complies, loudly. A department head is locked out of scheduling for half a morning, on-call doctors are slow to answer because they cannot sign in, and the help desk queue runs for hours. Sign-ins are protected by Friday. {partner} spends the following week taking the same complaint from one caller after another: you have made our work harder.',
       cause: 'You forced the access rules on a reluctant hospital.',
       effects: [
         { type: 'publicTrust', size: 'medium' },
