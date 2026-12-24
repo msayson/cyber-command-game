@@ -24,9 +24,13 @@ Copy this section into `CLAUDE.md` and `AGENTS.md` during Phase 0.
 
 - Work on one phase at a time. Do not start the next one or add features outside this plan.
 - `src/sim` is pure TypeScript: no React, no DOM, no `Date.now()`, no `Math.random()`.
-- The same seed and choices must always produce the same result.
+- The same seed, choices and content version must always produce the same result.
 - Game text and effects live in `src/content`. Tunable numbers live in `src/sim/balance.ts`.
-- Every event file must pass schema validation. Invalid content fails the build.
+- Event files are plain data with no functions. Follow "Content architecture" below.
+- Every event file must pass validation. Invalid content fails the build.
+- Events never refer to other events. They affect each other only through shared state and facts.
+- Never rename or reuse an event, choice or fact ID once it has been committed.
+- Ask before adding a condition type, effect type or custom handler.
 - Never hide a problem by weakening a test. If the plan is wrong or unclear, stop and ask.
 - Do not edit text marked `status: "final"`. Those lines are human-written.
 - Use fictional organizations and people. Describe attacks at management level, with no working attack instructions.
@@ -44,14 +48,106 @@ Copy this section into `CLAUDE.md` and `AGENTS.md` during Phase 0.
 | Backend, accounts, live AI | None |
 
 ```text
-src/sim/        state, rules, seeded random numbers, balance.ts
-src/content/    events, dialogue, characters, schema
-src/ui/         React screens
-scripts/        sim.ts (balance bots)
+src/sim/              state, rules, director, random streams, balance.ts
+src/sim/handlers/     the few scenes that need custom code
+src/content/events/   one file per event, text included
+src/content/facts.ts  registry of everything the game can remember
+src/content/schema.ts allowed conditions, effects and roles
+src/content/team.ts   teammates, roles and traits
+src/ui/               React screens, with one generic event screen
+scripts/              sim.ts (balance bots), check-content.ts
 tests/          rules tests and browser playthroughs
 ```
 
 Required commands: `npm run dev`, `npm run build`, `npm test`, `npm run e2e`, `npm run sim`, and `npm run check` (types, content, tests and build).
+
+## Content architecture
+
+This format must hold up at hundreds of events, so build it in Phase 1 even though the demo has only 15.
+
+### Events
+
+Each event states when it can appear, who it involves, and what each choice does.
+
+```ts
+export default {
+  id: "leave-cancelled",
+  status: "draft",
+  kind: "story",
+  when: { month: [3, 3], facts: ["junior.in_training"] },
+  cast: { lead: "incidentLead" },
+  text: "...",
+  choices: [
+    {
+      id: "accept",
+      label: "Accept it",
+      effects: [
+        { type: "strain", who: "lead", size: "medium" },
+        { type: "trust", who: "lead", size: "-small" },
+        { type: "remember", fact: "lead.leave_cancelled" },
+      ],
+    },
+    {
+      id: "insist-rest",
+      label: "Make them rest",
+      effects: [
+        { type: "strain", who: "lead", size: "-large" },
+        { type: "trust", who: "lead", size: "medium" },
+      ],
+    },
+  ],
+} satisfies GameEvent;
+```
+
+- **Conditions:** month range, facts present or absent, value above or below a limit, and cooldown.
+- **Effects:** start with `budget`, `publicTrust`, `stress`, `security`, `trust`, `strain`, `skill`, `remember`, `forget`, `schedule` and `end`. Keep the total to about 15. Any effect may carry an `if` condition.
+- **`schedule`** sets a fact after a number of months. This is how consequences return later without one event naming another.
+- **Custom handlers:** only for scenes the format cannot express, such as the resignation. The demo may have at most three.
+
+### Roles
+
+Events ask for a role, and the game casts a teammate: `incidentLead`, `partnerLead`, `junior`, `mostStrained`, `leastTrusted`. In the demo, Steve, Nadia and Tomas fill the first three. Use a character's name only in signature scenes.
+
+### Facts
+
+Declare each fact once in `facts.ts` with an ID, a description and its possible values. Facts about a role are stored against the person cast, so `lead.leave_cancelled` becomes `steve.leave_cancelled`. The final review can read facts and the cause log.
+
+### Effect sizes
+
+Events use sizes, and `balance.ts` sets their values. For trust and strain, start with:
+
+| Size | Value |
+|---|---|
+| small | 5 |
+| medium | 10 |
+| large | 15 |
+| severe | 20 |
+
+Monthly drift, starting values and thresholds also live in `balance.ts`.
+
+### Event director
+
+- **Story events** (`kind: "story"`) play in order in their month when their conditions are met.
+- **Pool events** (`kind: "pool"`) are drawn from those that qualify, using weights and cooldowns.
+- Keep it this simple until the fun test passes.
+
+### Randomness and saves
+
+- Use separate seeded streams for event selection, outcomes and casting, so a new roll in one does not change the others.
+- Each save stores a save version and a content version. Old saves are migrated or refused with a clear message, never loaded silently.
+
+### Content checks
+
+`npm run check` fails on:
+
+- invalid files, duplicate IDs, and unknown facts, roles or effects
+- a fact that is never set, or never read
+- an event whose conditions can never be met
+- more handlers than allowed
+
+### Do not build
+
+A visual event editor, an entity-component system, a database, or an Ink or Yarn Spinner integration.
 
 ## Game design
 
@@ -85,6 +181,8 @@ There is no revenue system in the demo.
 - **Tomas:** promising junior. Eager and anxious. He grows if trusted, and is shaken if blamed.
 
 ### Events (15)
+
+Events 1-12 are story events. Events 13-15 are pool events.
 
 | # | Month | Event | Core choice |
 |---|---|---|---|
@@ -123,6 +221,8 @@ Start at strain 35, trust 40. Clamp both to 0-100.
 
 **He resigns in month 6 if strain is 60 or more, or trust is 20 or less.** Otherwise play 11B.
 
+In event files, write these as effect sizes: 5 is small, 10 medium, 15 large and 20 severe. The monthly changes are rules in `balance.ts`, not events. Store "deputy funded" as a fact.
+
 All other numbers are for the agent to propose in `balance.ts` and tune in Phase 2.
 
 ### Steve's resignation
@@ -151,11 +251,14 @@ Create the project, commands, folders and agent instruction files. Add one place
 
 ### Phase 1: Rules
 
-Build state, turn loop, effects, conditions, cause log, saves and Steve's numbers. Use stub text.
+Build the content architecture, then the state, turn loop, cause log, saves and Steve's numbers. Use stub text for all 15 events.
 
 **Done when:**
 - All six months can be played without the interface.
-- The same seed and choices give identical results.
+- The same seed, choices and content version give identical results.
+- Tests confirm each content check fails on a deliberately bad file.
+- A new pool event can be added with one new file and any new facts it needs, with no rule or interface changes.
+- A test swaps in a different incident lead, and every event except signature scenes still works.
 - Tests cover both 11A and 11B, every resignation response and all three verdicts.
 - A test proves Steve can stay even without a deputy.
 
@@ -168,6 +271,7 @@ Write `npm run sim` to play 10,000 seeded games each with random, cautious, over
 - No strategy is confirmed in more than 80% of games.
 - Every option is taken and every ending is reached.
 - The report flags any choice whose results are worse in every way than another's.
+- The report lists how often each event and choice appears, and flags any that never do.
 
 ### Phase 3: Playable text version
 
@@ -202,6 +306,14 @@ Add an SVG map, sector icons that gain layers as security improves, a consistent
 Wrap the game in Electron, move saves to files and build a Windows installer. If releasing on Steam, add Steamworks and disclose any AI-generated art or story text that players see.
 
 **Done when:** it installs and runs offline on a clean Windows PC.
+
+## Growing past the demo (only after passing Phase 4)
+
+- **Content mix:** about 10% signature scenes written by you, 30% reactive events you edit heavily, and 60% short routine events.
+- **Batches of about 10:** write, validate, run the bots, play, then start the next batch.
+- **Reuse before adding:** bring back an earlier choice before inventing a new standalone incident.
+- **Director upgrades at about 50 events:** pacing between tense and quiet months, limits on repeated themes, and multi-month storylines.
+- **Editing budget:** allow 20-30 minutes of your time per event. At 400 events, that is roughly 130-200 hours.
 
 ## Out of scope for the demo
 
