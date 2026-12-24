@@ -8,7 +8,7 @@ export default eventSchema.parse({
   when: { month: [2, 2] },
   cast: { partner: 'partnerLead' },
   with: 'partner',
-  text: '{partner} closes the door and puts a phone face down on the table. {partner.Subject} has spent the week with hospital managers.\n\n"I can give you the version for the board," {partner.subject} says, "or we can plan what we do about it. There is not time for both before my train."',
+  text: '{partner} closes the door and puts a phone face down on the table. {partner.Subject} has spent the week with hospital managers.\n\n"I can give you the version for the board," {partner.subject} says, "or we can plan what we do about it. There isn\'t time for both before my train."',
   choices: [
     {
       id: 'hear-it',

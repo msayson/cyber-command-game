@@ -14,7 +14,7 @@ export default eventSchema.parse({
       id: 'ask-load',
       label: 'Ask about the workload',
       tradeoff: 'It weighs on you. The team sees you ask.',
-      result: '"It is fine," says {lead}. The pause before it is longer than the last one. {lead.Subject} rinses the cup twice and mentions that {lead.possessive} sister has stopped inviting {lead.object} to things. {partner} is glad somebody asked.',
+      result: '"It\'s fine," says {lead}. The pause before it is longer than the last one. {lead.Subject} rinses the cup twice and mentions that {lead.possessive} sister has stopped inviting {lead.object} to things. {partner} is glad somebody asked.',
       cause: 'You asked {lead} about the workload in month 3.',
       effects: [
         { type: 'stress', size: 'small' },

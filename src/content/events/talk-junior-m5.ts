@@ -8,7 +8,7 @@ export default eventSchema.parse({
   when: { month: [5, 5] },
   cast: { junior: 'junior', tired: 'mostStrained' },
   with: 'junior',
-  text: '{junior} has a message open from a private firm: better pay, no weekends, a chair that adjusts. {junior.Subject} has not replied.\n\n"I suppose I am asking whether there is a future on this team," {junior.subject} says. "Also who would cover." You both look at the rota, and at the most crowded line on it: {tired}.',
+  text: '{junior} has a message open from a private firm: better pay, no weekends, a chair that adjusts. {junior.Subject} has not replied.\n\n"I suppose I\'m asking whether there\'s a future on this team," {junior.subject} says. "Also who would cover." You both look at the rota, and at the most crowded line on it: {tired}.',
   choices: [
     {
       id: 'encourage',

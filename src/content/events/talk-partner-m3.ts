@@ -8,7 +8,7 @@ export default eventSchema.parse({
   when: { month: [3, 3] },
   cast: { partner: 'partnerLead' },
   with: 'partner',
-  text: '{partner} has notes from a school board meeting that ran to half past ten. Parents asked whether their children\'s records were safe. The head teacher looked at {partner}.\n\n"I said we were working on it," {partner.subject} tells you. "I would like to know whether that was true."',
+  text: '{partner} has notes from a school board meeting that ran to half past ten. Parents asked whether their children\'s records were safe. The head teacher looked at {partner}.\n\n"I said we were working on it," {partner.subject} tells you. "I\'d like to know whether that was true."',
   choices: [
     {
       id: 'hear-it',

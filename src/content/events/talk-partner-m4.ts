@@ -8,7 +8,7 @@ export default eventSchema.parse({
   when: { month: [4, 4] },
   cast: { partner: 'partnerLead' },
   with: 'partner',
-  text: '{partner} says the agencies are watching you closely. Two of their directors are old friends of the board chair.\n\n"They are not angry," {partner.subject} says. "They are taking notes. With this lot, that is worse."',
+  text: '{partner} says the agencies are watching you closely. Two of their directors are old friends of the board chair.\n\n"They\'re not angry," {partner.subject} says. "They\'re taking notes. With this lot, that\'s worse."',
   choices: [
     {
       id: 'hear-it',

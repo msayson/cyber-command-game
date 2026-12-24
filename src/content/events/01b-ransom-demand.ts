@@ -7,7 +7,7 @@ export default eventSchema.parse({
   title: 'Should the hospital pay?',
   when: { month: [1, 1] },
   cast: { lead: 'incidentLead', partner: 'partnerLead' },
-  text: 'Noon. The group behind the attack has named its price and added a threat: pay, or the patient records it copied go online.\n\nThe FBI advises against paying and says it guarantees nothing. Paying a group under US sanctions can also break the law, and nobody can yet say who this group is. The backups look usable, but restoring from them will take weeks.\n\nThe chief executive closes the office door. "It is our hospital and it will be our decision," she says. "But you are supposed to have seen these before. What would you do?"',
+  text: 'Noon. The group behind the attack has named its price and added a threat: pay, or the patient records it copied go online.\n\nThe FBI advises against paying and says it guarantees nothing. Paying a group under US sanctions can also break the law, and nobody can yet say who this group is. The backups look usable, but restoring from them will take weeks.\n\nThe chief executive closes the office door. "It\'s our hospital and it\'ll be our decision," she says. "But you\'re supposed to have seen these before. What would you do?"',
   choices: [
     {
       id: 'advise-against',

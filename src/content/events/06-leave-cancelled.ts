@@ -7,7 +7,7 @@ export default eventSchema.parse({
   title: 'Leave cancelled',
   when: { month: [3, 3], facts: ['junior.in_training'] },
   cast: { lead: 'incidentLead', junior: 'junior' },
-  text: 'With {junior} away, the rota only works if somebody gives something up. {lead} has already decided who. A week of leave, booked in January, is now a line through a calendar.\n\nYou find out from the calendar, not from {lead.object}. When you ask, {lead.subject} shrugs. "It was only a week at my sister\'s. She is used to it."\n\nAccepting solves your problem today. {lead.Subject} would not call it a sacrifice, and would not thank you for calling it one.',
+  text: 'With {junior} away, the rota only works if somebody gives something up. {lead} has already decided who. A week of leave, booked in January, is now a line through a calendar.\n\nYou find out from the calendar, not from {lead.object}. When you ask, {lead.subject} shrugs. "It was only a week at my sister\'s. She\'s used to it."\n\nAccepting solves your problem today. {lead.Subject} would not call it a sacrifice, and would not thank you for calling it one.',
   choices: [
     {
       id: 'accept',
