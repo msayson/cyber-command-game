@@ -83,7 +83,8 @@ describe('event 9', () => {
     const level = (response: string) => play({
       budget: 30,
       setup: (state) => { state.sectors.schools.level = 2 },
-      picks: { 'fund-two-of-three': 'hospitals-deputy', 'gap-hit-schools': response },
+      // The two shortage events are kept away from the schools.
+      picks: { 'fund-two-of-three': 'hospitals-deputy', 'gap-hit-schools': response, 'supplier-outage': 'borrow-agency-cover', 'gateway-flaw': 'leave-agencies' },
     }).state.sectors.schools.level
     expect(level('handle-in-house')).toBe(1)
     expect(level('outside-help')).toBe(3)
@@ -119,7 +120,9 @@ function toResignation({ trust = 30, stress = 45, budget = 10 } = {}) {
 
 function respond(state: GameState, ...responses: string[]) {
   const answers = [...responses]
-  playMonth(state, events, { choose: (item, choiceIds) => (item.handler === 'resignation' ? answers.shift() : choiceIds[0]), converse: () => undefined })
+  // The board-week choice also falls in month 6; these tests look at the resignation alone.
+  const others = events.filter((item) => item.id !== 'board-week')
+  playMonth(state, others, { choose: (item, choiceIds) => (item.handler === 'resignation' ? answers.shift() : choiceIds[0]), converse: () => undefined })
   return state
 }
 
@@ -228,22 +231,34 @@ describe('final review', () => {
   const reviewState = (changes: (state: GameState) => void) => {
     const state = createInitialState(1)
     for (const sector of Object.values(state.sectors)) sector.level = 2
-    state.publicTrust = 60
+    state.publicTrust = 65
     changes(state)
     return state
   }
 
+  const teamAt = (trust: number) => (state: GameState) => {
+    for (const mate of Object.values(state.teammates)) mate.trust = trust
+  }
+  const exposed = (...ids: ('schools' | 'agencies')[]) => (state: GameState) => {
+    for (const id of ids) state.sectors[id].level = 1
+  }
+
   test.each([
     ['confirmed', () => {}],
-    ['extended', (state: GameState) => { state.publicTrust = 59 }],
-    ['extended', (state: GameState) => { state.sectors.schools.level = 1 }],
+    // One sector can be lost to a shortage without it counting against the player.
+    ['confirmed', exposed('schools')],
+    ['extended', (state: GameState) => { state.publicTrust = 64 }],
+    ['extended', exposed('schools', 'agencies')],
     ['extended', (state: GameState) => { state.teammates.steve.left = true }],
-    // Average team trust: 45 is enough to be confirmed, just under it is not.
-    ['confirmed', (state: GameState) => { for (const mate of Object.values(state.teammates)) mate.trust = 45 }],
-    ['extended', (state: GameState) => { for (const mate of Object.values(state.teammates)) mate.trust = 45; state.teammates.tomas.trust = 44 }],
+    ['confirmed', teamAt(45)],
+    ['extended', teamAt(44)],
+    ['confirmed', (state: GameState) => { state.teammates.nadia.strain = 59 }],
+    ['extended', (state: GameState) => { state.teammates.nadia.strain = 60 }],
     ['fired', (state: GameState) => { state.publicTrust = 29 }],
-    ['fired', (state: GameState) => { state.publicTrust = 44; state.sectors.schools.level = 1 }],
-    ['fired', (state: GameState) => { state.sectors.schools.level = 1; state.teammates.steve.left = true }],
+    ['fired', (state: GameState) => { state.publicTrust = 44; exposed('schools', 'agencies')(state) }],
+    ['fired', (state: GameState) => { exposed('schools', 'agencies')(state); state.teammates.steve.left = true }],
+    // A team that is both worn out and unconvinced ends the job by itself.
+    ['fired', (state: GameState) => { teamAt(44)(state); state.teammates.nadia.strain = 60 }],
   ])('%s', (expected, changes) => {
     expect(verdict(reviewState(changes))).toBe(expected)
   })
@@ -339,4 +354,51 @@ describe('the ransom question', () => {
     applyChoice(state, item, item.choices.find((option) => option.id === answer)!)
     expect(state.teammates.steve).toEqual(before)
   })
+})
+
+describe.each([
+  ['supplier-outage', 3],
+  ['gateway-flaw', 4],
+])('%s: not enough to go round', (id, month) => {
+  const item = byId(id)
+  const stateAt = (level: number) => {
+    const state = createInitialState(1)
+    state.month = month
+    for (const sector of Object.values(state.sectors)) sector.level = level
+    return state
+  }
+  const total = (state: GameState) => Object.values(state.sectors).reduce((sum, sector) => sum + sector.level, 0)
+
+  test(`plays in month ${month}`, () => {
+    const { state } = play()
+    expect(state.causes.find((cause) => cause.eventId === id)?.month).toBe(month)
+  })
+
+  test.each(item?.choices.map((option) => option.id) ?? ['missing'])('%s leaves exactly one sector worse off', (answer) => {
+    const state = stateAt(2)
+    const lead = structuredClone(state.teammates.steve)
+    applyChoice(state, item, item.choices.find((option) => option.id === answer)!)
+    expect(total(state)).toBe(5)
+    expect(state.teammates.steve).toEqual(lead)
+    expect(state.budget).toBe(10)
+  })
+
+  test.each(item?.choices.map((option) => option.id) ?? ['missing'])('%s costs public trust when the sector cannot fall further', (answer) => {
+    const exposed = stateAt(1)
+    const patchy = stateAt(2)
+    for (const state of [exposed, patchy]) applyChoice(state, item, item.choices.find((option) => option.id === answer)!)
+    expect(exposed.publicTrust).toBe(patchy.publicTrust - 5)
+  })
+})
+
+test('an untrained junior\'s shaky fix on the gateway flaw is noticed', () => {
+  const item = byId('gateway-flaw')
+  const publicTrust = (response: number) => {
+    const state = createInitialState(1)
+    for (const sector of Object.values(state.sectors)) sector.level = 2
+    state.teammates.tomas.skill.response = response
+    applyChoice(state, item, item.choices[0])
+    return state.publicTrust
+  }
+  expect(publicTrust(2)).toBe(publicTrust(3) - 5)
 })

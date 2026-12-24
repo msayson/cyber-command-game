@@ -11,7 +11,7 @@ import {
   type GameState,
 } from '../src/sim'
 
-export const strategies = ['random', 'cautious', 'overwork-lead', 'protect-lead', 'neglect-people'] as const
+export const strategies = ['random', 'cautious', 'overwork-lead', 'protect-lead', 'protect-team', 'neglect-people'] as const
 export type Strategy = (typeof strategies)[number]
 
 /** How much a strategy likes the state a choice leads to. Higher is better. */
@@ -24,6 +24,11 @@ const scores: Record<Exclude<Strategy, 'random'>, (state: GameState) => number> 
     const lead = state.teammates[state.roles.incidentLead]
     return lead.trust - lead.strain + (state.facts.deputy_funded ? 30 : 0)
   },
+  // Looks after the whole team while still minding the public.
+  'protect-team': (state) => state.publicTrust + teammateIds.reduce((sum, id) => {
+    const { trust, strain, left } = state.teammates[id]
+    return sum + (left ? -200 : trust - strain)
+  }, state.facts.deputy_funded ? 30 : 0),
   'neglect-people': (state) => teammateIds.reduce(
     (sum, id) => sum + state.teammates[id].strain - state.teammates[id].trust, state.stress),
 }

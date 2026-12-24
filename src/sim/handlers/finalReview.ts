@@ -16,14 +16,18 @@ export function revealSectors(state: GameState): void {
 
 export function verdict(state: GameState): Verdict {
   const { review } = balance
-  const weakSector = sectorIds.some((id) => state.sectors[id].level <= 1)
-  const someoneLeft = teammateIds.some((id) => state.teammates[id].left)
-  const problems = [state.publicTrust < review.weakBelowPublicTrust, weakSector, someoneLeft].filter(Boolean).length
+  const team = teammateIds.map((id) => state.teammates[id])
+  const exposed = sectorIds.filter((id) => state.sectors[id].level <= 1).length
+  const tooExposed = exposed > review.exposedSectorsAllowed
+  const someoneLeft = team.some((mate) => mate.left)
+  const teamBehind = team.reduce((sum, mate) => sum + mate.trust, 0) / team.length >= review.confirmedAtTeamTrust
+  const nearBreaking = team.some((mate) => !mate.left && mate.strain >= review.nearBreakingStrain)
+  const problems = [
+    state.publicTrust < review.weakBelowPublicTrust, tooExposed, someoneLeft, !teamBehind, nearBreaking,
+  ].filter(Boolean).length
 
   if (state.publicTrust < review.firedBelowPublicTrust || problems >= 2) return 'fired'
-  const teamTrust = teammateIds.reduce((sum, id) => sum + state.teammates[id].trust, 0) / teammateIds.length
-  const teamBehind = teamTrust >= review.confirmedAtTeamTrust
-  if (state.publicTrust >= review.confirmedAtPublicTrust && teamBehind && !weakSector && !someoneLeft) return 'confirmed'
+  if (state.publicTrust >= review.confirmedAtPublicTrust && problems === 0) return 'confirmed'
   return 'extended'
 }
 

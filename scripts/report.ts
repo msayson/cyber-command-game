@@ -2,6 +2,7 @@ import type { GameEvent } from '../src/content/schema'
 import {
   advanceMonth,
   availableChoiceIds,
+  balance,
   createInitialState,
   playMonth,
   sectorIds,
@@ -17,6 +18,8 @@ export interface StrategyReport {
   games: number
   resigned: number
   stressed: number
+  /** Games where someone still on the team ends stretched or worse, or nobody is left to be. */
+  stretched: number
   verdicts: Record<Verdict, number>
   /** Games where outside help came up, and how many of those could not afford it. */
   gapHits: number
@@ -93,7 +96,7 @@ export function buildReport(events: GameEvent[], contentVersion: string, games: 
 
   for (const strategy of strategies) {
     const totals: StrategyReport = {
-      games, resigned: 0, stressed: 0, gapHits: 0, helpUnaffordable: 0,
+      games, resigned: 0, stressed: 0, stretched: 0, gapHits: 0, helpUnaffordable: 0,
       verdicts: { confirmed: 0, extended: 0, fired: 0 },
       noDeputy: Array.from({ length: 7 }, () => ({ games: 0, resigned: 0 })),
     }
@@ -131,6 +134,8 @@ export function buildReport(events: GameEvent[], contentVersion: string, games: 
       const resigned = Boolean(state.facts[`${state.roles.incidentLead}.resigning`])
       totals.resigned += Number(resigned)
       totals.stressed += Number(peakStress >= stressLine)
+      const staff = teammateIds.map((id) => state.teammates[id]).filter((mate) => !mate.left)
+      totals.stretched += Number(staff.length === 0 || staff.some((mate) => mate.strain >= balance.display.strain[0]))
       totals.verdicts[verdict(state)] += 1
       if (!state.facts.deputy_funded) {
         const row = totals.noDeputy[goodCalls(state)]
@@ -169,6 +174,10 @@ export function targets(report: Report): Target[] {
   const confirmedShare = (name: Strategy) => share(report.strategies[name].verdicts.confirmed, report.strategies[name].games)
   const neglect = confirmedShare('neglect-people')
   const caring = confirmedShare('protect-lead')
+  const team = confirmedShare('protect-team')
+  const others = Math.max(...strategies.filter((name) => name !== 'protect-team').map(confirmedShare))
+  const firedShare = (name: Strategy) => share(report.strategies[name].verdicts.fired, report.strategies[name].games)
+  const rested = strategies.reduce((sum, name) => sum + report.strategies[name].games - report.strategies[name].stretched, 0)
   const never = [...Object.entries(report.events), ...Object.entries(report.choices)].filter(([, count]) => count === 0)
   const verdicts = (['confirmed', 'extended', 'fired'] as const)
     .filter((name) => strategies.some((strategy) => report.strategies[strategy].verdicts[name] > 0))
@@ -180,6 +189,10 @@ export function targets(report: Report): Target[] {
     { name: 'Random play: stress reaches 70 in 5-20%', value: percent(stressed), met: stressed >= 0.05 && stressed <= 0.2 },
     { name: 'No strategy confirmed more than 80%', value: `highest ${percent(confirmed)}`, met: confirmed <= 0.8 },
     { name: 'Neglecting people is confirmed less often than protecting the lead', value: `${percent(neglect)} against ${percent(caring)}`, met: neglect < caring },
+    { name: 'Protecting the whole team is confirmed most often', value: `${percent(team)} against at most ${percent(others)}`, met: team > others },
+    { name: 'Protecting the whole team is fired less often than random play', value: `${percent(firedShare('protect-team'))} against ${percent(firedShare('random'))}`, met: firedShare('protect-team') < firedShare('random') },
+    { name: 'Neglecting people is fired more often than random play', value: `${percent(firedShare('neglect-people'))} against ${percent(firedShare('random'))}`, met: firedShare('neglect-people') > firedShare('random') },
+    { name: 'Every game ends with someone stretched', value: rested === 0 ? 'all games' : `${rested} games without`, met: rested === 0 },
     { name: 'Outside help affordable in at least 75% of random games', value: percent(1 - unaffordable), met: unaffordable <= 0.25 },
     { name: 'Every event and option appears', value: never.map(([key]) => key).join(', ') || 'all', met: never.length === 0 },
     { name: 'Every verdict is reached', value: verdicts.join(', '), met: verdicts.length === 3 },

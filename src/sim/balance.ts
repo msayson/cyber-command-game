@@ -42,9 +42,13 @@ export const balance = {
   review: {
     firedBelowPublicTrust: 30,
     weakBelowPublicTrust: 45,
-    confirmedAtPublicTrust: 60,
+    confirmedAtPublicTrust: 65,
     // Average across the team, so neglecting people can't end in confirmation.
     confirmedAtTeamTrust: 45,
+    // Shortages force one sector to slip, so one exposed sector is not the player's failure.
+    exposedSectorsAllowed: 1,
+    // Anyone still here with this much strain is near breaking.
+    nearBreakingStrain: 60,
     quotedCauses: 3,
   },
   // How much one point of each effect counts when the final review ranks choices.

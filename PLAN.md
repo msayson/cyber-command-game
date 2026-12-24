@@ -248,13 +248,13 @@ Stress belongs to the player and strain to teammates. These rules apply to every
 - **Nadia:** runs partner relations. Warm and politically sharp. She tells you what partners really think.
 - **Tomas:** promising junior. Eager and anxious. He grows if trusted, and is shaken if blamed.
 
-### Events (15)
+### Events (18)
 
 Event 1 has a follow-up: the hospital asks whether to pay. The answers change stress, public trust and the partner lead, never Steve's numbers.
 
 The office is a national response team that victims call in. No country is named; US law is the reference for legal details.
 
-Events 1-12 are story events, except event 10, which is a conversation. Events 13-15 are pool events. An event with several versions may use several files.
+Events 1-12 and 16-18 are story events, except event 10, which is a conversation. Events 13-15 are pool events. An event with several versions may use several files.
 
 | # | Month | Event | Core choice |
 |---|---|---|---|
@@ -272,6 +272,13 @@ Events 1-12 are story events, except event 10, which is a conversation. Events 1
 | 11B | 6 | Steve stays; your weakest sector turns on you | Apologize, bargain, or push back |
 | 12 | 6 | Probation review | Final verdict |
 | 13-15 | 2-5 | Three filler events, two drawn by seed | Budget cut, vendor offer, good press |
+| 16 | 3 | A shared supplier goes dark | Hospitals first, schools first, or strip the agency watch |
+| 17 | 4 | An exploited gateway flaw in all three sectors | Which sector gets nobody |
+| 18 | 6 | The board wants a full account in 72 hours | Nadia, Tomas, or everyone carries it |
+
+**Events 16 and 17** are shortages: every answer lowers one sector's security by 1, or costs public trust if that sector is already at 1. They use no budget and never change Steve's numbers. In event 17, a junior below response 3 also costs public trust.
+
+**Event 18** guarantees that someone ends the demo stretched. It adds 30 strain to whoever carries it, so someone already worn can reach near breaking. It never changes Steve's numbers.
 
 **Event 3** offers three pairs: hospitals and schools, hospitals and deputy, or schools and deputy.
 
@@ -344,12 +351,14 @@ All other numbers are for the agent to propose in `balance.ts` and tune in Phase
 
 ### Ending
 
+The problems are: public trust under 45; two or more sectors at 1; a teammate has left; average team trust under 45; a teammate still there with strain 60 or more. One exposed sector is allowed, because the shortage events force it.
+
 Check in this order:
 
 | Verdict | Rule |
 |---|---|
-| **Fired** | Public trust under 30, or at least two of: public trust under 45, any sector at 1, a teammate has left |
-| **Confirmed** | Public trust 60 or more, average team trust 45 or more, no sector at 1, and nobody has left |
+| **Fired** | Public trust under 30, or at least two problems |
+| **Confirmed** | Public trust 65 or more and no problems |
 | **Probation extended** | Anything else |
 
 If Compromise succeeds, Steve has not left. Use real sector levels, and reveal them in the review.
@@ -397,14 +406,16 @@ Add all 15 events, 11 conversations, Steve's numbers, the resignation and the fi
 
 ### Phase 2: Balance bots
 
-Write `npm run sim` to play 10,000 seeded games each with random, cautious, overwork-Steve, protect-Steve and neglect-people strategies.
+Write `npm run sim` to play 10,000 seeded games each with random, cautious, overwork-Steve, protect-Steve, protect-team and neglect-people strategies.
 
 **Done when:**
 - Random play makes Steve resign in 25-45% of games.
 - With no deputy, he resigns in at least 90% of games with 0-1 good calls, and at most 15% with 5-6.
 - Player stress reaches 70 in 5-20% of random games.
 - No strategy is confirmed in more than 80% of games.
-- Neglect-people is confirmed less often than protect-Steve.
+- Neglect-people is confirmed less often than protect-Steve, and fired more often than random play.
+- Protect-team is confirmed more often than any other strategy, and fired less often than random play.
+- Every game that still has a team ends with at least one teammate shown as stretched or worse.
 - Every option is taken and every ending is reached.
 - The report shows how often pool-event spending leaves too little for outside help, and tuning makes it usually affordable (at least 75% of random games).
 - The report flags any choice whose results are worse in every way than another's.
