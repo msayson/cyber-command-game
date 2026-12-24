@@ -7,13 +7,13 @@ export default eventSchema.parse({
   title: 'A hospital pushes back',
   when: { month: [2, 2] },
   cast: { partner: 'partnerLead' },
-  text: 'The new access rules require a second step to sign in to clinical systems. Stolen passwords are how most intruders get in, and this stops most of that.\n\nDr. Imelda Carrow, who directs the county hospital group, will not sign. Surgery schedules cannot wait while a surgeon hunts for a phone, she says, and theatre staff wear gloves. If you force it, she will say on the record that your office put paperwork ahead of patients.\n\nShe is partly right. So are you. {partner} thinks there is a deal in it and would like to be the one who finds it.',
+  text: 'The new access rules require a security key, a small device you plug in or tap, for all staff signing into hospital systems. A stolen password would no longer be enough, and a fake login page can\'t copy the key.\n\nDr. Imelda Carrow, who directs the county hospital group, will not sign. Thousands of keys have to be handed out and set up, some older clinical software can\'t use them, and suppliers who dial in will need their own. A surgeon who has forgotten a key can\'t wait for the help desk between operations, she says. If you force it, she will say on the record that your office put paperwork ahead of patients.\n\nShe is partly right. So are you. {partner} thinks there is a deal in it and would like to be the one who finds it.',
   choices: [
     {
       id: 'insist',
       label: 'Insist on the rules',
       tradeoff: 'The public sees you act. Hospital staff will lose time to it, and {partner} takes the complaints.',
-      result: 'The hospital complies, loudly. A department head is locked out of scheduling for half a morning, on-call doctors are slow to answer because they cannot sign in, and the help desk queue runs for hours. Sign-ins are protected by Friday. {partner} spends the following week taking the same complaint from one caller after another: you have made our work harder.',
+      result: 'The hospital complies, loudly. A department head is locked out of scheduling for half a morning, on-call doctors are slow to answer because their keys aren\'t set up yet, and the help desk queue runs for hours. By Friday, most sign-ins are protected. {partner} spends the following week taking the same complaint from one caller after another: you have made our work harder.',
       cause: 'You forced the access rules on a reluctant hospital.',
       effects: [
         { type: 'publicTrust', size: 'medium' },
@@ -25,7 +25,7 @@ export default eventSchema.parse({
       id: 'compromise',
       label: 'Compromise on a phased rollout',
       tradeoff: 'Less to show the public, and protection arrives later. The partnership holds.',
-      result: 'Remote access gets the second step this week, theatres and wards over the next quarter with cards that work through gloves. Dr. Carrow signs a dated plan. {partner} puts the date in three calendars.',
+      result: 'Staff who sign in from outside and the IT administrators get keys this week. Theatres and wards follow over the next quarter, once the workstations have been checked and spare keys are waiting at every nurses\' station. Dr. Carrow signs a dated plan. {partner} puts the date in three calendars.',
       cause: 'You agreed a phased rollout with the hospital.',
       recommendedBy: 'partner',
       effects: [
