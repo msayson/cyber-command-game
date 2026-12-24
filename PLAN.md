@@ -445,9 +445,54 @@ Host the build at a private link. Watch five people outside security play withou
 
 ### Phase 5: Visual demo (only after passing Phase 4)
 
-Add an SVG map, sector icons that gain layers as security improves, a consistent portrait for each teammate, and sound. Keep the rules unchanged.
+5A and 5B were built early, before the fun test. The rest still waits for it.
 
-**Done when:** all earlier checks pass and new players understand the map without explanation.
+Add layout, teammate portraits, sector icons, an SVG map and sound, one subphase at a time. Keep the rules unchanged. Every subphase must still pass all earlier checks, including keyboard-only play and no sideways scrolling at 1280×720.
+
+#### 5A: Game layout
+
+Arrange the screen into fixed regions: a status bar (month, budget, public trust, stress), a stage for the current event, a team column and a sector strip. The sector strip stays text until 5D.
+
+**Done when:** every screen uses the same regions, nothing shown today is lost, and each choice can be reached without the status bar or team column scrolling out of view at 1280×720.
+
+#### 5B: Portraits of who matters now
+
+Show portraits from `public/portraits` (`<teammate>-<mood>.svg`; moods: rested, stretched, worn-out, worried, angry, proud). The team column shows all three; the stage shows larger portraits of only those involved:
+
+| Screen | On stage |
+|---|---|
+| Event | Teammates named in its title or text |
+| Conversation | The teammate being spoken to |
+| Conversation picker | Everyone available |
+| Briefing | Teammates it names |
+
+The mood comes from state, first match wins: trust broken, angry; near breaking or worn, worn-out; trust wary, worried; stretched, stretched; otherwise rested. A teammate who has left is greyed out. Thresholds are the `display` bands in `balance.ts`.
+
+**Done when:** tests cover every mood and every screen above, including a swapped incident lead; each portrait has alt text giving name and mood; a missing image never blocks play.
+
+#### 5C: Reactions
+
+After a choice, show the teammates it affected: proud if trust rose, angry if it fell by 10 or more, worried if it fell less, otherwise their new state. Month-end and the final review show how each teammate ended up.
+
+**Done when:** all six moods appear in play, reactions survive a refresh, and no reaction relies on the face alone (the text says what changed).
+
+#### 5D: Sector icons
+
+One icon each for hospitals, schools and agencies, gaining a layer per security level, with a distinct unknown state.
+
+**Done when:** the three levels and unknown are told apart without colour.
+
+#### 5E: SVG map
+
+Place the three sectors on a map in the sector strip and mark the one an event concerns.
+
+**Done when:** new players understand the map without explanation.
+
+#### 5F: Sound
+
+A few short cues (new event, month end, verdict) with a mute control that is remembered.
+
+**Done when:** the game is complete and understandable with sound off.
 
 ### Phase 6: PC version (only after Phase 5)
 

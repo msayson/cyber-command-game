@@ -91,3 +91,42 @@ test('new game starts again after confirming', async ({ page }) => {
   await page.getByRole('button', { name: 'Yes, start over' }).click()
   await expect(page.locator('[data-screen="intro"]')).toBeVisible()
 })
+
+/** Opens the first event of seed 1. */
+async function firstEvent(page: Page) {
+  await page.goto('/?seed=1')
+  await page.locator('[data-continue]').click()
+  await page.locator('[data-continue]').click()
+}
+
+test('the status bar and team stay in view while reaching every choice', async ({ page }) => {
+  await firstEvent(page)
+  for (const choice of await page.locator('[data-choice]').all()) {
+    await choice.scrollIntoViewIfNeeded()
+    await expect(choice).toBeInViewport({ ratio: 1 })
+    for (const region of ['status', 'team', 'sectors']) {
+      await expect(page.locator(`[data-region="${region}"]`)).toBeInViewport({ ratio: 1 })
+    }
+  }
+  expect(await page.evaluate(() => window.scrollY)).toBe(0)
+})
+
+test('portraits name the teammate and their mood', async ({ page }) => {
+  await firstEvent(page)
+  const stage = page.locator('[data-region="stage"]')
+  for (const name of ['Steve, stretched', 'Nadia, rested', 'Tomas, rested']) {
+    await expect(stage.getByRole('img', { name })).toBeVisible()
+  }
+  await expect(page.locator('[data-region="team"]').getByRole('img')).toHaveCount(3)
+  const loaded = await page.getByRole('img').evaluateAll((images) =>
+    images.every((image) => (image as HTMLImageElement).complete && (image as HTMLImageElement).naturalWidth > 0))
+  expect(loaded).toBe(true)
+})
+
+test('a missing portrait never blocks play', async ({ page }) => {
+  await page.route('**/portraits/**', (route) => route.abort())
+  await firstEvent(page)
+  await expect(page.locator('[data-region="stage"]').getByRole('img', { name: 'Steve, stretched' })).toBeVisible()
+  await page.locator('[data-choice="take-over"]').click()
+  await expect(page.locator('[data-continue]')).toBeVisible()
+})

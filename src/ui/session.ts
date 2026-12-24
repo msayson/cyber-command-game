@@ -2,6 +2,7 @@
 import { z } from 'zod'
 import { contentVersion, events, teammates } from '../content'
 import type { GameEvent } from '../content/schema'
+import type { TeammateId } from '../content/team'
 import {
   briefings, conversationPicker, intro, labels, monthEnd, reviewText, sectorNames, sectorWords, verdicts,
 } from '../content/ui'
@@ -10,6 +11,7 @@ import {
   applyChoice,
   availableConversations,
   castEvent,
+  castTeammate,
   choiceOffers,
   choiceText,
   createInitialState,
@@ -58,10 +60,18 @@ export interface ShownChoice {
   disabled: boolean
 }
 
-export type Scene =
-  | { type: 'event'; id: string; title: string; paragraphs: string[]; choices: ShownChoice[] }
-  | { type: 'conversations'; title: string; paragraphs: string[]; options: { id: string; with: string; title: string }[] }
-  | { type: 'page'; title: string; paragraphs: string[]; button: string | null }
+/** `cast` lists the teammates involved, whose portraits belong on stage. */
+export type Scene = { title: string; paragraphs: string[]; cast: TeammateId[] } & (
+  | { type: 'event'; id: string; choices: ShownChoice[] }
+  | { type: 'conversations'; options: { id: string; with: string; title: string }[] }
+  | { type: 'page'; button: string | null }
+)
+
+/** The teammates a set of raw texts names through their tokens, in team order. */
+function named(texts: string[], cast: Record<string, string>): TeammateId[] {
+  const found = new Set([...texts.join(' ').matchAll(/\{(\w+)(?:\.\w+)?\}/g)].map(([, name]) => cast[name] ?? name))
+  return teammateIds.filter((id) => found.has(id))
+}
 
 function fill(template: string, values: Record<string, string | number>): string {
   return template.replace(/\{(\w+)\}/g, (token, key: string) => String(values[key] ?? token))
@@ -168,7 +178,9 @@ function eventScene(state: GameState, event: GameEvent): Scene {
   const cast = castEvent(state, event)
   const variant = event.variants?.find((item) => matchesCondition(state, cast, item.if))
   const offers = choiceOffers(state, event)
+  const conversationWith = event.kind === 'conversation' ? castTeammate(cast, event.with ?? '') : undefined
   return {
+    cast: conversationWith ? [conversationWith] : named([event.title, variant?.text ?? event.text], cast),
     type: 'event',
     id: event.id,
     title: renderText(event.title, cast),
@@ -185,8 +197,8 @@ function eventScene(state: GameState, event: GameEvent): Scene {
   }
 }
 
-const page = (title: string, paragraphs: string[], button: string | null = labels.continue): Scene =>
-  ({ type: 'page', title, paragraphs, button })
+const page = (title: string, paragraphs: string[], button: string | null = labels.continue, cast: TeammateId[] = []): Scene =>
+  ({ type: 'page', title, paragraphs, button, cast })
 
 /** What the main part of the screen shows. */
 export function scene(session: Session): Scene | undefined {
@@ -201,18 +213,20 @@ export function scene(session: Session): Scene | undefined {
       return page(intro.title, intro.paragraphs, intro.button)
     case 'briefing': {
       const briefing = briefings[state.month]
-      return page(briefing.title, briefing.paragraphs.map((text) => renderText(text, names)))
+      return page(briefing.title, briefing.paragraphs.map((text) => renderText(text, names)), labels.continue,
+        named(briefing.paragraphs, names))
     }
     case 'decide': {
       const event = pending(session)
       if (event) return eventScene(state, event)
+      const open = availableConversations(state, events).map((item) => ({ item, cast: castEvent(state, item) }))
+      const present = new Set(open.map(({ item, cast }) => castTeammate(cast, item.with ?? '')))
       return {
         type: 'conversations',
         ...conversationPicker,
-        options: availableConversations(state, events).map((item) => {
-          const cast = castEvent(state, item)
-          return { id: item.id, with: renderText(`{${item.with}}`, cast), title: renderText(item.title, cast) }
-        }),
+        cast: teammateIds.filter((id) => present.has(id)),
+        options: open.map(({ item, cast }) =>
+          ({ id: item.id, with: renderText(`{${item.with}}`, cast), title: renderText(item.title, cast) })),
       }
     }
     case 'result':

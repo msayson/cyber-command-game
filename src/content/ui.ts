@@ -141,11 +141,21 @@ export const reviewText = {
   left: '{name} is no longer on the team.',
 }
 
+/** How a portrait is described to someone who cannot see it. */
+export const moodWords = {
+  rested: 'rested',
+  stretched: 'stretched',
+  'worn-out': 'worn out',
+  worried: 'worried',
+  angry: 'angry',
+  proud: 'proud',
+  left: 'has left',
+}
+
 export const labels = {
   month: 'Month {month} of 6',
   team: 'Your team',
   sectors: 'Sectors',
-  office: 'The office',
   budget: 'Budget',
   publicTrust: 'Public trust',
   stress: 'Your stress',

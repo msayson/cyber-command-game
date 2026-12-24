@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { intro, labels } from './content/ui'
-import { Panel } from './ui/Panel'
+import { Sectors, StatusBar, Team } from './ui/Panel'
 import { Screen } from './ui/Screen'
 import { choose, load, newSession, pick, proceed, scene, store, type Session } from './ui/session'
 
@@ -45,11 +45,12 @@ export default function App() {
   const intoPlay = session.view.kind !== 'intro'
 
   return (
-    <>
+    <div className={intoPlay ? 'game' : 'game alone'}>
       <header>
         <h1>{intro.title}</h1>
+        {intoPlay && <StatusBar state={session.state} />}
         {intoPlay && (confirming ? (
-          <div>
+          <div className="confirm">
             <button type="button" onClick={restart}>{labels.confirmNewGame}</button>
             <button type="button" onClick={() => setConfirming(false)}>{labels.keepPlaying}</button>
           </div>
@@ -58,19 +59,21 @@ export default function App() {
         ))}
       </header>
       {problem && <p role="alert">{problem}</p>}
-      <div className={intoPlay ? 'layout' : 'layout alone'}>
-        <main>
+      <div className="layout">
+        <main data-region="stage">
           <Screen
             key={`${session.state.causes.length}-${session.state.month}-${session.view.kind}-${current.title}`}
             scene={current}
+            state={session.state}
             kind={session.view.kind}
             onChoose={(id) => move(choose(session, id))}
             onPick={(id) => move(pick(session, id))}
             onContinue={() => move(proceed(session))}
           />
         </main>
-        {intoPlay && <Panel state={session.state} />}
+        {intoPlay && <Team state={session.state} />}
       </div>
-    </>
+      {intoPlay && <Sectors state={session.state} />}
+    </div>
   )
 }
