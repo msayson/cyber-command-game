@@ -15,3 +15,5 @@
 - Do not edit text marked `status: "final"`. Those lines are human-written.
 - Use fictional organizations and people. Describe attacks at management level, with no working attack instructions.
 - Before saying a phase is done, run `npm run check` and play the game in a browser through Playwright.
+- Commit subjects must describe the high-level functional and structural changes; keep them under 72 characters and do not use vague subjects such as "Complete", "Implement", "Update", "Fix", or "WIP". Mention functional behavior and/or architectural structure, not test filenames or implementation trivia.
+- Commit bodies may summarize the main functional and structural changes succinctly. Include the required Copilot co-author trailer.
