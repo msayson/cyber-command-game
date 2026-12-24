@@ -8,6 +8,9 @@ export interface SaveEnvelope {
   state: GameState
 }
 
+const teammateId = z.enum(['steve', 'nadia', 'tomas'])
+const sectorId = z.enum(['hospitals', 'schools', 'agencies'])
+
 const teammateSaveSchema = z.object({
   trust: z.number(),
   strain: z.number(),
@@ -16,7 +19,6 @@ const teammateSaveSchema = z.object({
     outreach: z.number(),
     analysis: z.number(),
   }),
-  busy: z.boolean(),
   left: z.boolean(),
 })
 
@@ -27,10 +29,11 @@ export const saveEnvelopeSchema = z.object({
     seed: z.number(),
     contentVersion: z.string(),
     month: z.number().int().min(1).max(6),
+    roles: z.object({ incidentLead: teammateId, partnerLead: teammateId, junior: teammateId }),
     budget: z.number(),
     publicTrust: z.number(),
     stress: z.number(),
-    sectors: z.record(z.enum(['hospitals', 'schools', 'agencies']), z.object({
+    sectors: z.record(sectorId, z.object({
       level: z.number(),
       revealed: z.boolean(),
     })),
@@ -45,6 +48,7 @@ export const saveEnvelopeSchema = z.object({
       eventId: z.string(),
       choiceId: z.string(),
       cause: z.string(),
+      cast: z.record(z.string(), z.union([teammateId, sectorId])),
       score: z.number(),
     })),
     busy: z.object({
@@ -56,6 +60,7 @@ export const saveEnvelopeSchema = z.object({
       dueMonth: z.number(),
     })),
     ended: z.boolean(),
+    ending: z.enum(['resignation', 'probation', 'none']).nullable(),
   }),
 })
 

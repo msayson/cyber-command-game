@@ -1,81 +1,122 @@
+import { ruleFacts } from '../content/facts'
 import type { GameEvent } from '../content/schema'
-import type { TeammateId } from '../content/team'
 import { balance } from './balance'
-import { getMonthEvents } from './director'
+import { teammateIds } from './cast'
+import { availableChoiceIds, availableConversations, nextEvent } from './director'
 import { applyChoice } from './effects'
-import { clamp } from './rules'
+import { addStrain, addStress, clamp, isActiveMonth, isInTraining } from './rules'
 import type { GameState } from './state'
 
+/** Choice IDs by event ID. For the monthly conversation, include only the one to hold. */
 export type ChoiceSelections = Record<string, string>
 
-export function applyConversation(
-  state: GameState,
-  chosen: TeammateId,
-): void {
-  for (const id of ['steve', 'nadia', 'tomas'] as const) {
-    if (id === chosen) {
-      state.teammates[id].strain = clamp(state.teammates[id].strain - balance.conversation.chosenStrain)
-      state.teammates[id].trust = clamp(state.teammates[id].trust + balance.conversation.chosenTrust)
-    } else {
-      state.teammates[id].trust = clamp(state.teammates[id].trust + balance.conversation.passedTrust)
-    }
+/** Makes decisions as the month unfolds. Balance bots use this form. */
+export interface Decider {
+  choose: (event: GameEvent, choiceIds: string[], state: GameState) => string | undefined
+  /** Returns the ID of the conversation to hold. */
+  converse: (conversations: GameEvent[], state: GameState) => string | undefined
+}
+
+function fromSelections(selections: ChoiceSelections): Decider {
+  return {
+    choose: (event) => selections[event.id],
+    converse: (conversations) => {
+      const picked = conversations.filter((event) => selections[event.id] !== undefined)
+      return picked.length === 1 ? picked[0].id : undefined
+    },
   }
 }
 
-export function processScheduledFacts(state: GameState): void {
-  for (const scheduled of state.scheduled.filter((item) => item.dueMonth <= state.month)) {
-    state.facts[scheduled.fact] = true
-  }
-  state.scheduled = state.scheduled.filter((item) => item.dueMonth > state.month)
+function decide(state: GameState, event: GameEvent, decider: Decider): void {
+  const choiceId = decider.choose(event, availableChoiceIds(state, event), state)
+  if (!choiceId) throw new Error(`No choice made for event "${event.id}" in month ${state.month}`)
+  const choice = event.choices.find((candidate) => candidate.id === choiceId)
+  if (!choice) throw new Error(`Unknown choice "${choiceId}" for event "${event.id}"`)
+  applyChoice(state, event, choice)
 }
 
-export function applyQuietMonth(state: GameState): void {
-  if (!state.busy.player) {
-    state.stress = clamp(state.stress - balance.quietMonthStress)
-  }
-  for (const id of ['steve', 'nadia', 'tomas'] as const) {
-    if (!state.busy.teammates[id]) {
-      state.teammates[id].strain = clamp(state.teammates[id].strain - balance.quietMonthStrain)
-    }
-  }
-  state.busy = { player: false, teammates: {} }
-  for (const id of ['steve', 'nadia', 'tomas'] as const) {
-    state.teammates[id].busy = false
-  }
-}
-
-export function advanceMonth(state: GameState): void {
-  processScheduledFacts(state)
-  applyQuietMonth(state)
-  if (state.month < 6) state.month += 1
-}
-
+/** Play the rest of this month's events, then hold one conversation. */
 export function playMonth(
   state: GameState,
   events: GameEvent[],
-  selections: ChoiceSelections,
+  decisions: Decider | ChoiceSelections,
 ): GameState {
-  const monthEvents = getMonthEvents(state, events)
-  for (const event of monthEvents) {
-    const choiceId = selections[event.id]
-    if (!choiceId) continue
-    const choice = event.choices.find((candidate) => candidate.id === choiceId)
-    if (!choice) throw new Error(`Unknown choice "${choiceId}" for event "${event.id}"`)
-    applyChoice(state, event, choice)
+  const decider = typeof decisions.choose === 'function' ? decisions as Decider : fromSelections(decisions as ChoiceSelections)
+
+  for (let event = nextEvent(state, events); event; event = nextEvent(state, events)) {
+    decide(state, event, decider)
+  }
+
+  const conversations = availableConversations(state, events)
+  if (conversations.length > 0) {
+    const pickedId = decider.converse(conversations, state)
+    const picked = conversations.find((event) => event.id === pickedId)
+    if (!picked) throw new Error(`Choose exactly one conversation in month ${state.month}`)
+    decide(state, picked, decider)
   }
   return state
 }
 
+function applyMonthlyStrain(state: GameState): void {
+  const lead = state.roles.incidentLead
+  const { monthly } = balance
+  const hasDeputy = Boolean(state.facts[ruleFacts.deputyFunded]) && state.month >= monthly.deputyFromMonth
+  addStrain(state, lead, hasDeputy ? monthly.leadStrainWithDeputy : monthly.leadStrain)
+
+  const juniorTrained = Boolean(state.facts[`${state.roles.junior}.${ruleFacts.trained}`])
+  if (juniorTrained && state.month >= monthly.trainedJuniorFromMonth) {
+    addStrain(state, lead, -monthly.trainedJuniorRelief)
+  }
+}
+
+export function applyQuietMonth(state: GameState): void {
+  if (!state.busy.player) addStress(state, -balance.quietMonthStress)
+  for (const id of teammateIds) {
+    if (!state.busy.teammates[id]) addStrain(state, id, -balance.quietMonthStrain)
+  }
+}
+
+function finishTraining(state: GameState): void {
+  for (const id of teammateIds) {
+    if (!isInTraining(state, id)) continue
+    delete state.facts[`${id}.${ruleFacts.inTraining}`]
+    state.facts[`${id}.${ruleFacts.trained}`] = true
+    const { skill } = state.teammates[id]
+    skill.response = clamp(skill.response + balance.training.response, 0, 5)
+  }
+}
+
+export function processScheduledFacts(state: GameState): void {
+  for (const item of state.scheduled) {
+    if (item.dueMonth <= state.month) state.facts[item.fact] = true
+  }
+  state.scheduled = state.scheduled.filter((item) => item.dueMonth > state.month)
+}
+
+/** Apply month-end changes, then move to the next month. */
+export function advanceMonth(state: GameState): void {
+  if (state.ended) return
+  if (isActiveMonth(state.month)) {
+    applyMonthlyStrain(state)
+    applyQuietMonth(state)
+  }
+  finishTraining(state)
+  state.busy = { player: false, teammates: {} }
+  if (state.month < 6) state.month += 1
+  processScheduledFacts(state)
+}
+
+/** Play from the current month to the end of month 6, or until the game ends. */
 export function playSixMonths(
   state: GameState,
   events: GameEvent[],
-  selections: Record<number, ChoiceSelections>,
+  decisions: Decider | Record<number, ChoiceSelections>,
 ): GameState {
-  for (let month = 1; month <= 6; month += 1) {
-    if (state.month !== month) state.month = month
-    playMonth(state, events, selections[month] ?? {})
+  const isDecider = 'choose' in decisions
+  while (!state.ended) {
+    playMonth(state, events, isDecider ? decisions as Decider : (decisions as Record<number, ChoiceSelections>)[state.month] ?? {})
+    if (state.month >= 6) break
     advanceMonth(state)
   }
-  state.month = 6
   return state
 }

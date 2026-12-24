@@ -68,4 +68,23 @@ describe('Phase 1A content format', () => {
     const errors = validateEvents(broken)
     expect(errors.some((error) => error.includes('More than 3 custom handlers'))).toBe(true)
   })
+
+  test('content check requires conversations to say who they are with', () => {
+    const errors = validateEvents([{ ...conversationExample, with: undefined }])
+    expect(errors.some((error) => error.includes('needs "with"'))).toBe(true)
+  })
+
+  test('content check rejects limits no value can meet', () => {
+    const broken = structuredClone(storyExample)
+    broken.when.people = [{ who: 'lead', stat: 'response', above: 5 }]
+    const errors = validateEvents([broken])
+    expect(errors.some((error) => error.includes('impossible limit'))).toBe(true)
+  })
+
+  test('a fact read only by a choice counts as read', () => {
+    const reader = structuredClone(storyExample)
+    reader.choices[0].requires = { facts: ['briefing_complete'] }
+    const errors = validateEvents([reader])
+    expect(errors).not.toContain('Fact "briefing_complete" is never read')
+  })
 })

@@ -1,205 +1,112 @@
 import { describe, expect, test } from 'vitest'
-import { eventSchema } from '../../src/content/schema'
 import {
   applyChoice,
-  applyConversation,
-  applyQuietMonth,
-  advanceMonth,
+  applyEffect,
+  castEvent,
   createInitialState,
   deserializeSave,
+  effectSize,
   playSixMonths,
   serializeSave,
-  applyEffect,
-  effectSize,
+  type Decider,
 } from '../../src/sim'
+import { choice, event, talks } from './fixtures'
 
-function fixtureEvent() {
-  return eventSchema.parse({
-    id: 'fixture-event',
-    status: 'draft',
-    kind: 'story',
-    title: 'Fixture',
-    when: { month: [1, 6] },
-    cast: { lead: 'incidentLead', junior: 'junior' },
-    text: '{lead} and {junior} face a fixture.',
-    choices: [
-      {
-        id: 'free',
-        label: 'Continue',
-        tradeoff: 'A simple fixture choice.',
-        result: 'The fixture advances.',
-        cause: 'You chose the fixture.',
-        effects: [{ type: 'stress', size: 'small' }],
-      },
-      {
-        id: 'paid',
-        label: 'Pay',
-        tradeoff: 'Spend one point.',
-        result: 'The fixture is funded.',
-        cause: 'You paid for the fixture.',
-        cost: 1,
-        effects: [{ type: 'budget', amount: -1 }],
-      },
-    ],
-  })
+const months = [1, 2, 3, 4, 5, 6]
+const stories = months.map((month) => event(`story-${month}`, {
+  when: { month: [month, month] },
+  choices: [
+    choice('free', [{ type: 'stress', size: 'small' }]),
+    choice('paid', [{ type: 'publicTrust', size: 'small' }], { cost: 1 }),
+  ],
+}))
+const pools = ['a', 'b', 'c'].map((id) => event(`pool-${id}`, { kind: 'pool', when: { month: [2, 5] } }))
+const content = [...stories, ...pools, ...talks]
+
+const decider: Decider = {
+  choose: (item, choiceIds) => (item.id === 'story-2' ? 'paid' : choiceIds[0]),
+  converse: (_, state) => (state.month % 2 === 0 ? 'talk-lead' : 'talk-junior'),
 }
 
 describe('Phase 1B rules', () => {
   test('same seed, choices and content version create identical states', () => {
-    const event = fixtureEvent()
-    const first = createInitialState(12345, '1.0.0')
-    const second = createInitialState(12345, '1.0.0')
-
-    for (let month = 1; month <= 6; month += 1) {
-      playSixMonths(first, [event], { [month]: { 'fixture-event': 'free' } })
-      playSixMonths(second, [event], { [month]: { 'fixture-event': 'free' } })
-    }
-
-    expect(first).toEqual(second)
+    const play = (seed: number) => playSixMonths(createInitialState(seed), content, decider)
+    expect(play(12345)).toEqual(play(12345))
+    const poolRuns = new Set(months.map((seed) => JSON.stringify(play(seed).causes)))
+    expect(poolRuns.size).toBeGreaterThan(1)
   })
 
   test('fixture events can be played through all six months', () => {
-    const event = fixtureEvent()
-    const state = createInitialState(7, '1.0.0')
-    const selections = {
-      1: { 'fixture-event': 'free' },
-      2: { 'fixture-event': 'paid' },
-      3: { 'fixture-event': 'free' },
-      4: { 'fixture-event': 'free' },
-      5: { 'fixture-event': 'free' },
-      6: { 'fixture-event': 'free' },
-    }
-
-    playSixMonths(state, [event], selections)
-
+    const state = playSixMonths(createInitialState(7), content, decider)
     expect(state.month).toBe(6)
-    expect(state.causes).toHaveLength(6)
+    expect(state.budget).toBe(9)
+    expect(state.causes).toHaveLength(6 + 2 + 4)
   })
 
-  test('budget cannot go below zero and choices are disabled by cost', () => {
-    const event = fixtureEvent()
-    const state = createInitialState(1, '1.0.0')
+  test('a run continues from the current month', () => {
+    const state = createInitialState(7)
+    state.month = 4
+    playSixMonths(state, stories, decider)
+    expect(state.causes.map((cause) => cause.month)).toEqual([4, 5, 6])
+  })
+
+  test('a story event plays once even if its month range is longer', () => {
+    const state = playSixMonths(createInitialState(1), [event('long')], { 1: { long: 'go' } })
+    expect(state.causes).toHaveLength(1)
+  })
+
+  test('unaffordable choices are refused and budget stays at zero or more', () => {
+    const state = createInitialState(1)
     state.budget = 0
-
-    expect(() => applyChoice(state, event, event.choices[1])).toThrow(/costs 1 budget/)
-  })
-
-  test('scheduled facts become present on their due month', () => {
-    const state = createInitialState(1, '1.0.0')
-    state.scheduled.push({ fact: 'fixture.ready', dueMonth: 3 })
-    state.month = 2
-    advanceMonth(state)
-    expect(state.facts['fixture.ready']).not.toBe(true)
-    state.month = 3
-    advanceMonth(state)
-    expect(state.facts['fixture.ready']).toBe(true)
+    expect(() => applyChoice(state, stories[0], stories[0].choices[1])).toThrow(/costs 1 budget/)
+    applyEffect(state, {}, { type: 'budget', amount: -2 })
+    expect(state.budget).toBe(0)
   })
 })
 
-describe('stress and strain table', () => {
-  test('effect sizes map to the balance values', () => {
-    expect(effectSize('small')).toBe(5)
-    expect(effectSize('medium')).toBe(10)
-    expect(effectSize('large')).toBe(15)
-    expect(effectSize('severe')).toBe(20)
+describe('effects', () => {
+  test('sizes map to the balance values', () => {
+    expect(['small', 'medium', 'large', 'severe', '-large'].map(effectSize)).toEqual([5, 10, 15, 20, -15])
   })
 
-  test('high-risk lead and taking over add strain and stress', () => {
-    const event = fixtureEvent()
+  test('strain and stress change by the size and stay within 0-100', () => {
     const state = createInitialState(1)
-    applyEffect(state, event, { type: 'strain', who: 'lead', size: 'large' })
-    applyEffect(state, event, { type: 'stress', size: 'large' })
+    const cast = castEvent(state, event('e'))
+    applyEffect(state, cast, { type: 'strain', who: 'lead', size: 'large' })
+    applyEffect(state, cast, { type: 'stress', size: 'medium' })
     expect(state.teammates.steve.strain).toBe(50)
-    expect(state.stress).toBe(60)
-  })
-
-  test('shared high-risk work adds strain and player stress', () => {
-    const event = fixtureEvent()
-    const state = createInitialState(1)
-    applyEffect(state, event, { type: 'strain', who: 'lead', size: 'small' })
-    applyEffect(state, event, { type: 'stress', size: 'small' })
-    expect(state.teammates.steve.strain).toBe(40)
-    expect(state.stress).toBe(50)
-  })
-
-  test('overtime adds teammate strain and player stress', () => {
-    const event = fixtureEvent()
-    const state = createInitialState(1)
-    applyEffect(state, event, { type: 'strain', who: 'lead', size: 'medium' })
-    applyEffect(state, event, { type: 'stress', size: 'medium' })
-    expect(state.teammates.steve.strain).toBe(45)
     expect(state.stress).toBe(55)
+    for (let i = 0; i < 10; i += 1) applyEffect(state, cast, { type: 'strain', who: 'lead', size: 'severe' })
+    expect(state.teammates.steve.strain).toBe(100)
   })
 
-  test('public blame adds teammate strain', () => {
-    const event = fixtureEvent()
+  test('a skill effect changes only the skill it names', () => {
     const state = createInitialState(1)
-    applyEffect(state, event, { type: 'strain', who: 'lead', size: 'severe' })
-    expect(state.teammates.steve.strain).toBe(55)
+    const cast = castEvent(state, event('e'))
+    applyEffect(state, cast, { type: 'skill', who: 'partner', skill: 'response', amount: 1 })
+    applyEffect(state, cast, { type: 'skill', who: 'lead', skill: 'analysis', amount: 9 })
+    expect(state.teammates.nadia.skill).toEqual({ response: 4, outreach: 4, analysis: 3 })
+    expect(state.teammates.steve.skill).toEqual({ response: 4, outreach: 2, analysis: 5 })
+  })
+
+  test('an unknown target is an error', () => {
+    const state = createInitialState(1)
+    expect(() => applyEffect(state, {}, { type: 'strain', who: 'lead', size: 'small' })).toThrow(/not a teammate/)
   })
 
   test('accepting a recommendation reduces strain', () => {
-    const event = eventSchema.parse({
-      ...fixtureEvent(),
-      choices: [{
-        id: 'recommended',
-        label: 'Accept',
-        tradeoff: 'Follow the advice.',
-        result: 'You follow the recommendation.',
-        cause: 'You accepted the recommendation.',
-        recommendedBy: 'lead',
-        effects: [{ type: 'stress', size: 'small' }],
-      }],
-    })
     const state = createInitialState(1)
-    applyChoice(state, event, event.choices[0])
-    expect(state.teammates.steve.strain).toBe(30)
-  })
-
-  test('escalation and trained junior apply the documented strain', () => {
-    const event = fixtureEvent()
-    const state = createInitialState(1)
-    applyEffect(state, event, { type: 'strain', who: 'lead', size: 'small' })
-    applyEffect(state, event, { type: 'stress', size: 'medium' })
-    applyEffect(state, event, { type: 'skill', who: 'junior', amount: 1 })
-    applyEffect(state, event, { type: 'strain', who: 'lead', size: '-small' })
-    expect(state.teammates.steve.strain).toBe(35)
-    expect(state.stress).toBe(55)
-    expect(state.teammates.tomas.skill.response).toBe(3)
-  })
-
-  test('quiet month removes strain and player stress', () => {
-    const state = createInitialState(1)
-    applyQuietMonth(state)
-    expect(state.stress).toBe(40)
-    expect(state.teammates.steve.strain).toBe(30)
+    const advice = event('advice', { choices: [choice('go', [], { recommendedBy: 'partner' })] })
+    applyChoice(state, advice, advice.choices[0])
     expect(state.teammates.nadia.strain).toBe(15)
-    expect(state.teammates.tomas.strain).toBe(15)
-  })
-
-  test('busy teammate and player do not receive quiet-month relief', () => {
-    const state = createInitialState(1)
-    state.busy.player = true
-    state.busy.teammates.steve = true
-    applyQuietMonth(state)
-    expect(state.stress).toBe(45)
     expect(state.teammates.steve.strain).toBe(35)
-  })
-
-  test('conversation changes chosen and neglected teammates', () => {
-    const state = createInitialState(1)
-    applyConversation(state, 'nadia')
-    expect(state.teammates.nadia.strain).toBe(15)
-    expect(state.teammates.nadia.trust).toBe(60)
-    expect(state.teammates.steve.trust).toBe(37)
-    expect(state.teammates.tomas.trust).toBe(47)
   })
 })
 
 describe('saves', () => {
   test('save round trip preserves state', () => {
     const state = createInitialState(99, '1.0.0')
-    state.budget = 7
+    playSixMonths(state, content, decider)
     const restored = deserializeSave(serializeSave(state), '1.0.0')
     expect(restored).toEqual(state)
   })

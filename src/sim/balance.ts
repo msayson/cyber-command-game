@@ -14,16 +14,36 @@ export const balance = {
     large: 15,
     severe: 20,
   },
+  // Months with monthly strain changes, conversations and pool events.
+  activeMonths: { first: 2, last: 5 },
   quietMonthStrain: 5,
   quietMonthStress: 5,
+  recommendationStrain: 5,
   conversation: {
     chosenTrust: 10,
     chosenStrain: 5,
     passedTrust: -3,
   },
   monthly: {
-    strainWithoutDeputy: 5,
-    strainWithDeputy: 0,
+    leadStrain: 5,
+    leadStrainWithDeputy: 0,
+    deputyFromMonth: 3,
+    trainedJuniorRelief: 5,
+    trainedJuniorFromMonth: 4,
   },
-  saveVersion: 1,
+  training: { response: 1 },
+  // An incident handled by someone below this response skill escalates.
+  incident: { coverResponse: 3, escalationStrain: 5, escalationStress: 10 },
+  poolEventsPerGame: 2,
+  // How much one point of each effect counts when the final review ranks choices.
+  reviewWeights: {
+    publicTrust: 1,
+    stress: 1,
+    trust: 1,
+    strain: 1,
+    budget: 5,
+    skill: 10,
+    security: 15,
+  },
+  saveVersion: 2,
 } as const

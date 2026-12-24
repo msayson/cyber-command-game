@@ -1,6 +1,8 @@
 import { balance } from './balance'
-import type { TeammateId } from '../content/team'
-import type { SectorId } from './rules'
+import { roleCast, type FixedRole, type TeammateId } from '../content/team'
+import type { Cast } from './cast'
+
+export type SectorId = 'hospitals' | 'schools' | 'agencies'
 
 export interface TeammateState {
   trust: number
@@ -10,7 +12,6 @@ export interface TeammateState {
     outreach: number
     analysis: number
   }
-  busy: boolean
   left: boolean
 }
 
@@ -18,7 +19,9 @@ export interface CauseEntry {
   month: number
   eventId: string
   choiceId: string
+  /** Final text, with names filled in. */
   cause: string
+  cast: Cast
   score: number
 }
 
@@ -31,6 +34,7 @@ export interface GameState {
   seed: number
   contentVersion: string
   month: number
+  roles: Record<FixedRole, TeammateId>
   budget: number
   publicTrust: number
   stress: number
@@ -41,9 +45,14 @@ export interface GameState {
   busy: { player: boolean; teammates: Partial<Record<TeammateId, boolean>> }
   scheduled: ScheduledFact[]
   ended: boolean
+  ending: 'resignation' | 'probation' | 'none' | null
 }
 
-export function createInitialState(seed: number, contentVersion = '1.0.0'): GameState {
+export function createInitialState(
+  seed: number,
+  contentVersion = '1.0.0',
+  roles: Record<FixedRole, TeammateId> = roleCast,
+): GameState {
   const sectors: Record<SectorId, { level: number; revealed: boolean }> = {
     hospitals: { level: 1, revealed: false },
     schools: { level: 1, revealed: false },
@@ -62,7 +71,6 @@ export function createInitialState(seed: number, contentVersion = '1.0.0'): Game
       trust: starting.trust,
       strain: starting.strain,
       skill: { ...starting.skill },
-      busy: false,
       left: false,
     }
   }
@@ -71,6 +79,7 @@ export function createInitialState(seed: number, contentVersion = '1.0.0'): Game
     seed,
     contentVersion,
     month: 1,
+    roles: { ...roles },
     budget: balance.startingBudget,
     publicTrust: balance.startingPublicTrust,
     stress: balance.startingStress,
@@ -81,6 +90,7 @@ export function createInitialState(seed: number, contentVersion = '1.0.0'): Game
     busy: { player: false, teammates: {} },
     scheduled: [],
     ended: false,
+    ending: null,
   }
 }
 

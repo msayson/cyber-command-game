@@ -1,0 +1,117 @@
+import { expect, test } from 'vitest'
+import { createInitialState, playSixMonths, type Decider } from '../../src/sim'
+import { choice, event, talks } from './fixtures'
+
+// Replays every path through "Steve's numbers" in PLAN.md on the real engine and
+// compares the result with the plan's "Expected results" table.
+const strain = (size: string, extra = {}) => ({ type: 'strain', who: 'lead', size, ...extra })
+const trust = (size: string, extra = {}) => ({ type: 'trust', who: 'lead', size, ...extra })
+const remember = (fact: string) => ({ type: 'remember', fact })
+const busy = { type: 'busy', who: 'lead' }
+const deputy = { if: { facts: ['deputy_funded'] } }
+const noDeputy = { if: { notFacts: ['deputy_funded'] } }
+const juniorLed = { if: { facts: ['junior.led'] } }
+const juniorDidNotLead = { if: { notFacts: ['junior.led'] } }
+
+const events = [
+  event('e1', { when: { month: [1, 1] }, choices: [
+    choice('steve', [strain('medium'), trust('medium')]),
+    choice('player', [trust('-small')]),
+    choice('team', [strain('small'), trust('small')]),
+  ] }),
+  event('e3', { when: { month: [2, 2] }, choices: [
+    choice('hospitals-schools', [trust('-medium')], { recommendedBy: 'lead' }),
+    choice('hospitals-deputy', [trust('small'), remember('deputy_funded')], { recommendedBy: 'lead' }),
+    choice('schools-deputy', [trust('small'), remember('deputy_funded')]),
+  ] }),
+  event('e5', { when: { month: [3, 3] }, choices: [
+    choice('train', [strain('small', deputy), strain('medium', noDeputy), remember('junior.in_training')]),
+    choice('keep'),
+  ] }),
+  event('e6', { when: { month: [3, 3], facts: ['junior.in_training'] }, choices: [
+    choice('rest', [strain('-large'), trust('medium')]),
+    choice('accept', [strain('medium'), trust('-small'), busy]),
+  ] }),
+  event('e7', { when: { month: [4, 4] }, choices: [
+    choice('steve', [strain('large'), trust('small'), busy]),
+    choice('both', [strain('small'), busy]),
+    choice('tomas', [remember('junior.led')], { handledBy: 'junior' }),
+  ] }),
+  event('e8', { when: { month: [4, 4] }, choices: [
+    choice('name', [strain('large', juniorDidNotLead), trust('-severe', juniorDidNotLead), trust('-small', juniorLed)]),
+    choice('blame-self', [trust('medium')]),
+    choice('defer'),
+  ] }),
+  event('e9-sector', { when: { month: [5, 5], facts: ['deputy_funded'] }, choices: [
+    choice('steve', [strain('medium'), busy]),
+    choice('help'),
+  ] }),
+  event('e9-deputy', { when: { month: [5, 5], notFacts: ['deputy_funded'] }, choices: [
+    choice('steve', [strain('large'), busy]),
+    choice('help', [strain('small'), busy]),
+  ] }),
+  ...talks,
+]
+
+test("Steve's resignation odds match the plan", () => {
+  const totals = new Map<string, { resigned: number; weight: number }>()
+  const add = (key: string, resigned: boolean, weight: number) => {
+    const total = totals.get(key) ?? { resigned: 0, weight: 0 }
+    total.weight += weight
+    if (resigned) total.resigned += weight
+    totals.set(key, total)
+  }
+
+  for (const e1 of ['steve', 'player', 'team'])
+  for (const e3 of ['hospitals-schools', 'hospitals-deputy', 'schools-deputy'])
+  for (const [e5, e6] of [['train', 'rest'], ['train', 'accept'], ['keep', '']])
+  for (const e7 of ['steve', 'both', 'tomas'])
+  for (const e8 of ['name', 'blame-self', 'defer'])
+  for (const e9 of ['steve', 'help'])
+  for (let talkMask = 0; talkMask < 16; talkMask += 1) {
+    const picks: Record<string, string> = { e1, e3, e5, e6, e7, e8, 'e9-sector': e9, 'e9-deputy': e9 }
+    const talksToSteve = (month: number) => Boolean(talkMask & (1 << (month - 2)))
+    const decide: Decider = {
+      choose: (item) => picks[item.id] ?? 'go',
+      converse: (_, state) => (talksToSteve(state.month) ? 'talk-lead' : 'talk-partner'),
+    }
+    const state = createInitialState(1)
+    playSixMonths(state, events, decide)
+    const { strain: finalStrain, trust: finalTrust } = state.teammates.steve
+    const resigned = finalStrain >= 60 || finalTrust <= 20
+
+    // Each option is equally likely, and each available teammate is equally likely to be chosen.
+    let weight = e5 === 'keep' ? 2 : 1
+    let talkCount = 0
+    for (const month of [2, 3, 4, 5]) {
+      const chance = month === 3 && e5 === 'train' ? 1 / 2 : 1 / 3
+      weight *= talksToSteve(month) ? chance : 1 - chance
+      if (talksToSteve(month)) talkCount += 1
+    }
+
+    add('all', resigned, weight)
+    if (e3 !== 'hospitals-schools') {
+      add('deputy', resigned, weight)
+      continue
+    }
+    add('no deputy', resigned, weight)
+    const good = [e1 !== 'steve', talkCount >= 2, e6 !== 'accept', e7 !== 'steve', e8 !== 'name', e9 === 'help']
+      .filter(Boolean).length
+    add(good <= 1 ? 'good 0-1' : `good ${good}`, resigned, weight)
+  }
+
+  const percent = (key: string) => {
+    const total = totals.get(key)!
+    return Math.round((100 * total.resigned) / total.weight)
+  }
+  expect({
+    all: percent('all'),
+    deputy: percent('deputy'),
+    noDeputy: percent('no deputy'),
+    good01: percent('good 0-1'),
+    good3: percent('good 3'),
+    good4: percent('good 4'),
+    good5: percent('good 5'),
+    good6: percent('good 6'),
+  }).toEqual({ all: 26, deputy: 12, noDeputy: 53, good01: 100, good3: 79, good4: 48, good5: 6, good6: 0 })
+}, 60_000)

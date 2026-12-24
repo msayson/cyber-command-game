@@ -16,13 +16,13 @@ export const teammates = {
   },
 } as const
 
-export const roleCast = {
+export type TeammateId = keyof typeof teammates
+
+export type FixedRole = 'incidentLead' | 'partnerLead' | 'junior'
+
+// Who fills each fixed role. Roles such as mostStrained are worked out from the game state.
+export const roleCast: Record<FixedRole, TeammateId> = {
   incidentLead: 'steve',
   partnerLead: 'nadia',
   junior: 'tomas',
-  mostStrained: 'steve',
-  leastTrusted: 'steve',
-  weakestSector: 'hospitals',
-} as const
-
-export type TeammateId = keyof typeof teammates
+}

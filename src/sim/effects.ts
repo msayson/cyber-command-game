@@ -1,49 +1,45 @@
 import type { Choice, GameEvent } from '../content/schema'
+import { balance } from './balance'
+import { castEvent, castTeammate, renderText, type Cast } from './cast'
+import { addStrain, applyConversation, applyEffect, effectScore, handleIncident, matchesCondition } from './rules'
 import type { GameState } from './state'
-import { applyEffect, matchesCondition, resolveEffectTarget } from './rules'
 
-export interface ChoiceResult {
-  state: GameState
-  event: GameEvent
-  choice: Choice
-  resultText: string
+export type ChoiceText = Pick<Choice, 'label' | 'tradeoff' | 'result' | 'cause'>
+
+/** A choice's text for the current state: first matching variant, with names filled in. */
+export function choiceText(state: GameState, choice: Choice, cast: Cast): ChoiceText {
+  const variant = choice.variants?.find((item) => matchesCondition(state, cast, item.if))
+  const text = (key: keyof ChoiceText) => renderText(variant?.[key] ?? choice[key], cast)
+  return { label: text('label'), tradeoff: text('tradeoff'), result: text('result'), cause: text('cause') }
 }
 
 export function applyChoice(
   state: GameState,
   event: GameEvent,
   choice: Choice,
-  castNames: Record<string, string> = {},
+  cast: Cast = castEvent(state, event),
 ): GameState {
-  if (choice.requires && !matchesCondition(state, event, choice.requires)) {
+  if (choice.requires && !matchesCondition(state, cast, choice.requires)) {
     throw new Error(`Choice "${choice.id}" is not available`)
   }
   if ((choice.cost ?? 0) > state.budget) {
     throw new Error(`Choice "${choice.id}" costs ${choice.cost} budget`)
   }
 
+  // Read the text first: effects can change which variant matches.
+  const { cause } = choiceText(state, choice, cast)
+
   state.budget -= choice.cost ?? 0
+  let score = 0
   for (const effect of choice.effects) {
-    applyEffect(state, event, effect)
+    if (applyEffect(state, cast, effect)) score += effectScore(effect)
   }
-
   if (choice.recommendedBy) {
-    const targetName = castNames[choice.recommendedBy] ?? choice.recommendedBy
-    const target = resolveEffectTarget(state, event, targetName)
-    if (target) {
-      state.teammates[target].strain = Math.max(
-        0,
-        state.teammates[target].strain - 5,
-      )
-    }
+    addStrain(state, castTeammate(cast, choice.recommendedBy), -balance.recommendationStrain)
   }
+  if (choice.handledBy) handleIncident(state, castTeammate(cast, choice.handledBy))
+  if (event.kind === 'conversation') applyConversation(state, castTeammate(cast, event.with ?? ''))
 
-  state.causes.push({
-    month: state.month,
-    eventId: event.id,
-    choiceId: choice.id,
-    cause: choice.cause,
-    score: choice.effects.reduce((score, effect) => score + (effect.type === 'end' ? 0 : 5), 0),
-  })
+  state.causes.push({ month: state.month, eventId: event.id, choiceId: choice.id, cause, cast, score })
   return state
 }

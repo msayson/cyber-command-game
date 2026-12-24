@@ -7,6 +7,7 @@ export default eventSchema.parse({
   title: 'A short check-in',
   when: { month: [2, 4], facts: ['lead.leave_cancelled'] },
   cast: { lead: 'incidentLead' },
+  with: 'lead',
   text: 'You sit down with {lead} for a quieter conversation.',
   choices: [
     {

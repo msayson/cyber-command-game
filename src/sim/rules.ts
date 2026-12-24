@@ -1,158 +1,154 @@
-import type { GameCondition, GameEffect, GameEvent } from '../content/schema'
+import { ruleFacts } from '../content/facts'
+import type { GameCondition, GameEffect } from '../content/schema'
 import type { TeammateId } from '../content/team'
 import { balance } from './balance'
+import { castSector, castTeammate, resolveFactName, type Cast } from './cast'
 import type { GameState } from './state'
-
-export type SectorId = 'hospitals' | 'schools' | 'agencies'
 
 export function clamp(value: number, minimum = 0, maximum = 100): number {
   return Math.max(minimum, Math.min(maximum, value))
 }
 
-export function resolveCast(event: GameEvent, castName: string): TeammateId | SectorId | undefined {
-  const role = event.cast[castName]
-  if (!role) return undefined
-  if (role === 'incidentLead') return 'steve'
-  if (role === 'partnerLead') return 'nadia'
-  if (role === 'junior') return 'tomas'
-  if (role === 'weakestSector') return 'hospitals'
-  if (role === 'mostStrained') return 'steve'
-  if (role === 'leastTrusted') return 'steve'
-  return undefined
+export function addStrain(state: GameState, id: TeammateId, points: number): void {
+  state.teammates[id].strain = clamp(state.teammates[id].strain + points)
 }
 
-export function resolveFactName(event: GameEvent, fact: string): string {
-  const dot = fact.indexOf('.')
-  if (dot === -1) return fact
-  const castName = fact.slice(0, dot)
-  const leaf = fact.slice(dot + 1)
-  const target = resolveCast(event, castName)
-  return typeof target === 'string' && ['steve', 'nadia', 'tomas'].includes(target)
-    ? `${target}.${leaf}`
-    : fact
+export function addTrust(state: GameState, id: TeammateId, points: number): void {
+  state.teammates[id].trust = clamp(state.teammates[id].trust + points)
 }
 
-function getFact(state: GameState, event: GameEvent, fact: string): boolean {
-  const name = resolveFactName(event, fact)
-  return Boolean(state.facts[name])
+export function addStress(state: GameState, points: number): void {
+  state.stress = clamp(state.stress + points)
 }
 
-export function matchesCondition(
-  state: GameState,
-  event: GameEvent | undefined,
-  condition: GameCondition,
-): boolean {
+export function isInTraining(state: GameState, id: TeammateId): boolean {
+  return Boolean(state.facts[`${id}.${ruleFacts.inTraining}`])
+}
+
+export function isActiveMonth(month: number): boolean {
+  return month >= balance.activeMonths.first && month <= balance.activeMonths.last
+}
+
+function withinLimits(current: number, limits: { above?: number; below?: number }): boolean {
+  return (limits.above === undefined || current > limits.above)
+    && (limits.below === undefined || current < limits.below)
+}
+
+export function matchesCondition(state: GameState, cast: Cast, condition: GameCondition): boolean {
   if (condition.month) {
     const [start, end = start] = condition.month
     if (state.month < start || state.month > end) return false
   }
-  if (condition.facts) {
-    for (const fact of condition.facts) {
-      if (!event || !getFact(state, event, fact)) return false
-    }
+  const hasFact = (fact: string) => Boolean(state.facts[resolveFactName(cast, fact)])
+  if (condition.facts && !condition.facts.every(hasFact)) return false
+  if (condition.notFacts?.some(hasFact)) return false
+  if (condition.value && !withinLimits(state[condition.value.name], condition.value)) return false
+  for (const person of condition.people ?? []) {
+    const { trust, strain, skill } = state.teammates[castTeammate(cast, person.who)]
+    if (!withinLimits({ trust, strain, ...skill }[person.stat], person)) return false
   }
-  if (condition.notFacts) {
-    for (const fact of condition.notFacts) {
-      if (event && getFact(state, event, fact)) return false
-    }
-  }
-  if (condition.value) {
-    const current = condition.value.name === 'budget'
-      ? state.budget
-      : condition.value.name === 'publicTrust'
-        ? state.publicTrust
-        : state.stress
-    if (condition.value.above !== undefined && current <= condition.value.above) return false
-    if (condition.value.below !== undefined && current >= condition.value.below) return false
-  }
-  if (condition.cooldown) {
-    if (Boolean(state.facts[`cooldown.${condition.cooldown}.${state.month}`])) return false
+  for (const item of condition.sectors ?? []) {
+    if (!withinLimits(state.sectors[castSector(cast, item.sector)].level, item)) return false
   }
   return true
 }
 
 export function effectSize(size: string): number {
-  if (size.startsWith('-')) {
-    const positive = size.slice(1) as keyof typeof balance.effectSizes
-    return -balance.effectSizes[positive]
+  const sign = size.startsWith('-') ? -1 : 1
+  const points = balance.effectSizes[size.replace('-', '') as keyof typeof balance.effectSizes]
+  if (points === undefined) throw new Error(`Unknown effect size "${size}"`)
+  return sign * points
+}
+
+/** How much an effect counts when the final review ranks choices. */
+export function effectScore(effect: GameEffect): number {
+  switch (effect.type) {
+    case 'publicTrust':
+    case 'stress':
+    case 'trust':
+    case 'strain':
+      return Math.abs(effectSize(effect.size)) * balance.reviewWeights[effect.type]
+    case 'budget':
+    case 'skill':
+    case 'security':
+      return Math.abs(effect.amount) * balance.reviewWeights[effect.type]
+    default:
+      return 0
   }
-  return balance.effectSizes[size as keyof typeof balance.effectSizes] ?? 0
 }
 
-export function resolveEffectTarget(
-  state: GameState,
-  event: GameEvent,
-  target: string,
-): TeammateId | undefined {
-  if (target in state.teammates) return target as TeammateId
-  const resolved = resolveCast(event, target)
-  return typeof resolved === 'string' && resolved in state.teammates
-    ? resolved as TeammateId
-    : undefined
-}
-
-export function applyEffect(state: GameState, event: GameEvent, effect: GameEffect): GameState {
-  if (effect.if && !matchesCondition(state, event, effect.if)) return state
+/** Apply one effect. Returns false if its `if` condition was not met. */
+export function applyEffect(state: GameState, cast: Cast, effect: GameEffect): boolean {
+  if (effect.if && !matchesCondition(state, cast, effect.if)) return false
 
   switch (effect.type) {
     case 'budget':
-      state.budget = clamp(state.budget + effect.amount, 0, Number.MAX_SAFE_INTEGER)
+      state.budget = Math.max(0, state.budget + effect.amount)
       break
     case 'publicTrust':
       state.publicTrust = clamp(state.publicTrust + effectSize(effect.size))
       break
     case 'stress':
-      state.stress = clamp(state.stress + effectSize(effect.size))
+      addStress(state, effectSize(effect.size))
       break
     case 'security': {
-      const sector = state.sectors[effect.sector]
+      const sector = state.sectors[castSector(cast, effect.sector)]
       sector.level = clamp(sector.level + effect.amount, 1, 3)
       break
     }
     case 'reveal':
-      state.sectors[effect.sector].revealed = true
+      state.sectors[castSector(cast, effect.sector)].revealed = true
       break
-    case 'trust': {
-      const target = resolveEffectTarget(state, event, effect.who)
-      if (target) state.teammates[target].trust = clamp(state.teammates[target].trust + effectSize(effect.size))
+    case 'trust':
+      addTrust(state, castTeammate(cast, effect.who), effectSize(effect.size))
       break
-    }
-    case 'strain': {
-      const target = resolveEffectTarget(state, event, effect.who)
-      if (target) state.teammates[target].strain = clamp(state.teammates[target].strain + effectSize(effect.size))
+    case 'strain':
+      addStrain(state, castTeammate(cast, effect.who), effectSize(effect.size))
       break
-    }
     case 'skill': {
-      const target = resolveEffectTarget(state, event, effect.who)
-      if (target) {
-        const skill = target === 'steve' ? 'response' : target === 'nadia' ? 'outreach' : 'response'
-        state.teammates[target].skill[skill] = clamp(state.teammates[target].skill[skill] + effect.amount, 0, 5)
-      }
+      const { skill } = state.teammates[castTeammate(cast, effect.who)]
+      skill[effect.skill] = clamp(skill[effect.skill] + effect.amount, 0, 5)
       break
     }
-    case 'busy': {
-      const target = resolveEffectTarget(state, event, effect.who)
-      if (target) {
-        state.teammates[target].busy = true
-        state.busy.teammates[target] = true
-      } else if (effect.who === 'player') {
-        state.busy.player = true
-      }
+    case 'busy':
+      if (effect.who === 'player') state.busy.player = true
+      else state.busy.teammates[castTeammate(cast, effect.who)] = true
       break
-    }
-    case 'remember': {
-      state.facts[resolveFactName(event, effect.fact)] = true
+    case 'remember':
+      state.facts[resolveFactName(cast, effect.fact)] = true
       break
-    }
     case 'forget':
-      delete state.facts[resolveFactName(event, effect.fact)]
+      delete state.facts[resolveFactName(cast, effect.fact)]
       break
     case 'schedule':
-      state.scheduled.push({ fact: resolveFactName(event, effect.fact), dueMonth: state.month + effect.months })
+      state.scheduled.push({ fact: resolveFactName(cast, effect.fact), dueMonth: state.month + effect.months })
       break
     case 'end':
       state.ended = true
+      state.ending = effect.result
       break
   }
-  return state
+  return true
+}
+
+/** A skilled handler covers an incident. Otherwise it lands on the incident lead and the player. */
+export function handleIncident(state: GameState, handler: TeammateId): void {
+  if (state.teammates[handler].skill.response >= balance.incident.coverResponse) return
+  const lead = state.roles.incidentLead
+  addStrain(state, lead, balance.incident.escalationStrain)
+  addStress(state, balance.incident.escalationStress)
+  state.busy.teammates[lead] = true
+  state.busy.player = true
+}
+
+/** The chosen teammate feels heard; everyone else present loses a little trust. */
+export function applyConversation(state: GameState, chosen: TeammateId): void {
+  for (const id of Object.keys(state.teammates) as TeammateId[]) {
+    if (id === chosen) {
+      addStrain(state, id, -balance.conversation.chosenStrain)
+      addTrust(state, id, balance.conversation.chosenTrust)
+    } else if (!state.teammates[id].left && !isInTraining(state, id)) {
+      addTrust(state, id, balance.conversation.passedTrust)
+    }
+  }
 }

@@ -108,11 +108,11 @@ export default {
 } satisfies GameEvent;
 ```
 
-- **Event fields:** `title` and `text` are required. `kind` is `story`, `pool` or `conversation`.
-- **Choice fields:** `label`, `tradeoff` (shown before choosing), `result` (shown after) and `cause` (quoted by the final review) are required. Optional: `cost` in budget points, `requires` (a condition for offering the choice) and `recommendedBy` (a cast name).
+- **Event fields:** `title` and `text` are required. `kind` is `story`, `pool` or `conversation`. A conversation also needs `with`, the cast name of the teammate it is with. Event 10 is Steve's month 5 conversation, not a story event.
+- **Choice fields:** `label`, `tradeoff` (shown before choosing), `result` (shown after) and `cause` (quoted by the final review) are required. Optional: `cost` in budget points, `requires` (a condition for offering the choice), `recommendedBy` (a cast name) and `handledBy` (the cast name of whoever leads an incident, so the skill rule applies: cover or escalate).
 - **Variants:** an event or choice may list `variants`, each with an `if` condition and replacement text. The first match wins. The stress-70 line uses this.
 - **Text tokens:** `{lead}` and other cast names insert the teammate's name; `{sector}` inserts the event's sector. Pronouns are stored in `team.ts` and have tokens too.
-- **Conditions:** month range, facts present or absent, value above or below a limit, and cooldown.
+- **Conditions:** month range, facts present or absent, and a limit on a value (`value`), a teammate's trust, strain or skill (`people`), or a sector's level (`sectors`). `above` and `below` do not include the limit itself. `when`, `if` and `requires` all use the same conditions.
 - **Effects:** start with `budget`, `publicTrust`, `stress`, `security`, `reveal`, `trust`, `strain`, `skill`, `busy`, `remember`, `forget`, `schedule` and `end`. Keep the total to about 15. Any effect may carry an `if` condition.
 - **`schedule`** sets a fact after a number of months. This is how consequences return later without one event naming another.
 - **`busy`** marks a teammate or the player as heavily involved this month, so they get no quiet-month relief.
@@ -130,7 +130,7 @@ Declare each fact once in `facts.ts` with an ID, a description and its possible 
 
 ### Effect sizes
 
-Trust, strain, stress and public trust use sizes, and `balance.ts` sets their values. Budget, security and skill use a whole-number `amount` instead. Start with:
+Trust, strain, stress and public trust use sizes, and `balance.ts` sets their values. Budget, security and skill use a whole-number `amount` instead. A skill effect also names its `skill`: `response`, `outreach` or `analysis`. Start with:
 
 | Size | Value |
 |---|---|
@@ -143,8 +143,8 @@ Monthly drift, starting values and thresholds also live in `balance.ts`.
 
 ### Event director
 
-- **Story events** (`kind: "story"`) play in order in their month when their conditions are met.
-- **Pool events** (`kind: "pool"`) are drawn from those that qualify, using weights and cooldowns.
+- **Story events** (`kind: "story"`) play once, in order, in their month when their conditions are met. Conditions are checked again after each choice, so one choice can unlock another event in the same month.
+- **Pool events** (`kind: "pool"`) are drawn from those that qualify, using weights and cooldowns. At most one plays a month and two a game, in months 2-5. An event with `cooldown: n` stays away for n months; without it, the event plays once a game.
 - Keep it this simple until the fun test passes.
 
 ### Randomness and saves
@@ -247,7 +247,7 @@ Stress belongs to the player and strain to teammates. These rules apply to every
 
 ### Events (15)
 
-Events 1-12 are story events. Events 13-15 are pool events. An event with several versions may use several files.
+Events 1-12 are story events, except event 10, which is a conversation. Events 13-15 are pool events. An event with several versions may use several files.
 
 | # | Month | Event | Core choice |
 |---|---|---|---|
@@ -268,7 +268,7 @@ Events 1-12 are story events. Events 13-15 are pool events. An event with severa
 
 **Event 3** offers three pairs: hospitals and schools, hospitals and deputy, or schools and deputy.
 
-**Event 5:** Tomas is away for month 3 only. He returns with response +1, in time for event 7.
+**Event 5:** Tomas is away for month 3 only. He returns with response +1, in time for event 7. The choice only needs to remember `junior.in_training`; the rules then end the training, set `junior.trained` and raise his skill.
 
 **Event 7:** if Tomas leads, he covers the incident if trained and escalates it if not. If both lead, it is covered.
 
@@ -303,7 +303,7 @@ Start at strain 35, trust 40. Clamp both to 0-100.
 
 **He resigns in month 6 if strain is 60 or more, or trust is 20 or less.** Otherwise play 11B.
 
-In event files, write these as effect sizes: 5 is small, 10 medium, 15 large and 20 severe. The monthly changes are rules in `balance.ts`, not events. Store "deputy funded" as a fact.
+In event files, write these as effect sizes: 5 is small, 10 medium, 15 large and 20 severe. The monthly changes are rules in `balance.ts`, not events. Store "deputy funded" as the fact `deputy_funded`. The rules read it, along with `in_training` and `trained`; see `ruleFacts` in `facts.ts`.
 
 **Expected results.** Checking every path, with random choices and before budget limits, gives:
 

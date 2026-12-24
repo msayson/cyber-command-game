@@ -1,12 +1,21 @@
 import { readdir } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { facts } from '../src/content/facts'
+import { facts, ruleFacts } from '../src/content/facts'
 import { teammates } from '../src/content/team'
-import { eventSchema, roleSchema, type GameEvent } from '../src/content/schema'
+import { eventSchema, roleSchema, type GameCondition, type GameEvent } from '../src/content/schema'
 
 const eventsDirectory = path.resolve('src/content/events')
 const allowedRoles = roleSchema.options
+const sectors = ['hospitals', 'schools', 'agencies']
+
+function isCastTeammate(name: string, cast: Record<string, string>): boolean {
+  return Object.hasOwn(cast, name) && cast[name] !== 'weakestSector'
+}
+
+function isSectorTarget(name: string, cast: Record<string, string>): boolean {
+  return sectors.includes(name) || (Object.hasOwn(cast, name) && cast[name] === 'weakestSector')
+}
 
 function resolveFact(fact: string, cast: Record<string, string>): string | null {
   if (Object.prototype.hasOwnProperty.call(facts, fact)) {
@@ -27,18 +36,13 @@ function resolveFact(fact: string, cast: Record<string, string>): string | null 
   return Object.prototype.hasOwnProperty.call(facts, leaf) ? leaf : null
 }
 
-function conditionChecks(condition: unknown, cast: Record<string, string>, errors: string[], eventId: string): void {
-  if (!condition || typeof condition !== 'object') {
-    return
-  }
-
-  const value = condition as {
-    month?: number[]
-    facts?: string[]
-    notFacts?: string[]
-    value?: { name: string; above?: number; below?: number }
-  }
-
+function conditionChecks(
+  value: GameCondition,
+  cast: Record<string, string>,
+  errors: string[],
+  eventId: string,
+  readFacts: Set<string>,
+): void {
   if (value.month) {
     const [start, end = start] = value.month
     if (start > end) {
@@ -47,18 +51,34 @@ function conditionChecks(condition: unknown, cast: Record<string, string>, error
   }
 
   for (const fact of [...(value.facts ?? []), ...(value.notFacts ?? [])]) {
-    if (!resolveFact(fact, cast)) {
+    const resolved = resolveFact(fact, cast)
+    if (!resolved) {
       errors.push(`${eventId}: unknown fact "${fact}" in a condition`)
+    } else {
+      readFacts.add(resolved)
     }
   }
 
-  if (value.value) {
-    const limit = value.value
-    if (limit.above !== undefined && (limit.above < 0 || limit.above > 100)) {
-      errors.push(`${eventId}: impossible above limit ${limit.above}`)
+  for (const person of value.people ?? []) {
+    if (!isCastTeammate(person.who, cast)) {
+      errors.push(`${eventId}: unknown target "${person.who}" in a condition`)
     }
-    if (limit.below !== undefined && (limit.below < 0 || limit.below > 100)) {
-      errors.push(`${eventId}: impossible below limit ${limit.below}`)
+  }
+  for (const item of value.sectors ?? []) {
+    if (!isSectorTarget(item.sector, cast)) {
+      errors.push(`${eventId}: unknown sector "${item.sector}" in a condition`)
+    }
+  }
+
+  // `above` and `below` are exclusive, so a limit must leave at least one reachable value.
+  const limits = [
+    ...(value.value ? [{ ...value.value, min: 0, max: value.value.name === 'budget' ? Infinity : 100 }] : []),
+    ...(value.people ?? []).map((item) => ({ ...item, min: 0, max: item.stat === 'trust' || item.stat === 'strain' ? 100 : 5 })),
+    ...(value.sectors ?? []).map((item) => ({ ...item, min: 1, max: 3 })),
+  ]
+  for (const { above, below, min, max } of limits) {
+    if (Math.max(min, (above ?? -Infinity) + 1) > Math.min(max, (below ?? Infinity) - 1)) {
+      errors.push(`${eventId}: impossible limit above ${above ?? 'none'}, below ${below ?? 'none'}`)
     }
   }
 }
@@ -71,7 +91,7 @@ export function validateEvents(events: GameEvent[]): string[] {
   const errors: string[] = []
   const ids = new Set<string>()
   const setFacts = new Set<string>()
-  const readFacts = new Set<string>()
+  const readFacts = new Set<string>(Object.values(ruleFacts))
   let handlerCount = 0
 
   for (const event of events) {
@@ -91,25 +111,29 @@ export function validateEvents(events: GameEvent[]): string[] {
       }
     }
 
-    const allowedTokens = new Set(['sector', ...Object.keys(cast), ...Object.keys(teammates)])
+    const allowedTokens = new Set([...Object.keys(cast), ...Object.keys(teammates)])
+    if (Object.values(cast).includes('weakestSector')) allowedTokens.add('sector')
     const texts = [event.title, event.text]
     for (const variant of event.variants ?? []) {
-      conditionChecks(variant.if, cast, errors, event.id)
+      conditionChecks(variant.if, cast, errors, event.id, readFacts)
       texts.push(variant.text)
     }
     for (const choice of event.choices) {
       texts.push(choice.label, choice.tradeoff, choice.result, choice.cause)
       if (choice.requires) {
-        conditionChecks(choice.requires, cast, errors, event.id)
+        conditionChecks(choice.requires, cast, errors, event.id, readFacts)
       }
       for (const variant of choice.variants ?? []) {
-        conditionChecks(variant.if, cast, errors, event.id)
+        conditionChecks(variant.if, cast, errors, event.id, readFacts)
         for (const text of [variant.label, variant.tradeoff, variant.result, variant.cause]) {
           if (text) texts.push(text)
         }
       }
-      if (choice.recommendedBy && !Object.prototype.hasOwnProperty.call(cast, choice.recommendedBy)) {
-        errors.push(`${event.id}: recommendedBy "${choice.recommendedBy}" is not defined by cast`)
+      for (const field of ['recommendedBy', 'handledBy'] as const) {
+        const name = choice[field]
+        if (name && !isCastTeammate(name, cast)) {
+          errors.push(`${event.id}: ${field} "${name}" is not a teammate in the cast`)
+        }
       }
     }
 
@@ -121,18 +145,10 @@ export function validateEvents(events: GameEvent[]): string[] {
       }
     }
 
-    const whenRange = event.when.month
-    const [start, end = start] = whenRange
-    if (start > end) {
-      errors.push(`${event.id}: impossible month range ${start}-${end}`)
-    }
-    for (const fact of [...event.when.facts ?? [], ...event.when.notFacts ?? []]) {
-      const resolved = resolveFact(fact, cast)
-      if (!resolved) {
-        errors.push(`${event.id}: unknown fact "${fact}"`)
-      } else {
-        readFacts.add(resolved)
-      }
+    conditionChecks(event.when, cast, errors, event.id, readFacts)
+
+    if (event.kind === 'conversation' ? !isCastTeammate(event.with ?? '', cast) : event.with) {
+      errors.push(`${event.id}: a conversation, and only a conversation, needs "with" set to a teammate in the cast`)
     }
 
     if (event.choices.every((choice) => choice.requires || (choice.cost ?? 0) > 0)) {
@@ -145,7 +161,7 @@ export function validateEvents(events: GameEvent[]): string[] {
       }
       for (const effect of choice.effects) {
         if ('if' in effect && effect.if) {
-          conditionChecks(effect.if, cast, errors, event.id)
+          conditionChecks(effect.if, cast, errors, event.id, readFacts)
         }
         if (effect.type === 'remember' || effect.type === 'schedule') {
           const resolved = resolveFact(effect.fact, cast)
@@ -164,11 +180,13 @@ export function validateEvents(events: GameEvent[]): string[] {
           }
         }
         if (effect.type === 'trust' || effect.type === 'strain' || effect.type === 'skill' || effect.type === 'busy') {
-          if (!Object.prototype.hasOwnProperty.call(cast, effect.who)
-            && !allowedRoles.includes(effect.who as never)
-            && !Object.prototype.hasOwnProperty.call(teammates, effect.who)) {
+          const isBusyPlayer = effect.type === 'busy' && effect.who === 'player'
+          if (!isBusyPlayer && !isCastTeammate(effect.who, cast)) {
             errors.push(`${event.id}: unknown target "${effect.who}" in ${effect.type}`)
           }
+        }
+        if ((effect.type === 'security' || effect.type === 'reveal') && !isSectorTarget(effect.sector, cast)) {
+          errors.push(`${event.id}: unknown sector "${effect.sector}" in ${effect.type}`)
         }
       }
     }

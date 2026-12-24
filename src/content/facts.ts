@@ -18,3 +18,11 @@ export const facts = {
 } satisfies Record<string, FactDefinition>
 
 export type FactId = keyof typeof facts
+
+// Facts the rules in src/sim read directly. Register each one in `facts` above
+// when the first event sets it. inTraining and trained are stored per teammate.
+export const ruleFacts = {
+  deputyFunded: 'deputy_funded',
+  inTraining: 'in_training',
+  trained: 'trained',
+} as const
