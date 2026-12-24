@@ -7,13 +7,13 @@ export default eventSchema.parse({
   title: 'Your gap gets hit',
   when: { month: [5, 5], facts: ['deputy_funded', 'schools_funded'] },
   cast: { lead: 'incidentLead' },
-  text: 'The attack lands on the hospitals, the program you did not fund.',
+  text: 'It comes on a Saturday. A regional hospital group reports that an intruder is inside its network and has started encrypting file servers. The demand gives 72 hours.\n\nThis is the program you did not fund. The backups sit on the same network as everything else, and the last full restore test is a date nobody can find.\n\nThe new deputy is holding the rest of the desk, which means {lead} is free to take this one, if you ask. A contractor team can be on site by noon, if you can pay them.',
   choices: [
     {
       id: 'handle-in-house',
       label: '{lead} handles it',
-      tradeoff: 'Free. {lead} takes another hit and the sector suffers.',
-      result: '{lead} gets through it, barely.',
+      tradeoff: 'Costs nothing from the budget. {lead} takes another hit and the hospitals come out weaker.',
+      result: '{lead} gets through it, barely. Two servers are lost, a week of appointments is rebooked by hand, and the hospital group says afterwards that it expected more from a national office. {lead} sleeps on the floor of their server room on Sunday night.',
       cause: 'The unfunded hospital gap was hit and {lead} covered it.',
       effects: [
         { type: 'strain', who: 'lead', size: 'medium' },
@@ -25,8 +25,8 @@ export default eventSchema.parse({
     {
       id: 'outside-help',
       label: 'Pay for outside help',
-      tradeoff: 'Costs budget. {lead} stays clear.',
-      result: 'A contractor team closes it and hardens the sector.',
+      tradeoff: 'Costs budget. {lead} stays clear, and the hospitals get hardened.',
+      result: 'A contractor team closes it by Monday and, because you paid for the full engagement, stays to separate the backups from the main network. {lead} reads their report at {lead.possessive} desk and finds only one thing to disagree with.',
       cause: 'You paid for outside help when the hospital gap was hit.',
       cost: 3,
       effects: [

@@ -8,13 +8,13 @@ export default eventSchema.parse({
   title: '{lead} resigns',
   when: { month: [6, 6], facts: ['lead.resigning'] },
   cast: { lead: 'incidentLead', partner: 'partnerLead', junior: 'junior' },
-  text: '{lead} puts a resignation letter on your desk.',
+  text: '{lead} asks for ten minutes and closes the door, which {lead.subject} has never done.\n\nThere is an envelope. {lead.Subject} puts it on your desk and squares it to the edge with one finger.\n\n"End of the month. I will write up everything I can. Some of it is only in my head, so book me some time." {lead.Subject} does not sit down. Through the glass, {partner} has stopped typing and {junior} is pretending not to have.\n\nWhat you say next will be repeated, by you or by somebody.',
   choices: [
     {
       id: 'investigate',
       label: 'Ask for the real reason first',
-      tradeoff: 'Costs 1 budget and some public trust while you look.',
-      result: 'You learn what has been building for months.',
+      tradeoff: 'Costs 1 budget and some public trust while the office slows down to look.',
+      result: 'You clear a week, pay someone to cover the desk and go through the rota, the tickets and the calendar. You learn what has been building for months, and most of it was visible from your chair.',
       cause: 'You stopped to find out why {lead} was leaving.',
       cost: 1,
       requires: {
@@ -36,8 +36,8 @@ export default eventSchema.parse({
     {
       id: 'aggressive',
       label: 'Blame {lead} publicly',
-      tradeoff: 'Your review looks better. The team will not forgive it.',
-      result: '{lead} leaves. The others saw what you did.',
+      tradeoff: 'Your review looks better with someone to blame. The team will not forgive it.',
+      result: '{lead} leaves that afternoon. Your statement says the office\'s weaknesses were the responsibility of its incident lead. The board seems satisfied. {partner} reads it twice. {junior} asks nobody anything for the rest of the week.',
       cause: 'You blamed {lead} publicly on the way out.',
       effects: [
         { type: 'publicTrust', size: 'medium' },
@@ -57,7 +57,7 @@ export default eventSchema.parse({
       id: 'compromise',
       label: 'Offer a deal to stay three months',
       tradeoff: 'Costs 2 budget. It only works if {lead} still trusts you.',
-      result: '{lead} agrees to three more months.',
+      result: '{lead} reads the terms, crosses one out in your favour and agrees to three more months. The others work out what it cost by lunchtime.',
       cause: 'You bought three more months from {lead}.',
       requires: { value: { name: 'budget', above: 1 } },
       effects: [
@@ -116,7 +116,7 @@ export default eventSchema.parse({
       id: 'conciliatory',
       label: 'Thank {lead} and plan the handover',
       tradeoff: 'You lose capability now. {lead} will still take your call.',
-      result: '{lead} agrees to help find a successor.',
+      result: '{lead} agrees to help find a successor and to answer the phone for a month after that. There is a cake. {lead} says a few words, mostly about where the documentation is.',
       cause: 'You let {lead} go well and kept the door open.',
       effects: [
         { type: 'publicTrust', size: '-small' },

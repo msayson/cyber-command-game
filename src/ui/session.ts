@@ -1,0 +1,261 @@
+// The game as the screens see it: the rules state plus what is on screen. No React, no DOM.
+import { z } from 'zod'
+import { contentVersion, events, teammates } from '../content'
+import type { GameEvent } from '../content/schema'
+import {
+  briefings, conversationPicker, intro, labels, monthEnd, reviewText, sectorNames, sectorWords, verdicts,
+} from '../content/ui'
+import {
+  advanceMonth,
+  applyChoice,
+  availableConversations,
+  castEvent,
+  choiceOffers,
+  choiceText,
+  createInitialState,
+  deserializeSave,
+  finalReview,
+  matchesCondition,
+  nextEvent,
+  renderText,
+  sectorIds,
+  serializeSave,
+  teammateIds,
+  type GameState,
+} from '../sim'
+
+const snapshotSchema = z.object({
+  publicTrust: z.number(),
+  stress: z.number(),
+  sectors: z.record(z.string(), z.number()),
+  teammates: z.record(z.string(), z.object({ trust: z.number(), strain: z.number(), response: z.number() })),
+})
+
+const viewSchema = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('intro') }),
+  z.object({ kind: z.literal('briefing') }),
+  z.object({ kind: z.literal('decide'), conversationId: z.string().nullable() }),
+  z.object({ kind: z.literal('result'), title: z.string(), choice: z.string(), result: z.string() }),
+  z.object({ kind: z.literal('month-end'), month: z.number(), notes: z.array(z.string()) }),
+  z.object({ kind: z.literal('review') }),
+])
+
+type Snapshot = z.infer<typeof snapshotSchema>
+export type View = z.infer<typeof viewSchema>
+
+export interface Session {
+  state: GameState
+  view: View
+  /** How things stood when the month began, for the month-end report. */
+  monthStart: Snapshot
+}
+
+export interface ShownChoice {
+  id: string
+  label: string
+  tradeoff: string
+  price: string | null
+  disabled: boolean
+}
+
+export type Scene =
+  | { type: 'event'; id: string; title: string; paragraphs: string[]; choices: ShownChoice[] }
+  | { type: 'conversations'; title: string; paragraphs: string[]; options: { id: string; with: string; title: string }[] }
+  | { type: 'page'; title: string; paragraphs: string[]; button: string | null }
+
+function fill(template: string, values: Record<string, string | number>): string {
+  return template.replace(/\{(\w+)\}/g, (token, key: string) => String(values[key] ?? token))
+}
+
+function snapshot(state: GameState): Snapshot {
+  return {
+    publicTrust: state.publicTrust,
+    stress: state.stress,
+    sectors: Object.fromEntries(sectorIds.map((id) => [id, state.sectors[id].level])),
+    teammates: Object.fromEntries(teammateIds.map((id) => {
+      const { trust, strain, skill } = state.teammates[id]
+      return [id, { trust, strain, response: skill.response }]
+    })),
+  }
+}
+
+export function newSession(seed: number): Session {
+  const state = createInitialState(seed, contentVersion)
+  return { state, view: { kind: 'intro' }, monthStart: snapshot(state) }
+}
+
+/** The event waiting for a decision, if the player is at one. */
+function pending(session: Session): GameEvent | undefined {
+  if (session.view.kind !== 'decide') return undefined
+  const { conversationId } = session.view
+  return conversationId ? events.find((event) => event.id === conversationId) : nextEvent(session.state, events)
+}
+
+function monthNotes(before: Snapshot, state: GameState): string[] {
+  const notes: string[] = []
+  const moved = (change: number, up: string, down: string, values: Record<string, string> = {}) => {
+    if (change !== 0) notes.push(fill(change > 0 ? up : down, values))
+  }
+  moved(state.publicTrust - before.publicTrust, monthEnd.publicUp, monthEnd.publicDown)
+  moved(state.stress - before.stress, monthEnd.stressUp, monthEnd.stressDown)
+  for (const id of teammateIds) {
+    const { trust, strain, skill, left } = state.teammates[id]
+    if (left) continue
+    const values = { name: teammates[id].name }
+    const was = before.teammates[id]
+    if (skill.response > was.response) notes.push(fill(monthEnd.trained, values))
+    moved(strain - was.strain, monthEnd.strainUp, monthEnd.strainDown, values)
+    moved(trust - was.trust, monthEnd.trustUp, monthEnd.trustDown, values)
+  }
+  for (const id of sectorIds) {
+    // A sector nobody has looked at keeps its secret.
+    if (!state.sectors[id].revealed) continue
+    moved(state.sectors[id].level - before.sectors[id], monthEnd.sectorUp, monthEnd.sectorDown, { sector: sectorNames[id] })
+  }
+  return notes.length > 0 ? notes : [monthEnd.quiet]
+}
+
+/** Works out what follows. Mirrors playMonth: events first, then one conversation, then month end. */
+function step(session: Session): Session {
+  const state = structuredClone(session.state)
+  const at = (view: View, monthStart = session.monthStart): Session => ({ state, view, monthStart })
+
+  const talked = state.causes.some((cause) =>
+    cause.month === state.month && events.some((event) => event.id === cause.eventId && event.kind === 'conversation'))
+  if (!talked && !state.ended) {
+    if (nextEvent(state, events) || availableConversations(state, events).length > 0) {
+      return at({ kind: 'decide', conversationId: null })
+    }
+  }
+  if (state.ended || state.month >= 6) return at({ kind: 'review' })
+
+  const month = state.month
+  advanceMonth(state)
+  return at({ kind: 'month-end', month, notes: monthNotes(session.monthStart, state) }, snapshot(state))
+}
+
+/** Moves past a screen with nothing to decide. */
+export function proceed(session: Session): Session {
+  switch (session.view.kind) {
+    case 'intro':
+    case 'month-end':
+      return { ...session, view: { kind: 'briefing' } }
+    case 'briefing':
+    case 'result':
+      return step(session)
+    default:
+      return session
+  }
+}
+
+export function pick(session: Session, conversationId: string): Session {
+  return { ...session, view: { kind: 'decide', conversationId } }
+}
+
+export function choose(session: Session, choiceId: string): Session {
+  const event = pending(session)
+  const option = event?.choices.find((item) => item.id === choiceId)
+  if (!event || !option) throw new Error(`There is no choice "${choiceId}" to make here`)
+  const state = structuredClone(session.state)
+  const cast = castEvent(state, event)
+  const text = choiceText(state, option, cast)
+  const title = renderText(event.title, cast)
+  applyChoice(state, event, option, cast)
+  return { ...session, state, view: { kind: 'result', title, choice: text.label, result: text.result } }
+}
+
+function eventScene(state: GameState, event: GameEvent): Scene {
+  const cast = castEvent(state, event)
+  const variant = event.variants?.find((item) => matchesCondition(state, cast, item.if))
+  const offers = choiceOffers(state, event)
+  return {
+    type: 'event',
+    id: event.id,
+    title: renderText(event.title, cast),
+    paragraphs: renderText(variant?.text ?? event.text, cast).split('\n\n'),
+    choices: event.choices.flatMap((option) => {
+      const { cost, status } = offers.find((offer) => offer.id === option.id)!
+      // A locked choice is one the player has not earned, so it is not shown at all.
+      if (status === 'locked') return []
+      const { label, tradeoff } = choiceText(state, option, cast)
+      const disabled = status === 'unaffordable'
+      const price = cost > 0 ? fill(disabled ? labels.unaffordable : labels.cost, { cost, budget: state.budget }) : null
+      return [{ id: option.id, label, tradeoff, price, disabled }]
+    }),
+  }
+}
+
+const page = (title: string, paragraphs: string[], button: string | null = labels.continue): Scene =>
+  ({ type: 'page', title, paragraphs, button })
+
+/** What the main part of the screen shows. */
+export function scene(session: Session): Scene | undefined {
+  const { state, view } = session
+  const names = {
+    lead: state.roles.incidentLead,
+    partner: state.roles.partnerLead,
+    junior: state.roles.junior,
+  }
+  switch (view.kind) {
+    case 'intro':
+      return page(intro.title, intro.paragraphs, intro.button)
+    case 'briefing': {
+      const briefing = briefings[state.month]
+      return page(briefing.title, briefing.paragraphs.map((text) => renderText(text, names)))
+    }
+    case 'decide': {
+      const event = pending(session)
+      if (event) return eventScene(state, event)
+      return {
+        type: 'conversations',
+        ...conversationPicker,
+        options: availableConversations(state, events).map((item) => {
+          const cast = castEvent(state, item)
+          return { id: item.id, with: renderText(`{${item.with}}`, cast), title: renderText(item.title, cast) }
+        }),
+      }
+    }
+    case 'result':
+      return page(view.title, [view.choice, view.result])
+    case 'month-end':
+      return page(fill(monthEnd.title, { month: view.month }), view.notes)
+    case 'review': {
+      const { verdict, causes } = finalReview(structuredClone(state))
+      return page(verdicts[verdict].title, [
+        ...verdicts[verdict].paragraphs,
+        ...teammateIds.filter((id) => state.teammates[id].left).map((id) => fill(reviewText.left, { name: teammates[id].name })),
+        reviewText.causes,
+        ...causes.map((cause) => cause.cause),
+        reviewText.sectors,
+        ...sectorIds.map((id) => fill(reviewText.sectorLine, { sector: sectorNames[id], level: sectorWords[state.sectors[id].level - 1] })),
+        // The last choice's result carries the unresolved hint.
+        lastResult(state),
+      ], null)
+    }
+  }
+}
+
+function lastResult(state: GameState): string {
+  const last = state.causes.at(-1)
+  const option = events.find((event) => event.id === last?.eventId)?.choices.find((item) => item.id === last?.choiceId)
+  return last && option ? renderText(option.result, last.cast) : ''
+}
+
+const storedSchema = z.object({ save: z.string(), view: viewSchema, monthStart: snapshotSchema })
+
+export function store(session: Session): string {
+  return JSON.stringify({ save: serializeSave(session.state), view: session.view, monthStart: session.monthStart })
+}
+
+export function load(stored: string): Session {
+  let data: unknown
+  try {
+    data = JSON.parse(stored)
+  } catch {
+    throw new Error('Incompatible save: it could not be read')
+  }
+  const parsed = storedSchema.safeParse(data)
+  if (!parsed.success) throw new Error('Incompatible save: unsupported save format')
+  const { save, view, monthStart } = parsed.data
+  return { state: deserializeSave(save, contentVersion), view, monthStart }
+}

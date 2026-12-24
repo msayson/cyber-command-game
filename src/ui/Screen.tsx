@@ -1,0 +1,58 @@
+import { useEffect, useRef } from 'react'
+import { reviewText } from '../content/ui'
+import type { Scene } from './session'
+
+interface Props {
+  scene: Scene
+  kind: string
+  onChoose: (choiceId: string) => void
+  onPick: (conversationId: string) => void
+  onContinue: () => void
+}
+
+const headings = new Set([reviewText.causes, reviewText.sectors])
+
+/** The one generic screen: every event, briefing and report is drawn here. */
+export function Screen({ scene, kind, onChoose, onPick, onContinue }: Props) {
+  // Focus lands on the title of each new screen, so the next Tab reaches the first button.
+  const title = useRef<HTMLHeadingElement>(null)
+  useEffect(() => title.current?.focus(), [])
+
+  return (
+    <section
+      className="scene"
+      data-screen={kind}
+      data-event={scene.type === 'event' ? scene.id : undefined}
+      aria-labelledby="scene-title"
+    >
+      <h2 id="scene-title" tabIndex={-1} ref={title}>{scene.title}</h2>
+      {scene.paragraphs.map((text, index) => (
+        headings.has(text) ? <h3 key={index}>{text}</h3> : <p key={index}>{text}</p>
+      ))}
+      {scene.type === 'event' && (
+        <div className="choices">
+          {scene.choices.map((choice) => (
+            <button key={choice.id} type="button" data-choice={choice.id} disabled={choice.disabled} onClick={() => onChoose(choice.id)}>
+              <strong>{choice.label}</strong>
+              <span>{choice.tradeoff}</span>
+              {choice.price && <span className="price">{choice.price}</span>}
+            </button>
+          ))}
+        </div>
+      )}
+      {scene.type === 'conversations' && (
+        <div className="choices">
+          {scene.options.map((option) => (
+            <button key={option.id} type="button" data-conversation={option.id} onClick={() => onPick(option.id)}>
+              <strong>{option.with}</strong>
+              <span>{option.title}</span>
+            </button>
+          ))}
+        </div>
+      )}
+      {scene.type === 'page' && scene.button && (
+        <button type="button" className="continue" data-continue onClick={onContinue}>{scene.button}</button>
+      )}
+    </section>
+  )
+}

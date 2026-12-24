@@ -58,5 +58,13 @@ export const balance = {
     skill: 10,
     security: 5,
   },
+  // Where the words in the side panel change. Each number starts the next word.
+  display: {
+    trust: [21, 35, 45, 60],
+    strain: [30, 45, 60],
+    stress: [40, 55, 70],
+    publicTrust: [30, 45, 60, 75],
+    teamTrust: [45],
+  },
   saveVersion: 2,
 } as const

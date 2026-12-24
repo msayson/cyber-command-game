@@ -8,13 +8,13 @@ export default eventSchema.parse({
   title: 'The real reason',
   when: { month: [6, 6], facts: ['lead.investigated'] },
   cast: { lead: 'incidentLead', partner: 'partnerLead', junior: 'junior' },
-  text: '{lead} has carried every crisis and never once said it was too much. Now you know.',
+  text: 'It takes a week to see it. {lead} has been on call 140 of the last 180 nights. The escalation list has one name on it. Three requests for help went into a planning document that nobody, including you, opened.\n\n{lead} has carried every crisis and never once said it was too much. Now you know.\n\n{lead.Subject} is still waiting for your answer.',
   choices: [
     {
       id: 'aggressive',
       label: 'Blame {lead} publicly',
-      tradeoff: 'Your review looks better. The team will not forgive it.',
-      result: '{lead} leaves. The others saw what you did.',
+      tradeoff: 'Your review looks better with someone to blame. You now know it is not true.',
+      result: '{lead} leaves that afternoon, with the rota you found still on your desk. Your statement says the office\'s weaknesses were the responsibility of its incident lead. {partner} helped you pull the numbers, and knows better.',
       cause: 'You blamed {lead} publicly on the way out.',
       effects: [
         { type: 'publicTrust', size: 'medium' },
@@ -34,7 +34,7 @@ export default eventSchema.parse({
       id: 'compromise',
       label: 'Offer a deal to stay three months',
       tradeoff: 'Costs 2 budget. It only works if {lead} still trusts you.',
-      result: '{lead} agrees to three more months, on terms the whole team can see are fair.',
+      result: '{lead} agrees to three more months, on terms the whole team can see are fair: a second name on the escalation list and a week of leave that nobody is allowed to cancel.',
       cause: 'You fixed what was driving {lead} out.',
       requires: { value: { name: 'budget', above: 1 } },
       effects: [
@@ -82,7 +82,7 @@ export default eventSchema.parse({
       id: 'conciliatory',
       label: 'Thank {lead} and plan the handover',
       tradeoff: 'You lose capability now. {lead} will still take your call.',
-      result: '{lead} agrees to help find a successor. The team hears why, from {lead}.',
+      result: '{lead} agrees to help find a successor. The team hears why, from {lead}, who also hears, from you, that it should have been noticed sooner.',
       cause: 'You let {lead} go well and kept the door open.',
       effects: [
         { type: 'publicTrust', size: '-small' },

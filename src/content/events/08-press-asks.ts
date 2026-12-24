@@ -7,13 +7,13 @@ export default eventSchema.parse({
   title: 'The press asks who was at fault',
   when: { month: [4, 4] },
   cast: { lead: 'incidentLead', junior: 'junior' },
-  text: 'A reporter wants to know who is responsible for the breach.',
+  text: 'By Wednesday the breach is in the Courier. Their reporter, Dana Okafor, has most of it right and is filing at six.\n\n"One question," she says. "Somebody at your office made the calls that weekend, and somebody should have caught that account sooner. Who is responsible?"\n\nAnything you say will be read inside the building as well as outside it. The press office has offered three lines. None of them is free.',
   choices: [
     {
       id: 'name-lead',
       label: 'Name {lead}',
-      tradeoff: 'The press moves on. {lead} will remember.',
-      result: 'Your statement names who led the response.',
+      tradeoff: 'The public likes an answer and the story moves on. The person named will remember.',
+      result: 'Your statement names who led the response. The Courier runs it under a photograph taken from an old conference badge. In the office nobody mentions it, very thoroughly. The person named reads it once, closes the tab and asks what time the meeting is.',
       cause: 'You named the person who led the breach response.',
       effects: [
         { type: 'publicTrust', size: 'small' },
@@ -34,8 +34,8 @@ export default eventSchema.parse({
     {
       id: 'take-blame',
       label: 'Take the blame yourself',
-      tradeoff: 'The public blames you. {lead} sees what you did.',
-      result: 'You tell the reporter the decisions were yours.',
+      tradeoff: 'The public will hold it against the office, and you. {lead} will see what you did.',
+      result: 'You tell Okafor the decisions were yours and the account review was your responsibility. The headline has your name in it, and the board chair rings at 18:20. The next morning there is coffee on your desk, the good kind. {lead} denies knowing anything about it.',
       cause: 'You took the blame for the breach yourself.',
       effects: [
         { type: 'publicTrust', size: '-medium' },
@@ -45,8 +45,8 @@ export default eventSchema.parse({
     {
       id: 'defer',
       label: 'Defer until the review ends',
-      tradeoff: 'No one is named. It looks evasive.',
-      result: 'You promise findings later.',
+      tradeoff: 'Nobody is named. It will look a little like hiding.',
+      result: 'You promise findings when the review is complete. Okafor writes that the office "declined to say", which is accurate and reads worse than it sounds. Inside, people seem unsure whether they were protected or simply postponed.',
       cause: 'You declined to answer who was at fault.',
       effects: [
         { type: 'publicTrust', size: '-small' },

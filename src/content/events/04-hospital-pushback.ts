@@ -7,13 +7,13 @@ export default eventSchema.parse({
   title: 'A hospital pushes back',
   when: { month: [2, 2] },
   cast: { partner: 'partnerLead' },
-  text: 'A hospital director refuses the new access rules. Surgery schedules, they say, cannot wait.',
+  text: 'The new access rules require a second step to sign in to clinical systems. Stolen passwords are how most intruders get in, and this stops most of that.\n\nDr. Imelda Carrow, who directs the county hospital group, will not sign. Surgery schedules cannot wait while a surgeon hunts for a phone, she says, and theatre staff wear gloves. If you force it, she will say on the record that your office put paperwork ahead of patients.\n\nShe is partly right. So are you. {partner} thinks there is a deal in it and would like to be the one who finds it.',
   choices: [
     {
       id: 'insist',
       label: 'Insist on the rules',
       tradeoff: 'The public sees you act. It is a fight, and {partner} pays for it.',
-      result: 'The hospital complies, loudly.',
+      result: 'The hospital complies, loudly. Dr. Carrow gives an interview about ministers and their gadgets. Sign-ins are protected by Friday, and {partner} spends the following week returning calls that begin with "I thought we were friends".',
       cause: 'You forced the access rules on a reluctant hospital.',
       effects: [
         { type: 'publicTrust', size: 'medium' },
@@ -24,8 +24,8 @@ export default eventSchema.parse({
     {
       id: 'compromise',
       label: 'Compromise on a phased rollout',
-      tradeoff: 'Less to show the public, steadier partners.',
-      result: 'The hospital agrees to a dated plan.',
+      tradeoff: 'Less to show the public, and protection arrives later. The partnership holds.',
+      result: 'Remote access gets the second step this week, theatres and wards over the next quarter with cards that work through gloves. Dr. Carrow signs a dated plan. {partner} puts the date in three calendars.',
       cause: 'You agreed a phased rollout with the hospital.',
       recommendedBy: 'partner',
       effects: [
@@ -35,8 +35,8 @@ export default eventSchema.parse({
     {
       id: 'send-partner',
       label: 'Send {partner} to talk',
-      tradeoff: '{partner} is tied up. You stay clear.',
-      result: '{partner} comes back with a deal and a long list of grievances.',
+      tradeoff: '{partner} is tied up for days. You stay out of the argument.',
+      result: '{partner} comes back on Thursday with a deal, a long list of grievances and an invitation to the hospital group\'s summer event. Most of the grievances are fair. {partner} seems pleased to have been trusted with them.',
       cause: 'You sent {partner} to win the hospital round.',
       effects: [
         { type: 'busy', who: 'partner' },
