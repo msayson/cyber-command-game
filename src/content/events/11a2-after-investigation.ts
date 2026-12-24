@@ -48,15 +48,6 @@ export default eventSchema.parse({
           },
         },
         {
-          type: 'publicTrust',
-          size: 'small',
-          if: {
-            people: [
-              { who: 'lead', stat: 'trust', above: 39 },
-            ],
-          },
-        },
-        {
           type: 'remember',
           fact: 'lead.staying',
           if: {

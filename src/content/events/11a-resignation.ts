@@ -13,24 +13,17 @@ export default eventSchema.parse({
     {
       id: 'investigate',
       label: 'Ask for the real reason first',
-      tradeoff: 'Costs 1 budget and some public trust while the office slows down to look.',
-      result: 'You clear a week, pay someone to cover the desk and go through the rota, the tickets and the calendar. You learn what has been building for months, and most of it was visible from your chair.',
+      tradeoff: '{lead} trusts you enough to answer. It will weigh on you.',
+      result: 'You ask, and then you stop talking. {lead} looks at the envelope for a while and tells you where to look. You spend your evenings that week going through the rota, the tickets and the calendar. It has been building for months, and most of it was visible from your chair.',
       cause: 'You stopped to find out why {lead} was leaving.',
-      cost: 1,
       requires: {
         people: [
           { who: 'lead', stat: 'trust', above: 49 },
         ],
       },
       effects: [
-        { type: 'publicTrust', size: '-small' },
+        { type: 'stress', size: 'small' },
         { type: 'remember', fact: 'lead.investigated' },
-      ],
-      variants: [
-        {
-          if: { value: { name: 'budget', below: 3 } },
-          tradeoff: 'Costs 1 budget and some public trust. Too little would be left to offer a deal.',
-        },
       ],
     },
     {

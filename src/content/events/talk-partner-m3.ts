@@ -26,8 +26,14 @@ export default eventSchema.parse({
       tradeoff: 'The office gets seen doing something. The hard part stays unsaid.',
       result: '{partner} sketches a round of calls and a one-page guide for parents, written without the word "posture". It goes home in school bags on Friday, and some of it is even read.',
       cause: 'You planned outreach with {partner} in month 3.',
+      variants: [
+        {
+          if: { value: { name: 'publicTrust', above: 59 } },
+          tradeoff: 'The public already thinks well of the office, so this will not move it. The hard part stays unsaid.',
+        },
+      ],
       effects: [
-        { type: 'publicTrust', size: 'small' },
+        { type: 'publicTrust', size: 'small', if: { value: { name: 'publicTrust', below: 60 } } },
       ],
     },
   ],

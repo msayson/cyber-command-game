@@ -14,7 +14,7 @@ import {
   verdict,
   type GameState,
 } from '../../src/sim'
-import { bestCalls, deciderFor, firingCalls, play, worstCalls } from './demo'
+import { bestCalls, confirmingCalls, deciderFor, firingCalls, play, worstCalls } from './demo'
 
 const byId = (id: string) => events.find((item) => item.id === id)!
 const eventNine = ['gap-hit-hospitals', 'gap-hit-schools', 'gap-hit-deputy']
@@ -184,12 +184,14 @@ describe('the resignation', () => {
     expect(offered(toResignation({ trust: 50 }))).toContain('investigate')
   })
 
-  test('investigate costs, then offers a second choice where the deal upsets nobody', () => {
+  test('investigate costs only stress, then offers a second choice where the deal upsets nobody', () => {
     const before = toResignation({ trust: 55 })
     const state = respond(toResignation({ trust: 55 }), 'investigate', 'compromise')
     expect(state.causes.map((cause) => cause.eventId)).toContain('resignation-after-investigation')
     expect(state.teammates.steve.left).toBe(false)
-    expect(state.budget).toBe(before.budget - 3)
+    expect(state.budget).toBe(before.budget - 2)
+    expect(state.publicTrust).toBe(respond(toResignation({ trust: 55 }), 'compromise').publicTrust)
+    expect(state.stress).toBe(before.stress + 5)
     expect(state.teammates.nadia.trust).toBe(60)
   })
 
@@ -254,6 +256,9 @@ describe('final review', () => {
     ['extended', teamAt(44)],
     ['confirmed', (state: GameState) => { state.teammates.nadia.strain = 59 }],
     ['extended', (state: GameState) => { state.teammates.nadia.strain = 60 }],
+    // Someone the player has blamed in public still holds it against them.
+    ['confirmed', (state: GameState) => { state.teammates.steve.trust = 30; state.teammates.nadia.trust = 60 }],
+    ['extended', (state: GameState) => { state.teammates.steve.trust = 29; state.teammates.nadia.trust = 60 }],
     ['fired', (state: GameState) => { state.publicTrust = 29 }],
     ['fired', (state: GameState) => { state.publicTrust = 44; exposed('schools', 'agencies')(state) }],
     ['fired', (state: GameState) => { exposed('schools', 'agencies')(state); state.teammates.steve.left = true }],
@@ -269,6 +274,7 @@ describe('final review', () => {
       results.add(verdict(play({ ...worstCalls, seed }).state))
       results.add(verdict(play({ ...bestCalls, seed }).state))
       results.add(verdict(play({ ...firingCalls, seed }).state))
+      results.add(verdict(play({ ...confirmingCalls, seed }).state))
     }
     expect(results).toEqual(new Set(['confirmed', 'extended', 'fired']))
   })
@@ -401,4 +407,52 @@ test('an untrained junior\'s shaky fix on the gateway flaw is noticed', () => {
     return state.publicTrust
   }
   expect(publicTrust(2)).toBe(publicTrust(3) - 5)
+})
+
+describe('the door left open', () => {
+  const doors = ['hospitals', 'schools', 'agencies'] as const
+
+  test.each(doors)('leaving the %s in month 4 always brings the breach there in month 5', (sector) => {
+    for (let seed = 0; seed < 20; seed += 1) {
+      const { state } = play({ seed, picks: { 'gateway-flaw': `leave-${sector}` } })
+      const crises = state.causes.filter((cause) => cause.eventId.startsWith('open-door-'))
+      expect(crises.map((cause) => [cause.eventId, cause.month])).toEqual([[`open-door-${sector}`, 5]])
+    }
+  })
+
+  test.each(doors)('%s: every answer is free, costs something and leaves the lead alone', (sector) => {
+    const item = byId(`open-door-${sector}`)
+    for (const level of [1, 2]) {
+      for (const option of item.choices) {
+        const state = createInitialState(1)
+        state.month = 5
+        state.budget = 0
+        state.sectors[sector].level = level
+        const before = structuredClone(state)
+        expect(availableChoiceIds(state, item)).toContain(option.id)
+        applyChoice(state, item, option)
+        expect(state.teammates.steve).toEqual(before.teammates.steve)
+        expect(state.publicTrust).toBeLessThanOrEqual(before.publicTrust)
+        const publicCost = before.publicTrust - state.publicTrust
+        const strainCost = state.teammates.nadia.strain - before.teammates.nadia.strain
+          + state.teammates.tomas.strain - before.teammates.tomas.strain
+        expect(publicCost + strainCost + 10 * (level - state.sectors[sector].level), option.id).toBeGreaterThanOrEqual(20)
+      }
+    }
+  })
+})
+
+test('planning outreach helps only while the public is unsure, and says so', () => {
+  const item = byId('talk-partner-month-2')
+  const outreach = item.choices.find((option) => option.id === 'plan-outreach')!
+  const at = (publicTrust: number) => {
+    const state = createInitialState(1)
+    state.publicTrust = publicTrust
+    const { tradeoff } = choiceText(state, outreach, castEvent(state, item))
+    applyChoice(state, item, outreach)
+    return { gain: state.publicTrust - publicTrust, tradeoff }
+  }
+  expect(at(59).gain).toBe(5)
+  expect(at(60).gain).toBe(0)
+  expect(at(60).tradeoff).not.toBe(at(59).tradeoff)
 })

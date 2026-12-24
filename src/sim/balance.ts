@@ -47,6 +47,8 @@ export const balance = {
     confirmedAtPublicTrust: 65,
     // Average across the team, so neglecting people can't end in confirmation.
     confirmedAtTeamTrust: 45,
+    // Anyone still here with less trust than this holds something against the player, usually public blame.
+    aggrievedBelowTrust: 30,
     // Shortages force one sector to slip, so one exposed sector is not the player's failure.
     exposedSectorsAllowed: 1,
     // Anyone still here with this much strain is near breaking.

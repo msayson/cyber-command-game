@@ -45,6 +45,21 @@ export const facts = {
     description: 'A junior led the benefits breach response.',
     values: ['false', 'true'],
   },
+  hospitals_left_open: {
+    id: 'hospitals_left_open',
+    description: 'Hospitals were left to fix the exploited gateway alone.',
+    values: ['false', 'true'],
+  },
+  schools_left_open: {
+    id: 'schools_left_open',
+    description: 'Schools were left to fix the exploited gateway alone.',
+    values: ['false', 'true'],
+  },
+  agencies_left_open: {
+    id: 'agencies_left_open',
+    description: 'Agencies were left to fix the exploited gateway alone.',
+    values: ['false', 'true'],
+  },
   resigning: {
     id: 'resigning',
     description: 'The incident lead is resigning.',

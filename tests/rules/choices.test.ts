@@ -109,18 +109,9 @@ describe('what a choice costs', () => {
     expect(offer('compromise', (state) => { state.budget = 1 })).toEqual({ id: 'compromise', cost: 2, status: 'unaffordable' })
   })
 
-  test('investigate is locked by low trust, and unaffordable without budget', () => {
+  test('investigate needs trust, never budget', () => {
     expect(offer('investigate', (state) => { state.teammates.steve.trust = 49; state.budget = 0 })?.status).toBe('locked')
-    expect(offer('investigate', (state) => { state.budget = 0 })).toEqual({ id: 'investigate', cost: 1, status: 'unaffordable' })
-  })
-
-  test('investigate warns when it would leave too little for a deal', () => {
-    const tradeoff = (budget: number) => {
-      const state = middling(resignation, (current) => { current.budget = budget })
-      return choiceText(state, choiceOf(resignation, 'investigate'), castEvent(state, resignation)).tradeoff
-    }
-    expect(tradeoff(2)).toMatch(/deal/)
-    expect(tradeoff(3)).not.toMatch(/deal/)
+    expect(offer('investigate', (state) => { state.budget = 0 })).toEqual({ id: 'investigate', cost: 0, status: 'available' })
   })
 })
 

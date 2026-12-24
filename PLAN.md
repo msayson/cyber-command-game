@@ -203,7 +203,7 @@ There is no revenue system in the demo.
 
 - The player starts with 10 points. There is no monthly income; only events add or remove points.
 - Show costs before a choice. Disable choices the player cannot afford.
-- Starting costs in points: 3 for each program funded in event 3, 3 for outside help in event 9, 1 for Investigate and 2 for Compromise.
+- Starting costs in points: 3 for each program funded in event 3, 3 for outside help in event 9 and 2 for Compromise.
 - Spending on pool events can currently leave too little for outside help in event 9. Tune this in Phase 2. Being unable to afford Compromise after paying for outside help is intended.
 
 ### Skill and security
@@ -219,6 +219,7 @@ There is no revenue system in the demo.
 Each is one short scene with two or three replies, stored as `kind: "conversation"`. Write one per teammate for months 2-4, plus Nadia and Tomas for month 5. That makes 11; event 10 is Steve's month 5 scene. They are not counted in the 15 events.
 
 - The teammate chosen gets strain -5 and trust +10. Each one passed over gets trust -3.
+- Planning outreach with Nadia raises public trust only while it is below 60. The choice says so when it won't help.
 - Nadia also reveals one unknown sector. Tomas also hints at who is most strained.
 - While Tomas is training in month 3, he can't be chosen and loses no trust.
 
@@ -248,13 +249,13 @@ Stress belongs to the player and strain to teammates. These rules apply to every
 - **Nadia:** runs partner relations. Warm and politically sharp. She tells you what partners really think.
 - **Tomas:** promising junior. Eager and anxious. He grows if trusted, and is shaken if blamed.
 
-### Events (18)
+### Events (19)
 
 Event 1 has a follow-up: the hospital asks whether to pay. The answers change stress, public trust and the partner lead, never Steve's numbers.
 
 The office is a national response team that victims call in. No country is named; US law is the reference for legal details.
 
-Events 1-12 and 16-18 are story events, except event 10, which is a conversation. Events 13-15 are pool events. An event with several versions may use several files.
+Events 1-12 and 16-19 are story events, except event 10, which is a conversation. Events 13-15 are pool events. An event with several versions may use several files.
 
 | # | Month | Event | Core choice |
 |---|---|---|---|
@@ -275,8 +276,11 @@ Events 1-12 and 16-18 are story events, except event 10, which is a conversation
 | 16 | 3 | A shared supplier goes dark | Hospitals first, schools first, or strip the agency watch |
 | 17 | 4 | An exploited gateway flaw in all three sectors | Which sector gets nobody |
 | 18 | 6 | The board wants a full account in 72 hours | Nadia, Tomas, or everyone carries it |
+| 19 | 5 | The door you left open | Shut the sector down, keep it running while records leak, or send Nadia and Tomas in |
 
 **Events 16 and 17** are shortages: every answer lowers one sector's security by 1, or costs public trust if that sector is already at 1. They use no budget and never change Steve's numbers. In event 17, a junior below response 3 also costs public trust.
+
+**Event 19** always happens: whichever sector got nobody in event 17 is breached, before event 9. It has one version per sector and no option that budget can buy. Shutting down costs 20 public trust and 5 of Nadia's trust. Keeping it running costs 10 public trust and one security level, plus 10 more public trust if that sector is already at 1. Sending the team costs Nadia and Tomas 10 strain and 5 trust each, just before event 18. It never changes Steve's numbers. No option should be right in most games.
 
 **Event 18** guarantees that someone ends the demo stretched. It adds 30 strain to whoever carries it, so someone already worn can reach near breaking. It never changes Steve's numbers.
 
@@ -340,7 +344,7 @@ All other numbers are for the agent to propose in `balance.ts` and tune in Phase
 
 | Response | Requirement | Gain | Cost |
 |---|---|---|---|
-| Investigate | Trust 50+ | The real reason, then choose again. Compromise no longer upsets teammates and wins back public trust +5; Conciliatory gains teammates' trust | 1 budget and public trust -5 |
+| Investigate | Trust 50+ | The real reason, then choose again. Compromise no longer upsets teammates; Conciliatory gains teammates' trust | Player stress +5 |
 | Aggressive | None | Blaming him publicly helps your review | Team trust collapses; others may leave |
 | Compromise | 2 budget to offer; trust 40+ to succeed | He stays three months | The budget; teammates notice the special deal and lose trust |
 | Conciliatory | None | He helps find a successor and will take your call later | Capability drops now |
@@ -351,7 +355,7 @@ All other numbers are for the agent to propose in `balance.ts` and tune in Phase
 
 ### Ending
 
-The problems are: public trust under 45; two or more sectors at 1; a teammate has left; average team trust under 45; a teammate still there with strain 60 or more. One exposed sector is allowed, because the shortage events force it.
+The problems are: public trust under 45; two or more sectors at 1; a teammate has left; average team trust under 45; a teammate still there with strain 60 or more; a teammate still there with trust under 30, which is where public blame usually leaves someone. One exposed sector is allowed, because the shortage events force it.
 
 Check in this order:
 

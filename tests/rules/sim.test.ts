@@ -31,7 +31,7 @@ describe('the balance report', () => {
 
 // `npm run sim` checks the same targets over 10,000 games. This smaller run guards them in `npm run check`.
 describe('demo balance', () => {
-  const list = targets(buildReport(events, contentVersion, 2000, 100))
+  const list = targets(buildReport(events, contentVersion, 5000, 100))
 
   test.each(list.map((item) => [item.name, item] as const))('%s', (_, target) => {
     expect(target.met, target.value).toBe(true)

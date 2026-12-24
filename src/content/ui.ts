@@ -50,7 +50,7 @@ export const briefings: Record<number, { title: string; paragraphs: string[] }> 
     title: 'Month 5: The gap',
     paragraphs: [
       'Everyone outside this room has begun to talk about your review as if the result were known. Everyone inside it has become very careful.',
-      'Three months ago you left something unfunded. You remember which. It is reasonable to assume that someone else has noticed too.',
+      'Three months ago you left something unfunded. You remember which. It is reasonable to assume that someone else has noticed too. Last month you left a door open as well, and nobody has said the visitor went home.',
       'Watch the people as closely as the screens. The quiet ones are not always fine.',
     ],
   },
@@ -122,7 +122,7 @@ export const verdicts = {
     title: 'Probation extended',
     paragraphs: [
       'The board would like another six months before deciding. The chair calls this a vote of confidence and does not meet your eye while saying it.',
-      'Something in your record gave them pause: the public, sectors left open, an empty chair, someone worn to the edge, or a team that is no longer quite with you.',
+      'Something in your record gave them pause: the public, sectors left open, an empty chair, someone worn to the edge, someone who has not forgiven you, or a team that is no longer quite with you.',
     ],
   },
   fired: {

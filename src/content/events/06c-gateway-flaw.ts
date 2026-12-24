@@ -22,6 +22,7 @@ export default eventSchema.parse({
         },
       ],
       effects: [
+        { type: 'remember', fact: 'hospitals_left_open' },
         { type: 'publicTrust', size: '-small', if: { sectors: [{ sector: 'hospitals', below: 2 }] } },
         { type: 'security', sector: 'hospitals', amount: -1 },
         { type: 'strain', who: 'partner', size: 'small' },
@@ -45,6 +46,7 @@ export default eventSchema.parse({
         },
       ],
       effects: [
+        { type: 'remember', fact: 'schools_left_open' },
         { type: 'publicTrust', size: '-small', if: { sectors: [{ sector: 'schools', below: 2 }] } },
         { type: 'security', sector: 'schools', amount: -1 },
         { type: 'strain', who: 'partner', size: 'small' },
@@ -68,6 +70,7 @@ export default eventSchema.parse({
         },
       ],
       effects: [
+        { type: 'remember', fact: 'agencies_left_open' },
         { type: 'publicTrust', size: '-small', if: { sectors: [{ sector: 'agencies', below: 2 }] } },
         { type: 'security', sector: 'agencies', amount: -1 },
         { type: 'strain', who: 'partner', size: 'small' },

@@ -9,7 +9,7 @@ import { createInitialState, deserializeSave, playSixMonths, serializeSave } fro
 const eventCount = readdirSync('src/content/events').length
 
 test('the sim command can load every event', () => {
-  const output = execFileSync(process.execPath, ['--import', 'tsx', 'scripts/sim.ts', '2000'], { encoding: 'utf8' })
+  const output = execFileSync(process.execPath, ['--import', 'tsx', 'scripts/sim.ts', '5000'], { encoding: 'utf8' })
   expect(output).toContain(`${eventCount} events`)
 }, 120_000)
 

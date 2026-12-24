@@ -4,6 +4,7 @@ import {
   availableChoiceIds,
   balance,
   createInitialState,
+  nextEvent,
   playMonth,
   sectorIds,
   teammateIds,
@@ -71,16 +72,31 @@ function standing(state: GameState): number[] {
 
 interface Comparison { everWorse: boolean; everBetter: boolean }
 
+/**
+ * Where a choice can leave the player. Asking a resigning lead why only leads to a second answer,
+ * so it is judged by where each of those answers ends up.
+ */
+function outcomes(state: GameState, event: GameEvent, choiceId: string, events: GameEvent[]): number[][] {
+  const after = preview(state, event, choiceId)
+  const next = event.handler === 'resignation' ? nextEvent(after, events) : undefined
+  if (next?.handler !== 'resignation') return [standing(after)]
+  return availableChoiceIds(after, next).map((id) => standing(preview(after, next, id)))
+}
+
 /** Tries every option from the same state and records which ones ever come out ahead. */
-function compare(state: GameState, event: GameEvent, pairs: Map<string, Comparison>): void {
-  const results = availableChoiceIds(state, event).map((id) => [id, standing(preview(state, event, id))] as const)
+function compare(state: GameState, event: GameEvent, events: GameEvent[], pairs: Map<string, Comparison>): void {
+  const results = availableChoiceIds(state, event).map((id) => [id, outcomes(state, event, id, events)] as const)
   for (const [a, mine] of results) {
     for (const [b, theirs] of results) {
       if (a === b) continue
       const key = `${event.id}: ${a} vs ${b}`
       const seen = pairs.get(key) ?? { everWorse: false, everBetter: false }
-      if (mine.some((value, i) => value < theirs[i])) seen.everWorse = true
-      if (mine.some((value, i) => value > theirs[i])) seen.everBetter = true
+      for (const own of mine) {
+        for (const other of theirs) {
+          if (own.some((value, i) => value < other[i])) seen.everWorse = true
+          if (own.some((value, i) => value > other[i])) seen.everBetter = true
+        }
+      }
       pairs.set(key, seen)
     }
   }
@@ -112,7 +128,7 @@ export function buildReport(events: GameEvent[], contentVersion: string, games: 
             totals.gapHits += 1
             if (!choiceIds.includes('outside-help')) totals.helpUnaffordable += 1
           }
-          if (strategy === 'random' && seed < sampled) compare(current, event, pairs)
+          if (strategy === 'random' && seed < sampled) compare(current, event, events, pairs)
           return player.choose(event, choiceIds, current)
         },
         converse: (conversations, current) => {

@@ -86,3 +86,24 @@ export const firingCalls: Plan = {
     'budget-cut': 'cut-outreach',
   },
 }
+
+/** Earns confirmation: no lasting grudge, no one near breaking, and the public on side. */
+export const confirmingCalls: Plan = {
+  picks: {
+    'hospital-ransomware': 'coordinate-team',
+    'fund-two-of-three': 'schools-deputy',
+    'train-junior': 'train',
+    'leave-cancelled': 'accept',
+    'supplier-outage': 'borrow-agency-cover',
+    'gateway-flaw': 'leave-agencies',
+    'open-door-agencies': 'team-nights',
+    'benefits-breach': 'junior-leads',
+    'press-asks': 'defer',
+    'gap-hit-hospitals': 'outside-help',
+    'weakest-sector-turns': 'apologize',
+    'board-week': 'partner-writes',
+    'budget-cut': 'absorb',
+    'vendor-offer': 'decline',
+  },
+  talk: (month) => (month === 3 ? 'lead' : month === 5 ? 'junior' : 'partner'),
+}

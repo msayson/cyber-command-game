@@ -22,8 +22,9 @@ export function verdict(state: GameState): Verdict {
   const someoneLeft = team.some((mate) => mate.left)
   const teamBehind = team.reduce((sum, mate) => sum + mate.trust, 0) / team.length >= review.confirmedAtTeamTrust
   const nearBreaking = team.some((mate) => !mate.left && mate.strain >= review.nearBreakingStrain)
+  const aggrieved = team.some((mate) => !mate.left && mate.trust < review.aggrievedBelowTrust)
   const problems = [
-    state.publicTrust < review.weakBelowPublicTrust, tooExposed, someoneLeft, !teamBehind, nearBreaking,
+    state.publicTrust < review.weakBelowPublicTrust, tooExposed, someoneLeft, !teamBehind, nearBreaking, aggrieved,
   ].filter(Boolean).length
 
   if (state.publicTrust < review.firedBelowPublicTrust || problems >= 2) return 'fired'
