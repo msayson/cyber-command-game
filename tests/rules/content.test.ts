@@ -1,0 +1,71 @@
+import { describe, expect, test } from 'vitest'
+import { conversationExample, poolExample, storyExample } from '../../src/content'
+import { eventSchema } from '../../src/content/schema'
+import { validateEvents } from '../../scripts/check-content'
+
+describe('Phase 1A content format', () => {
+  test('story, pool and conversation examples validate', () => {
+    expect(validateEvents([storyExample, poolExample, conversationExample])).toEqual([])
+  })
+
+  test('event schema rejects missing required choice text', () => {
+    const result = eventSchema.safeParse({
+      id: 'broken',
+      status: 'draft',
+      kind: 'story',
+      title: 'Broken event',
+      when: { month: [1, 1] },
+      text: 'This event is missing choices.',
+      choices: [],
+    })
+
+    expect(result.success).toBe(false)
+  })
+
+  test('content check rejects duplicate IDs', () => {
+    const errors = validateEvents([storyExample, { ...storyExample }])
+    expect(errors.some((error) => error.includes('Duplicate event ID'))).toBe(true)
+  })
+
+  test('content check rejects unknown facts', () => {
+    const broken = structuredClone(poolExample)
+    broken.when.facts = ['unknown_fact']
+    const errors = validateEvents([broken])
+    expect(errors.some((error) => error.includes('unknown fact'))).toBe(true)
+  })
+
+  test('content check rejects impossible month ranges', () => {
+    const broken = structuredClone(storyExample)
+    broken.when.month = [5, 2]
+    const errors = validateEvents([broken])
+    expect(errors.some((error) => error.includes('impossible month range'))).toBe(true)
+  })
+
+  test('content check rejects unknown text tokens', () => {
+    const broken = structuredClone(storyExample)
+    broken.text = '{unknown} must be defined.'
+    const errors = validateEvents([broken])
+    expect(errors.some((error) => error.includes('unknown text token'))).toBe(true)
+  })
+
+  test('content check rejects events with no free choice', () => {
+    const broken = structuredClone(storyExample)
+    broken.choices = broken.choices.map((choice) => ({ ...choice, cost: 3 }))
+    const errors = validateEvents([broken])
+    expect(errors.some((error) => error.includes('no free choice'))).toBe(true)
+  })
+
+  test('content check rejects too many custom handlers', () => {
+    const broken = [
+      structuredClone(storyExample),
+      structuredClone(poolExample),
+      structuredClone(conversationExample),
+      { ...structuredClone(storyExample), id: 'handler-four', handler: 'finalReview' as const },
+    ]
+    broken[0].handler = 'resignation'
+    broken[1].handler = 'resignation'
+    broken[2].handler = 'finalReview'
+    const errors = validateEvents(broken)
+    expect(errors.some((error) => error.includes('More than 3 custom handlers'))).toBe(true)
+  })
+})
