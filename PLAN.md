@@ -90,6 +90,7 @@ export default {
         { type: "strain", who: "lead", size: "medium" },
         { type: "trust", who: "lead", size: "-small" },
         { type: "busy", who: "lead" },
+        { type: "busy", who: "player" },
         { type: "remember", fact: "lead.leave_cancelled" },
       ],
     },
@@ -102,6 +103,7 @@ export default {
       effects: [
         { type: "strain", who: "lead", size: "-large" },
         { type: "trust", who: "lead", size: "medium" },
+        { type: "publicTrust", size: "-small" },
       ],
     },
   ],
@@ -273,7 +275,7 @@ Events 1-12 are story events, except event 10, which is a conversation. Events 1
 
 **Event 7:** if Tomas leads, he covers the incident if trained and escalates it if not. If both lead, it is covered.
 
-**Event 8:** "name the lead" blames whoever led event 7. If both led, it blames Steve. If Tomas is named, he gets strain +15 and trust -20.
+**Event 8:** "name the lead" blames whoever led event 7. If both led, it blames Steve. If Tomas is named, he gets strain +15 and trust -20. Naming someone gains public trust, deferring loses a little, and taking the blame loses more.
 
 **Event 9** has three versions, one for whatever went unfunded in event 3:
 
@@ -327,7 +329,7 @@ All other numbers are for the agent to propose in `balance.ts` and tune in Phase
 
 | Response | Requirement | Gain | Cost |
 |---|---|---|---|
-| Investigate | Trust 50+ | The real reason, then choose again. Compromise no longer upsets teammates | 1 budget and public trust -5 |
+| Investigate | Trust 50+ | The real reason, then choose again. Compromise no longer upsets teammates and wins back public trust +5; Conciliatory gains teammates' trust | 1 budget and public trust -5 |
 | Aggressive | None | Blaming him publicly helps your review | Team trust collapses; others may leave |
 | Compromise | 2 budget to offer; trust 40+ to succeed | He stays three months | The budget; teammates notice the special deal and lose trust |
 | Conciliatory | None | He helps find a successor and will take your call later | Capability drops now |

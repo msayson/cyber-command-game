@@ -46,14 +46,15 @@ export const balance = {
     quotedCauses: 3,
   },
   // How much one point of each effect counts when the final review ranks choices.
+  // Trust counts most, so the review doesn't quote the same big incident every game.
   reviewWeights: {
     publicTrust: 1,
     stress: 1,
-    trust: 1,
-    strain: 1,
+    trust: 2,
+    strain: 0.5,
     budget: 5,
     skill: 10,
-    security: 15,
+    security: 5,
   },
   saveVersion: 2,
 } as const

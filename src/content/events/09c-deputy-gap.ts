@@ -19,6 +19,7 @@ export default eventSchema.parse({
         { type: 'strain', who: 'lead', size: 'large' },
         { type: 'stress', size: 'large' },
         { type: 'busy', who: 'lead' },
+        { type: 'busy', who: 'player' },
         { type: 'publicTrust', size: '-small' },
       ],
     },

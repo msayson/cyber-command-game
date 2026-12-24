@@ -34,11 +34,11 @@ export default eventSchema.parse({
     {
       id: 'take-blame',
       label: 'Take the blame yourself',
-      tradeoff: 'You absorb it. The team sees that.',
+      tradeoff: 'The public blames you. {lead} sees what you did.',
       result: 'You tell the reporter the decisions were yours.',
       cause: 'You took the blame for the breach yourself.',
       effects: [
-        { type: 'publicTrust', size: 'small' },
+        { type: 'publicTrust', size: '-medium' },
         { type: 'trust', who: 'lead', size: 'medium' },
       ],
     },
@@ -49,7 +49,7 @@ export default eventSchema.parse({
       result: 'You promise findings later.',
       cause: 'You declined to answer who was at fault.',
       effects: [
-        { type: 'publicTrust', size: '-medium' },
+        { type: 'publicTrust', size: '-small' },
       ],
     },
   ],

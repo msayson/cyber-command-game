@@ -34,13 +34,22 @@ export default eventSchema.parse({
       id: 'compromise',
       label: 'Offer a deal to stay three months',
       tradeoff: 'Costs 2 budget. It only works if {lead} still trusts you.',
-      result: '{lead} agrees to three more months.',
-      cause: 'You bought three more months from {lead}.',
+      result: '{lead} agrees to three more months, on terms the whole team can see are fair.',
+      cause: 'You fixed what was driving {lead} out.',
       requires: { value: { name: 'budget', above: 1 } },
       effects: [
         {
           type: 'budget',
           amount: -2,
+          if: {
+            people: [
+              { who: 'lead', stat: 'trust', above: 39 },
+            ],
+          },
+        },
+        {
+          type: 'publicTrust',
+          size: 'small',
           if: {
             people: [
               { who: 'lead', stat: 'trust', above: 39 },
@@ -73,11 +82,13 @@ export default eventSchema.parse({
       id: 'conciliatory',
       label: 'Thank {lead} and plan the handover',
       tradeoff: 'You lose capability now. {lead} will still take your call.',
-      result: '{lead} agrees to help find a successor.',
+      result: '{lead} agrees to help find a successor. The team hears why, from {lead}.',
       cause: 'You let {lead} go well and kept the door open.',
       effects: [
         { type: 'publicTrust', size: '-small' },
         { type: 'stress', size: 'medium' },
+        { type: 'trust', who: 'partner', size: 'small' },
+        { type: 'trust', who: 'junior', size: 'small' },
       ],
     },
   ],

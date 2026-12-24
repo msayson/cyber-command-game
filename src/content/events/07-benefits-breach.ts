@@ -30,6 +30,13 @@ export default eventSchema.parse({
       result: '{junior} takes the call with visible nerves.',
       cause: 'You trusted {junior} to lead the benefits breach.',
       handledBy: 'junior',
+      variants: [
+        {
+          if: { people: [{ who: 'junior', stat: 'response', below: 3 }] },
+          result: '{junior} loses the thread by the second night. {lead} steps in, and so do you.',
+          cause: 'You put {junior} in charge of the benefits breach too soon.',
+        },
+      ],
       effects: [
         { type: 'strain', who: 'junior', size: 'large' },
         { type: 'busy', who: 'junior' },

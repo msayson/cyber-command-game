@@ -5,7 +5,7 @@ export default eventSchema.parse({
   status: 'draft',
   kind: 'pool',
   title: 'A vendor offer',
-  when: { month: [2, 5] },
+  when: { month: [2, 5], sectors: [{ sector: 'agencies', below: 3 }] },
   cast: { partner: 'partnerLead' },
   text: 'A vendor offers monitoring for government agencies at a one-time price.',
   choices: [

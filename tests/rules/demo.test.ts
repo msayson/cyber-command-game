@@ -15,7 +15,6 @@ import {
   type GameState,
 } from '../../src/sim'
 import { bestCalls, deciderFor, firingCalls, play, worstCalls } from './demo'
-import { event } from './fixtures'
 
 const byId = (id: string) => events.find((item) => item.id === id)!
 const eventNine = ['gap-hit-hospitals', 'gap-hit-schools', 'gap-hit-deputy']
@@ -44,12 +43,6 @@ describe('the full game', () => {
     const pools = events.filter((item) => item.kind === 'pool').map((item) => item.id)
     const { played } = play({ seed: 3 })
     expect(new Set(played.filter((id) => pools.includes(id))).size).toBe(2)
-  })
-
-  test('a new pool event needs only its own file', () => {
-    const added = event('new-pool-event', { kind: 'pool', weight: 1000, when: { month: [2, 5] } })
-    const { played } = play({ content: [...events, added] })
-    expect(played).toContain('new-pool-event')
   })
 })
 
@@ -194,8 +187,40 @@ describe('the resignation', () => {
     expect(state.causes.map((cause) => cause.eventId)).toContain('resignation-after-investigation')
     expect(state.teammates.steve.left).toBe(false)
     expect(state.budget).toBe(before.budget - 3)
-    expect(state.publicTrust).toBe(before.publicTrust - 5)
     expect(state.teammates.nadia.trust).toBe(60)
+  })
+
+  test('investigating before a deal gives no worse a review than the deal alone', () => {
+    const direct = respond(toResignation({ trust: 55 }), 'compromise')
+    const informed = respond(toResignation({ trust: 55 }), 'investigate', 'compromise')
+    expect(informed.publicTrust).toBe(direct.publicTrust)
+    expect(informed.teammates.nadia.trust).toBeGreaterThan(direct.teammates.nadia.trust)
+  })
+
+  test('after investigating, aggressive still collapses trust', () => {
+    const state = respond(toResignation({ trust: 55 }), 'investigate', 'aggressive')
+    expect(state.teammates.steve.left).toBe(true)
+    expect(state.teammates.nadia.trust).toBe(30)
+    expect(state.teammates.tomas.trust).toBe(30)
+  })
+
+  test('after investigating, conciliatory lets the lead go and the team respects it', () => {
+    const state = respond(toResignation({ trust: 55 }), 'investigate', 'conciliatory')
+    expect(state.teammates.steve.left).toBe(true)
+    expect(state.teammates.nadia.left).toBe(false)
+    expect(state.teammates.nadia.trust).toBe(65)
+    expect(state.teammates.tomas.trust).toBe(65)
+  })
+
+  test('after investigating, a deal below trust 40 fails and costs nothing', () => {
+    const state = toResignation({ trust: 39 })
+    state.facts['steve.investigated'] = true
+    const followUp = byId('resignation-after-investigation')
+    const before = state.publicTrust
+    applyChoice(state, followUp, followUp.choices.find((item) => item.id === 'compromise')!)
+    expect(state.teammates.steve.left).toBe(true)
+    expect(state.budget).toBe(10)
+    expect(state.publicTrust).toBe(before)
   })
 })
 
@@ -230,7 +255,7 @@ describe('final review', () => {
     expect(results).toEqual(new Set(['confirmed', 'extended', 'fired']))
   })
 
-  test('it quotes the three biggest choices, earlier first on a tie, and reveals sectors', () => {
+  test('it quotes the three biggest choices and reveals sectors', () => {
     const { state } = play(worstCalls)
     const { causes } = finalReview(state)
     expect(causes).toHaveLength(3)

@@ -12,11 +12,11 @@ export default eventSchema.parse({
     {
       id: 'insist',
       label: 'Insist on the rules',
-      tradeoff: 'Stronger on paper. The relationship suffers.',
+      tradeoff: 'The public sees you act. It is a fight, and {partner} pays for it.',
       result: 'The hospital complies, loudly.',
       cause: 'You forced the access rules on a reluctant hospital.',
       effects: [
-        { type: 'publicTrust', size: 'small' },
+        { type: 'publicTrust', size: 'medium' },
         { type: 'stress', size: 'medium' },
         { type: 'trust', who: 'partner', size: '-small' },
       ],
@@ -24,7 +24,7 @@ export default eventSchema.parse({
     {
       id: 'compromise',
       label: 'Compromise on a phased rollout',
-      tradeoff: 'Slower protection, steadier partners.',
+      tradeoff: 'Less to show the public, steadier partners.',
       result: 'The hospital agrees to a dated plan.',
       cause: 'You agreed a phased rollout with the hospital.',
       recommendedBy: 'partner',

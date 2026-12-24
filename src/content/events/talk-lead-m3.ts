@@ -6,24 +6,25 @@ export default eventSchema.parse({
   kind: 'conversation',
   title: 'Coffee with {lead}',
   when: { month: [3, 3] },
-  cast: { lead: 'incidentLead' },
+  cast: { lead: 'incidentLead', partner: 'partnerLead' },
   with: 'lead',
   text: '{lead} talks about the old incidents and skips this year.',
   choices: [
     {
       id: 'ask-load',
       label: 'Ask about the workload',
-      tradeoff: 'It shapes how the month feels.',
-      result: '"It is fine," says {lead}.',
+      tradeoff: 'It weighs on you. The team sees you ask.',
+      result: '"It is fine," says {lead}. {partner} is glad somebody asked.',
       cause: 'You asked {lead} about the workload in month 3.',
       effects: [
         { type: 'stress', size: 'small' },
+        { type: 'trust', who: 'partner', size: 'small' },
       ],
     },
     {
       id: 'talk-shop',
       label: 'Talk shop',
-      tradeoff: 'It shapes how the month feels.',
+      tradeoff: 'Easier on you both. Nothing gets said.',
       result: '{lead} relaxes a little.',
       cause: 'You talked shop with {lead} in month 3.',
       effects: [

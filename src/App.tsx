@@ -1,9 +1,9 @@
 import { useState } from 'react'
-import { events } from './content'
+import { contentVersion, events } from './content'
 import { castEvent, createInitialState, renderText } from './sim'
 
 const firstEvent = events[0]
-const cast = castEvent(createInitialState(1), firstEvent)
+const cast = castEvent(createInitialState(1, contentVersion), firstEvent)
 
 export default function App() {
   const [selectedChoice, setSelectedChoice] = useState<string | null>(null)

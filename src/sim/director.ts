@@ -10,12 +10,29 @@ export function eventQualifies(state: GameState, event: GameEvent): boolean {
   return matchesCondition(state, castEvent(state, event), event.when)
 }
 
-export function availableChoiceIds(state: GameState, event: GameEvent): string[] {
+export interface ChoiceOffer {
+  id: string
+  /** Budget points the choice can cost. */
+  cost: number
+  /** Unaffordable means only the budget is missing. Locked means something else is. */
+  status: 'available' | 'unaffordable' | 'locked'
+}
+
+/** Every choice in the event, with its price and whether the player can take it. */
+export function choiceOffers(state: GameState, event: GameEvent): ChoiceOffer[] {
   const cast = castEvent(state, event)
-  return event.choices
-    .filter((choice) => (choice.cost ?? 0) <= state.budget)
-    .filter((choice) => !choice.requires || matchesCondition(state, cast, choice.requires))
-    .map((choice) => choice.id)
+  return event.choices.map(({ id, cost = 0, requires }) => {
+    // A choice that spends only if it succeeds asks for the budget in `requires` instead of `cost`.
+    const { value, ...others } = requires ?? {}
+    const price = Math.max(cost, value?.name === 'budget' && value.above !== undefined ? value.above + 1 : 0)
+    const unlocked = matchesCondition(state, cast, value?.name === 'budget' ? others : requires ?? {})
+    const affordable = cost <= state.budget && matchesCondition(state, cast, requires ?? {})
+    return { id, cost: price, status: !unlocked ? 'locked' : affordable ? 'available' : 'unaffordable' }
+  })
+}
+
+export function availableChoiceIds(state: GameState, event: GameEvent): string[] {
+  return choiceOffers(state, event).filter((offer) => offer.status === 'available').map((offer) => offer.id)
 }
 
 /** With `cooldown: n`, an event stays away for n months. Without one, it plays once per game. */

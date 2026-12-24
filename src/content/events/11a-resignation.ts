@@ -26,6 +26,12 @@ export default eventSchema.parse({
         { type: 'publicTrust', size: '-small' },
         { type: 'remember', fact: 'lead.investigated' },
       ],
+      variants: [
+        {
+          if: { value: { name: 'budget', below: 3 } },
+          tradeoff: 'Costs 1 budget and some public trust. Too little would be left to offer a deal.',
+        },
+      ],
     },
     {
       id: 'aggressive',

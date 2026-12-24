@@ -266,7 +266,7 @@ describe('8: cause log', () => {
     const source = event('s', {
       choices: [
         choice('small', [{ type: 'stress', size: 'small' }]),
-        choice('severe', [{ type: 'strain', who: 'lead', size: '-severe' }]),
+        choice('severe', [{ type: 'stress', size: '-severe' }]),
         choice('skipped', [{ type: 'stress', size: 'small' }, { type: 'stress', size: 'severe', if: { facts: ['never'] } }]),
       ],
     })

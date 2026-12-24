@@ -27,6 +27,7 @@ export default eventSchema.parse({
       result: 'A small program buys a truce.',
       cause: 'You bought a late truce with your weakest sector.',
       cost: 1,
+      requires: { sectors: [{ sector: 'target', below: 3 }] },
       effects: [
         { type: 'security', sector: 'target', amount: 1 },
       ],

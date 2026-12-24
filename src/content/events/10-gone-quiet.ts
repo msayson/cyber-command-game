@@ -6,7 +6,7 @@ export default eventSchema.parse({
   kind: 'conversation',
   title: '{lead} has gone quiet',
   when: { month: [5, 5] },
-  cast: { lead: 'incidentLead' },
+  cast: { lead: 'incidentLead', partner: 'partnerLead' },
   with: 'lead',
   text: '{lead} has stopped joking in the morning briefing. You have one conversation this month.',
   variants: [
@@ -19,11 +19,12 @@ export default eventSchema.parse({
     {
       id: 'ask-directly',
       label: 'Ask what is wrong',
-      tradeoff: 'Blunt. You may not like the answer.',
-      result: '{lead} says, "Ask me after the next one."',
+      tradeoff: 'Blunt. It weighs on you, but the team sees you ask.',
+      result: '{lead} says, "Ask me after the next one." {partner} is glad somebody asked.',
       cause: 'You asked {lead} what was wrong.',
       effects: [
         { type: 'stress', size: 'small' },
+        { type: 'trust', who: 'partner', size: 'small' },
       ],
     },
     {
