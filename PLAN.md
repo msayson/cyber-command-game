@@ -13,20 +13,20 @@ You need Git, the current Node.js LTS release, and Claude Code (or Codex) in you
 
    > Read PLAN.md in full. Do Phase 0 only. Run every check in its "Done when" list, show me the results, commit, then stop.
 
-3. Review, then repeat with the next phase number. Use a fresh session for each phase.
-4. After Phases 1 and 3, ask a second agent:
+3. Review, then repeat with the next phase (1A, 1B, 1C, 2, 3). Use a fresh session for each phase.
+4. After Phases 1C and 3, ask a second agent:
 
    > Review this repo against PLAN.md. List bugs, missing requirements and choices with one obviously best answer. Do not change any code.
 
 ## Rules for the agent
 
-Copy this section into `CLAUDE.md` and `AGENTS.md` during Phase 0.
+`CLAUDE.md` and `AGENTS.md` hold a copy of this section. Update both whenever it changes.
 
 - Work on one phase at a time. Do not start the next one or add features outside this plan.
 - `src/sim` is pure TypeScript: no React, no DOM, no `Date.now()`, no `Math.random()`.
 - The same seed, choices and content version must always produce the same result.
 - Game text and effects live in `src/content`. Tunable numbers live in `src/sim/balance.ts`.
-- Event files are plain data with no functions. Follow "Content architecture" below.
+- Event files are plain data with no functions. Follow "Content architecture" in `PLAN.md`.
 - Every event file must pass validation. Invalid content fails the build.
 - Events never refer to other events. They affect each other only through shared state and facts.
 - Never rename or reuse an event, choice or fact ID once it has been committed.
@@ -48,7 +48,7 @@ Copy this section into `CLAUDE.md` and `AGENTS.md` during Phase 0.
 | Backend, accounts, live AI | None |
 
 ```text
-src/sim/              state, rules, director, random streams, balance.ts
+src/sim/              state, rules, director, seeded random, balance.ts
 src/sim/handlers/     the few scenes that need custom code
 src/content/events/   one file per event, text included
 src/content/facts.ts  registry of everything the game can remember
@@ -56,14 +56,14 @@ src/content/schema.ts allowed conditions, effects and roles
 src/content/team.ts   teammates, roles and traits
 src/ui/               React screens, with one generic event screen
 scripts/              sim.ts (balance bots), check-content.ts
-tests/          rules tests and browser playthroughs
+tests/                rules tests and browser playthroughs
 ```
 
 Required commands: `npm run dev`, `npm run build`, `npm test`, `npm run e2e`, `npm run sim`, and `npm run check` (types, content, tests and build).
 
 ## Content architecture
 
-This format must hold up at hundreds of events, so build it in Phase 1 even though the demo has only 15.
+This format must hold up at hundreds of events, so build it in Phase 1A even though the demo has only 15.
 
 ### Events
 
@@ -74,22 +74,31 @@ export default {
   id: "leave-cancelled",
   status: "draft",
   kind: "story",
+  title: "Leave cancelled",
   when: { month: [3, 3], facts: ["junior.in_training"] },
-  cast: { lead: "incidentLead" },
-  text: "...",
+  cast: { lead: "incidentLead", junior: "junior" },
+  text: "With {junior} away, {lead} has cancelled a week of leave.",
+  variants: [],
   choices: [
     {
       id: "accept",
       label: "Accept it",
+      tradeoff: "The desk stays covered. {lead} gets no break.",
+      result: "{lead} nods and goes back to work.",
+      cause: "{lead} gave up a week of leave. You let it happen.",
       effects: [
         { type: "strain", who: "lead", size: "medium" },
         { type: "trust", who: "lead", size: "-small" },
+        { type: "busy", who: "lead" },
         { type: "remember", fact: "lead.leave_cancelled" },
       ],
     },
     {
       id: "insist-rest",
       label: "Make them rest",
+      tradeoff: "{lead} recovers. You are thin for a week.",
+      result: "{lead} argues, then goes home.",
+      cause: "You sent {lead} home to rest.",
       effects: [
         { type: "strain", who: "lead", size: "-large" },
         { type: "trust", who: "lead", size: "medium" },
@@ -99,22 +108,29 @@ export default {
 } satisfies GameEvent;
 ```
 
+- **Event fields:** `title` and `text` are required. `kind` is `story`, `pool` or `conversation`.
+- **Choice fields:** `label`, `tradeoff` (shown before choosing), `result` (shown after) and `cause` (quoted by the final review) are required. Optional: `cost` in budget points, `requires` (a condition for offering the choice) and `recommendedBy` (a cast name).
+- **Variants:** an event or choice may list `variants`, each with an `if` condition and replacement text. The first match wins. The stress-70 line uses this.
+- **Text tokens:** `{lead}` and other cast names insert the teammate's name; `{sector}` inserts the event's sector. Pronouns are stored in `team.ts` and have tokens too.
 - **Conditions:** month range, facts present or absent, value above or below a limit, and cooldown.
-- **Effects:** start with `budget`, `publicTrust`, `stress`, `security`, `trust`, `strain`, `skill`, `remember`, `forget`, `schedule` and `end`. Keep the total to about 15. Any effect may carry an `if` condition.
+- **Effects:** start with `budget`, `publicTrust`, `stress`, `security`, `reveal`, `trust`, `strain`, `skill`, `busy`, `remember`, `forget`, `schedule` and `end`. Keep the total to about 15. Any effect may carry an `if` condition.
 - **`schedule`** sets a fact after a number of months. This is how consequences return later without one event naming another.
-- **Custom handlers:** only for scenes the format cannot express, such as the resignation. The demo may have at most three.
+- **`busy`** marks a teammate or the player as heavily involved this month, so they get no quiet-month relief.
+- **Custom handlers:** only for scenes the format cannot express. The demo may have at most three. Two are planned: the resignation and the final review.
 
 ### Roles
 
-Events ask for a role, and the game casts a teammate: `incidentLead`, `partnerLead`, `junior`, `mostStrained`, `leastTrusted`. In the demo, Steve, Nadia and Tomas fill the first three. Use a character's name only in signature scenes.
+Events ask for a role, and the game casts a teammate: `incidentLead`, `partnerLead`, `junior`, `mostStrained`, `leastTrusted`. In the demo, Steve, Nadia and Tomas fill the first three. Events may also use the sector role `weakestSector`; break ties in the order hospitals, schools, agencies.
+
+**Signature scenes** are events 1, 10 and 11A. Only these may be written for Steve by name. Every other event, including event 6, must use roles and tokens. Names in the tables below are shorthand for the role.
 
 ### Facts
 
-Declare each fact once in `facts.ts` with an ID, a description and its possible values. Facts about a role are stored against the person cast, so `lead.leave_cancelled` becomes `steve.leave_cancelled`. The final review can read facts and the cause log.
+Declare each fact once in `facts.ts` with an ID, a description and its possible values. In event files, always refer to a person by a name from that event's `cast`. Facts are stored against the person cast, so `lead.leave_cancelled` becomes `steve.leave_cancelled`. The final review can read facts and the cause log.
 
 ### Effect sizes
 
-Events use sizes, and `balance.ts` sets their values. For trust and strain, start with:
+Trust, strain, stress and public trust use sizes, and `balance.ts` sets their values. Budget, security and skill use a whole-number `amount` instead. Start with:
 
 | Size | Value |
 |---|---|
@@ -133,7 +149,8 @@ Monthly drift, starting values and thresholds also live in `balance.ts`.
 
 ### Randomness and saves
 
-- Use separate seeded streams for event selection, outcomes and casting, so a new roll in one does not change the others.
+- **Outcomes are never random.** Skill, security, facts and choices decide every result.
+- The seed controls only starting sector security and which pool events appear. Use a separate stream for each, so a new roll in one does not change the other.
 - Each save stores a save version and a content version. Old saves are migrated or refused with a clear message, never loaded silently.
 
 ### Content checks
@@ -144,6 +161,8 @@ Monthly drift, starting values and thresholds also live in `balance.ts`.
 - a fact that is never set, or never read
 - an event whose conditions can never be met
 - more handlers than allowed
+- an event with no free choice (event 3 is the only exception, because it comes before any spending)
+- a cast name, sector or text token that the event does not define
 
 ### Do not build
 
@@ -155,24 +174,70 @@ A visual event editor, an entity-component system, a database, or an Ink or Yarn
 
 Briefing → events and choices → one private conversation → month-end results.
 
-- In month 1 the player talks to all three teammates. In months 2-5 they pick **one**.
+- **Month 1:** event 2 is the conversation with all three teammates.
+- **Months 2-4:** the player picks one teammate for a short scene.
+- **Month 5:** event 10 replaces the conversation. The player picks Steve, Nadia or Tomas.
+- **Month 6:** no conversation.
 - Countdowns use in-game hours. There are no real-time timers.
 - Show the likely trade-off before a choice, but not exact numbers.
-- Each choice adds a cause to a log. The final review quotes that log.
+- Each choice adds its `cause` to a log. The final review quotes that log.
+- Check for resignation at the start of month 6, after month 5's month-end changes.
 
 ### State
 
 | Value | Range | Notes |
 |---|---|---|
-| Budget | Whole points | Always too small to cover everything |
+| Budget | Whole points, never below 0 | Starts at 10. See Budget |
 | Public trust | 0-100 | Affects the final review |
-| Player stress | 0-100 | Unlocks worse impulses |
-| Sector security | Unknown, 1, 2, 3 | Hospitals, schools, government agencies |
+| Player stress | 0-100 | Starts at 45. At 70 or more, unlocks worse impulses |
+| Sector security | 1, 2 or 3, plus `revealed` | Hospitals, schools, government agencies. Shows as "Unknown" until revealed |
 | Teammate trust | 0-100 each | Falls when neglected |
 | Teammate strain | 0-100 each | Rises with overuse |
 | Teammate skill | 0-5 each | Response, outreach, analysis |
 
 There is no revenue system in the demo.
+
+### Budget
+
+- The player starts with 10 points. There is no monthly income; only events add or remove points.
+- Show costs before a choice. Disable choices the player cannot afford.
+- Starting costs in points: 3 for each program funded in event 3, 3 for outside help in event 9, 1 for Investigate and 2 for Compromise.
+
+### Skill and security
+
+- Starting skills: Steve response 4, Nadia outreach 4, Tomas response 2. The agent proposes the rest.
+- Response 3 or more **covers** an incident. Below 3, it **escalates** to the incident lead and the player.
+- Each sector starts at 1 or 2, set by the seed. The rules always use the real level, even when it shows as Unknown.
+- Funding hospital backups or school defenses raises that sector by 1. Covering event 7 raises agencies by 1.
+- In event 9, a sector that gets hit drops by 1 (never below 1) if handled in-house. With outside help it rises by 1 instead.
+
+### Conversations
+
+Each is one short scene with two or three replies, stored as `kind: "conversation"`. Write one per teammate for months 2-4, plus Nadia and Tomas for month 5. That makes 11; event 10 is Steve's month 5 scene. They are not counted in the 15 events.
+
+- The teammate chosen gets strain -5 and trust +10. Each one passed over gets trust -3.
+- Nadia also reveals one unknown sector. Tomas also hints at who is most strained.
+- While Tomas is training in month 3, he can't be chosen and loses no trust.
+
+### Stress and strain
+
+Stress belongs to the player and strain to teammates. These rules apply to every teammate, not just Steve.
+
+| What happens | Teammate strain | Player stress |
+|---|---|---|
+| Leads a high-risk incident | +15 | Taking over: +15 |
+| Shares a high-risk incident | +5 | +5 in event 1, +10 in event 7 |
+| Works overtime, a weekend or cancelled leave | +10 | +10 |
+| Is publicly blamed by the player | +15 | 0 |
+| The player takes the blame | 0 | 0 |
+| The player accepts their recommendation | -5 | 0 |
+| A less skilled teammate's incident escalates to them | +5 | +10 |
+| Trained junior is back (months 4-5, incident lead only) | -5 a month | 0 |
+| Quiet month: not marked `busy`, months 2-5 | -5 | -5 |
+
+- **Quiet month** covers both having no high-risk work and having teammates cover an incident without needing help. It applies once a month.
+- A choice with `recommendedBy` applies the -5 automatically. One recommendation each: Steve wants hospital backups (event 3), Nadia wants compromise (event 4), Tomas wants the training (event 5).
+- Where an event's own numbers appear in the tables below, use those. Do not add this table on top.
 
 ### Team
 
@@ -182,26 +247,37 @@ There is no revenue system in the demo.
 
 ### Events (15)
 
-Events 1-12 are story events. Events 13-15 are pool events.
+Events 1-12 are story events. Events 13-15 are pool events. An event with several versions may use several files.
 
 | # | Month | Event | Core choice |
 |---|---|---|---|
 | 1 | 1 | Hospital ransomware on day one | Let Steve lead, take over, or coordinate as a team |
 | 2 | 1 | Meet the team | What to ask; answers reveal sector security |
 | 3 | 2 | Fund two of three | Hospital backups, school phishing defenses, or a deputy for Steve |
-| 4 | 2 | A hospital pushes back | Insist, compromise, or send Nadia |
+| 4 | 2 | A hospital pushes back | Insist, compromise (Nadia's advice), or send Nadia |
 | 5 | 3 | Train Tomas? | A month away for later skill, or keep him working |
 | 6 | 3 | Steve cancels his leave (only if Tomas trains) | Accept it, or make him rest |
 | 7 | 4 | Benefits agency breach | Steve leads, Tomas leads, or both |
 | 8 | 4 | The press asks who was at fault | Name the lead, take the blame, or defer |
 | 9 | 5 | Your gap gets hit | Steve handles it, or pay for outside help |
-| 10 | 5 | Steve has gone quiet | Spend your one conversation on him, or not |
+| 10 | 5 | Steve has gone quiet | Spend your one conversation on him, Nadia or Tomas |
 | 11A | 6 | Steve resigns | See below |
 | 11B | 6 | Steve stays; your weakest sector turns on you | Apologize, bargain, or push back |
 | 12 | 6 | Probation review | Final verdict |
 | 13-15 | 2-5 | Three filler events, two drawn by seed | Budget cut, vendor offer, good press |
 
-For event 9, attack whichever sector went unfunded. If the deputy went unfunded, two smaller incidents land on the same weekend with nobody to cover.
+**Event 3** offers three pairs: hospitals and schools, hospitals and deputy, or schools and deputy.
+
+**Event 5:** Tomas is away for month 3 only. He returns with response +1, in time for event 7.
+
+**Event 7:** if Tomas leads, he covers the incident if trained and escalates it if not. If both lead, it is covered.
+
+**Event 8:** "name the lead" blames whoever led event 7. If both led, it blames Steve. If Tomas is named, he gets strain +15 and trust -20.
+
+**Event 9** has three versions, one for whatever went unfunded in event 3:
+
+- **Hospitals or schools:** that sector is attacked.
+- **Deputy:** two smaller incidents land on the same weekend with nobody to cover. Outside help can take only one, so Steve still works the other. Handling both in-house also costs the player +15 stress.
 
 ### Steve's numbers
 
@@ -210,18 +286,39 @@ Start at strain 35, trust 40. Clamp both to 0-100.
 | Choice | Strain | Trust |
 |---|---|---|
 | Event 1: Steve leads / you take over / team | +10 / 0 / +5 | +10 / -5 / +5 |
+| Event 3: hospital backups funded (his advice) | -5 | 0 |
 | Event 3: deputy funded / not funded | see next row | +5 / -10 |
-| Each month 2-5 | +5, or -5 from month 3 with a deputy | 0 |
+| Each month 2-5 | +5, or 0 from month 3 with a deputy | 0 |
+| Each month 4-5, if Tomas trained | -5 | 0 |
+| Each quiet month 2-5 | -5 | 0 |
 | Conversation with Steve / without, months 2-5 | -5 / 0 | +10 / -3 |
 | Event 5: Tomas trains | +10, or +5 with a deputy | 0 |
 | Event 6: make him rest / accept | -15 / +10 | +10 / -5 |
-| Event 7: Steve leads / both / Tomas | +15 / +5 / 0 | +5 / 0 / 0 |
-| Event 8: name the lead / take the blame / defer | 0 | -20 (-5 if Tomas led) / +10 / 0 |
-| Event 9: Steve handles it / outside help | +10 / 0 | 0 |
+| Event 7: Steve leads / both / Tomas trained / Tomas untrained | +15 / +5 / 0 / +5 | +5 / 0 / 0 / 0 |
+| Event 8: name the lead / take the blame / defer | +15 (0 if Tomas led) / 0 / 0 | -20 (-5 if Tomas led) / +10 / 0 |
+| Event 9, sector gap: Steve handles it / outside help | +10 / 0 | 0 |
+| Event 9, deputy gap: Steve handles both / outside help | +15 / +5 | 0 |
+
+**When Steve is busy (no quiet-month relief):** month 3 if his leave is cancelled; month 4 unless a trained Tomas leads; month 5 if he handles event 9, and always with the deputy gap.
 
 **He resigns in month 6 if strain is 60 or more, or trust is 20 or less.** Otherwise play 11B.
 
 In event files, write these as effect sizes: 5 is small, 10 medium, 15 large and 20 severe. The monthly changes are rules in `balance.ts`, not events. Store "deputy funded" as a fact.
+
+**Expected results.** Checking every path, with random choices and before budget limits, gives:
+
+| Situation | Chance Steve resigns |
+|---|---|
+| All games | 26% |
+| Deputy funded | 12% |
+| No deputy | 53% |
+| No deputy, 0-1 good calls | 100% |
+| No deputy, 3 good calls | 79% |
+| No deputy, 4 good calls | 48% |
+| No deputy, 5 good calls | 6% |
+| No deputy, all 6 good calls | 0% |
+
+The six good calls: Steve doesn't lead event 1 alone; at least two conversations with him in months 2-5; he keeps his leave; he doesn't lead event 7 alone; he isn't blamed; outside help in event 9.
 
 All other numbers are for the agent to propose in `balance.ts` and tune in Phase 2.
 
@@ -229,38 +326,67 @@ All other numbers are for the agent to propose in `balance.ts` and tune in Phase
 
 | Response | Requirement | Gain | Cost |
 |---|---|---|---|
-| Investigate | Trust 50+ | The real reason, then choose again better informed | None |
+| Investigate | Trust 50+ | The real reason, then choose again. Compromise no longer upsets teammates | 1 budget and public trust -5 |
 | Aggressive | None | Blaming him publicly helps your review | Team trust collapses; others may leave |
-| Compromise | None to offer; trust 40+ to succeed | He stays three months | Budget; teammates notice the special deal |
+| Compromise | 2 budget to offer; trust 40+ to succeed | He stays three months | The budget; teammates notice the special deal and lose trust |
 | Conciliatory | None | He helps find a successor and will take your call later | Capability drops now |
 
-- If trust is below 40, Compromise fails: "I'm sorry, but it's too little, too late."
+- After any response, a teammate whose trust is 20 or less also leaves.
+- If trust is below 40, Compromise fails and costs nothing: "I'm sorry, but it's too little, too late."
 - If player stress is 70 or more, the Aggressive line becomes: "You know what, fuck you, Steve."
 
 ### Ending
 
-The review returns **confirmed**, **probation extended** or **fired**, based on public trust, the weakest sector and whether the team is intact. It then quotes the three choices that mattered most, for example: "Steve covered 11 weekends. You asked about it once." End with one unresolved hint about what comes next.
+Check in this order:
+
+| Verdict | Rule |
+|---|---|
+| **Fired** | Public trust under 30, or at least two of: public trust under 45, any sector at 1, a teammate has left |
+| **Confirmed** | Public trust 60 or more, no sector at 1, and nobody has left |
+| **Probation extended** | Anything else |
+
+If Compromise succeeds, Steve has not left. Use real sector levels, and reveal them in the review.
+
+The review then quotes the `cause` of the three choices that mattered most. Score each choice by adding up the size of its effects, using weights in `balance.ts`. Break ties by taking the earlier choice. For example: "Steve gave up a week of leave. You let it happen." End with one unresolved hint about what comes next.
 
 ## Phases
 
-### Phase 0: Set up
+### Phase 0: Set up (done)
 
 Create the project, commands, folders and agent instruction files. Add one placeholder event.
 
 **Done when:** `npm run check` passes, the placeholder can be played in a browser, and a deliberately broken event file fails validation.
 
-### Phase 1: Rules
+### Phase 1A: Content format
 
-Build the content architecture, then the state, turn loop, cause log, saves and Steve's numbers. Use stub text for all 15 events.
+Build the event schema, facts registry, team and role definitions, and content checks. Replace the Phase 0 JSON placeholder and its schema with the format above. Rename `scripts/validate-content.ts` to `scripts/check-content.ts` and update `package.json`.
+
+**Done when:**
+- One story, one pool and one conversation example pass `npm run check`.
+- Tests confirm each content check fails on a deliberately bad file.
+- The app still loads and shows an example event.
+
+### Phase 1B: Rules
+
+Build state, effects, conditions, turn loop, director, cause log, saves, and the budget, skill, stress and strain rules. Test with small fixture events.
+
+**Done when:**
+- Six months of fixture events can be played without the interface.
+- The same seed, choices and content version give identical results.
+- Tests cover every row of the stress and strain table.
+- Tests cover saving, loading, and refusing an incompatible save.
+
+### Phase 1C: Demo content in stub text
+
+Add all 15 events, 11 conversations, Steve's numbers, the resignation and the final review.
 
 **Done when:**
 - All six months can be played without the interface.
-- The same seed, choices and content version give identical results.
-- Tests confirm each content check fails on a deliberately bad file.
 - A new pool event can be added with one new file and any new facts it needs, with no rule or interface changes.
 - A test swaps in a different incident lead, and every event except signature scenes still works.
-- Tests cover both 11A and 11B, every resignation response and all three verdicts.
+- Tests cover both 11A and 11B, all three versions of event 9, every resignation response and all three verdicts.
 - A test proves Steve can stay even without a deputy.
+- A test proves Steve resigns when there is no deputy and every call goes against him.
 
 ### Phase 2: Balance bots
 
@@ -268,6 +394,8 @@ Write `npm run sim` to play 10,000 seeded games each with random, cautious, over
 
 **Done when:**
 - Random play makes Steve resign in 25-45% of games.
+- With no deputy, he resigns in at least 90% of games with 0-1 good calls, and at most 15% with 5-6.
+- Player stress reaches 70 in 5-20% of random games.
 - No strategy is confirmed in more than 80% of games.
 - Every option is taken and every ending is reached.
 - The report flags any choice whose results are worse in every way than another's.
@@ -283,7 +411,7 @@ Draft all event text and build the interface: briefing, choices, team panel, sec
 - Refreshing the page keeps progress.
 - A run takes 20-30 minutes at normal reading speed.
 
-**Your part:** rewrite Steve's scenes (events 1, 6, 10 and 11A) yourself and mark them `final`. Edit everything else for voice, and check that the security details ring true.
+**Your part:** rewrite Steve's signature scenes (events 1, 10 and 11A) and event 6 yourself and mark them `final`. Keep the role tokens in event 6. Edit everything else for voice, and check that the security details ring true.
 
 ### Phase 4: Fun test (the agent cannot do this)
 
@@ -317,4 +445,4 @@ Wrap the game in Electron, move saves to files and build a Windows installer. If
 
 ## Out of scope for the demo
 
-The full five-year term, recruiting, revenue, partnerships, consoles, multiplayer, live AI dialogue, and more than three teammates (the deputy is an effect, not a character).
+The full five-year term, recruiting, revenue, partnerships, consoles, multiplayer, live AI dialogue, and more than three teammates (the deputy is an effect, not a character).

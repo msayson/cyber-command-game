@@ -1,14 +1,17 @@
 ## Rules for the agent
 
-Copy this section into `CLAUDE.md` and `AGENTS.md` during Phase 0.
+`CLAUDE.md` and `AGENTS.md` hold a copy of this section. Update both whenever it changes.
 
 - Work on one phase at a time. Do not start the next one or add features outside this plan.
 - `src/sim` is pure TypeScript: no React, no DOM, no `Date.now()`, no `Math.random()`.
-- The same seed and choices must always produce the same result.
+- The same seed, choices and content version must always produce the same result.
 - Game text and effects live in `src/content`. Tunable numbers live in `src/sim/balance.ts`.
-- Every event file must pass schema validation. Invalid content fails the build.
+- Event files are plain data with no functions. Follow "Content architecture" in `PLAN.md`.
+- Every event file must pass validation. Invalid content fails the build.
+- Events never refer to other events. They affect each other only through shared state and facts.
+- Never rename or reuse an event, choice or fact ID once it has been committed.
+- Ask before adding a condition type, effect type or custom handler.
 - Never hide a problem by weakening a test. If the plan is wrong or unclear, stop and ask.
 - Do not edit text marked `status: "final"`. Those lines are human-written.
 - Use fictional organizations and people. Describe attacks at management level, with no working attack instructions.
 - Before saying a phase is done, run `npm run check` and play the game in a browser through Playwright.
-
