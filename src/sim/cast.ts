@@ -1,5 +1,5 @@
 import type { GameEvent } from '../content/schema'
-import { teammates, type TeammateId } from '../content/team'
+import { teammates, type PronounForm, type TeammateId } from '../content/team'
 import type { GameState, SectorId } from './state'
 
 export const teammateIds: readonly TeammateId[] = ['steve', 'nadia', 'tomas']
@@ -65,8 +65,16 @@ export function resolveFactName(cast: Cast, fact: string): string {
 }
 
 export function renderText(text: string, cast: Cast): string {
-  return text.replace(/\{([^}]+)\}/g, (token, name: string) => {
+  return text.replace(/\{([^}]+)\}/g, (token, inner: string) => {
+    const [name, form] = inner.split('.')
     const id = name === 'sector' ? Object.values(cast).find(isSector) : cast[name] ?? name
+    if (form !== undefined) {
+      const word: string | undefined = isTeammate(id)
+        ? teammates[id].pronouns[form.toLowerCase() as PronounForm]
+        : undefined
+      if (!word) return token
+      return form[0] === form[0].toUpperCase() ? word[0].toUpperCase() + word.slice(1) : word
+    }
     if (isTeammate(id)) return teammates[id].name
     return isSector(id) ? id : token
   })

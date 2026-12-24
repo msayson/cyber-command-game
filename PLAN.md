@@ -111,7 +111,7 @@ export default {
 - **Event fields:** `title` and `text` are required. `kind` is `story`, `pool` or `conversation`. A conversation also needs `with`, the cast name of the teammate it is with. Event 10 is Steve's month 5 conversation, not a story event.
 - **Choice fields:** `label`, `tradeoff` (shown before choosing), `result` (shown after) and `cause` (quoted by the final review) are required. Optional: `cost` in budget points, `requires` (a condition for offering the choice), `recommendedBy` (a cast name) and `handledBy` (the cast name of whoever leads an incident, so the skill rule applies: cover or escalate).
 - **Variants:** an event or choice may list `variants`, each with an `if` condition and replacement text. The first match wins. The stress-70 line uses this.
-- **Text tokens:** `{lead}` and other cast names insert the teammate's name; `{sector}` inserts the event's sector. Pronouns are stored in `team.ts` and have tokens too.
+- **Text tokens:** `{lead}` and other cast names insert the teammate's name; `{sector}` inserts the event's sector. Pronouns are stored in `team.ts` and have tokens too: `{lead.subject}`, `{lead.object}` and `{lead.possessive}`, capitalised (`{lead.Subject}`) to start a sentence.
 - **Conditions:** month range, facts present or absent, and a limit on a value (`value`), a teammate's trust, strain or skill (`people`), or a sector's level (`sectors`). `above` and `below` do not include the limit itself. `when`, `if` and `requires` all use the same conditions.
 - **Effects:** start with `budget`, `publicTrust`, `stress`, `security`, `reveal`, `trust`, `strain`, `skill`, `busy`, `remember`, `forget`, `schedule` and `end`. Keep the total to about 15. Any effect may carry an `if` condition.
 - **`schedule`** sets a fact after a number of months. This is how consequences return later without one event naming another.
@@ -202,6 +202,7 @@ There is no revenue system in the demo.
 - The player starts with 10 points. There is no monthly income; only events add or remove points.
 - Show costs before a choice. Disable choices the player cannot afford.
 - Starting costs in points: 3 for each program funded in event 3, 3 for outside help in event 9, 1 for Investigate and 2 for Compromise.
+- Spending on pool events can currently leave too little for outside help in event 9. Tune this in Phase 2. Being unable to afford Compromise after paying for outside help is intended.
 
 ### Skill and security
 
@@ -398,6 +399,7 @@ Write `npm run sim` to play 10,000 seeded games each with random, cautious, over
 - Player stress reaches 70 in 5-20% of random games.
 - No strategy is confirmed in more than 80% of games.
 - Every option is taken and every ending is reached.
+- The report shows how often pool-event spending leaves too little for outside help, and tuning makes it usually affordable.
 - The report flags any choice whose results are worse in every way than another's.
 - The report lists how often each event and choice appears, and flags any that never do.
 

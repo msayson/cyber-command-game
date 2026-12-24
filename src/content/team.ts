@@ -18,6 +18,11 @@ export const teammates = {
 
 export type TeammateId = keyof typeof teammates
 
+export type PronounForm = keyof (typeof teammates)[TeammateId]['pronouns']
+
+// Text tokens such as {lead.subject}. A capitalised form ({lead.Subject}) starts a sentence.
+export const pronounForms: readonly PronounForm[] = ['subject', 'object', 'possessive']
+
 export type FixedRole = 'incidentLead' | 'partnerLead' | 'junior'
 
 // Who fills each fixed role. Roles such as mostStrained are worked out from the game state.

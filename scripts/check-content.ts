@@ -2,7 +2,7 @@ import { readdir } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { facts, ruleFacts, ruleSetFacts } from '../src/content/facts'
-import { teammates } from '../src/content/team'
+import { pronounForms, teammates } from '../src/content/team'
 import { eventSchema, roleSchema, type GameCondition, type GameEvent } from '../src/content/schema'
 
 const eventsDirectory = path.resolve('src/content/events')
@@ -114,6 +114,13 @@ export function validateEvents(events: GameEvent[]): string[] {
     }
 
     const allowedTokens = new Set([...Object.keys(cast), ...Object.keys(teammates)])
+    for (const name of [...Object.keys(cast), ...Object.keys(teammates)]) {
+      if (cast[name] === 'weakestSector') continue
+      for (const form of pronounForms) {
+        allowedTokens.add(`${name}.${form}`)
+        allowedTokens.add(`${name}.${form[0].toUpperCase()}${form.slice(1)}`)
+      }
+    }
     if (Object.values(cast).includes('weakestSector')) allowedTokens.add('sector')
     const texts = [event.title, event.text]
     for (const variant of event.variants ?? []) {

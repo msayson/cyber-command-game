@@ -10,6 +10,7 @@ import {
   eventQualifies,
   matchesCondition,
   nextEvent,
+  renderText,
   playMonth,
   playSixMonths,
   serializeSave,
@@ -298,6 +299,26 @@ describe('8: cause log', () => {
     })
     applyChoice(state, source, source.choices[0])
     expect(state.causes[0].cause).toBe('You snapped at Steve.')
+  })
+})
+
+describe('pronoun tokens', () => {
+  const cast = { lead: 'steve', partner: 'nadia', target: 'schools' } as const
+
+  test('follow whoever is cast, with a capital form for sentence starts', () => {
+    expect(renderText('{lead.Subject} said {lead.possessive} piece.', cast)).toBe('He said his piece.')
+    expect(renderText('{partner.Subject} knows {partner.subject} can. Ask {partner.object}.', cast)).toBe('She knows she can. Ask her.')
+    expect(renderText('{partner.Possessive} notes', cast)).toBe('Her notes')
+  })
+
+  test('the content check rejects unknown forms and non-teammates', () => {
+    const errorsFor = (text: string) =>
+      validateEvents([event('x', { cast: { lead: 'incidentLead', target: 'weakestSector' }, text })])
+        .filter((error) => error.includes('unknown text token'))
+    expect(errorsFor('{lead.subject} {lead.Object} {lead.possessive}')).toEqual([])
+    expect(errorsFor('{lead.reflexive}')).toHaveLength(1)
+    expect(errorsFor('{target.subject}')).toHaveLength(1)
+    expect(errorsFor('{nobody.subject}')).toHaveLength(1)
   })
 })
 
