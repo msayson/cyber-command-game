@@ -37,6 +37,8 @@ export const balance = {
   poolEventsPerGame: 2,
   // The incident lead resigns in month 6 at this much strain, or this little trust.
   resignation: { strain: 60, trust: 20 },
+  // A choice that costs a teammate this much trust is shown as anger rather than worry.
+  angryTrustFall: 10,
   // After a resignation, anyone with this little trust leaves too.
   departureTrust: 20,
   review: {

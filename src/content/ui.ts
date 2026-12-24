@@ -101,7 +101,7 @@ export const monthEnd = {
   publicDown: 'The public thinks a little worse of the office.',
   stressUp: 'You are carrying more than you were.',
   stressDown: 'You slept better by the end of it.',
-  strainUp: '{name} looks more worn.',
+  strainUp: '{name} looks a bit more tired.',
   strainDown: '{name} has had some room to breathe.',
   trustUp: '{name} trusts you more.',
   trustDown: '{name} trusts you less.',
@@ -150,6 +150,18 @@ export const moodWords = {
   angry: 'angry',
   proud: 'proud',
   left: 'has left',
+}
+
+/** What a choice did to a teammate, in words, so no reaction relies on the face alone. */
+export const reactionText = {
+  trustUp: 'Trusts you more',
+  trustDown: 'Trusts you a little less',
+  trustFell: 'Trusts you much less',
+  strainUp: 'Under more strain',
+  strainDown: 'Under less strain',
+  skillUp: 'Learned something',
+  left: 'Has left',
+  state: 'Trust in you: {trust}. Strain: {strain}.',
 }
 
 export const labels = {

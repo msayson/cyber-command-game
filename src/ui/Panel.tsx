@@ -1,11 +1,8 @@
 import { teammates } from '../content'
-import { labels, roleNames, sectorNames, sectorWords, words } from '../content/ui'
-import { balance, isInTraining, sectorIds, teammateIds, type GameState } from '../sim'
+import { labels, roleNames, sectorNames, sectorWords } from '../content/ui'
+import { isInTraining, sectorIds, teammateIds, type GameState } from '../sim'
 import { Portrait } from './Portrait'
-
-type Scale = keyof typeof balance.display
-
-const word = (scale: Scale, value: number) => words[scale][balance.display[scale].filter((from) => value >= from).length]
+import { word } from './portraits'
 
 function Reading({ label, value }: { label: string; value: string | number }) {
   return (

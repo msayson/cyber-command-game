@@ -123,6 +123,19 @@ test('portraits name the teammate and their mood', async ({ page }) => {
   expect(loaded).toBe(true)
 })
 
+test('a reaction says what changed and survives a refresh', async ({ page }) => {
+  await firstEvent(page)
+  await page.locator('[data-choice="take-over"]').click()
+  const reaction = page.locator('[data-reaction="steve"]')
+  await expect(reaction.getByRole('img')).toBeVisible()
+  await expect(reaction).toContainText('Steve')
+  await expect(reaction).toContainText(/Trusts you|strain/)
+  await expect(page.locator('[data-continue]')).toBeInViewport({ ratio: 1 })
+  const before = await reaction.innerText()
+  await page.reload()
+  await expect(reaction).toHaveText(before, { useInnerText: true })
+})
+
 test('a missing portrait never blocks play', async ({ page }) => {
   await page.route('**/portraits/**', (route) => route.abort())
   await firstEvent(page)

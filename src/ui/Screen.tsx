@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { teammates } from '../content'
 import { reviewText } from '../content/ui'
 import type { GameState } from '../sim'
 import { Portrait } from './Portrait'
@@ -21,16 +22,19 @@ export function Screen({ scene, state, kind, onChoose, onPick, onContinue }: Pro
   const title = useRef<HTMLHeadingElement>(null)
   useEffect(() => title.current?.focus(), [])
 
+  // Reactions sit under the text, each with its words. Otherwise the cast stands beside it.
+  const beside = scene.reactions ? [] : scene.cast
+
   return (
     <section
-      className={scene.cast.length > 0 ? 'scene with-cast' : 'scene'}
+      className={beside.length > 0 ? 'scene with-cast' : 'scene'}
       data-screen={kind}
       data-event={scene.type === 'event' ? scene.id : undefined}
       aria-labelledby="scene-title"
     >
-      {scene.cast.length > 0 && (
+      {beside.length > 0 && (
         <div className="cast">
-          {scene.cast.map((id) => <Portrait key={id} state={state} id={id} size="stage" />)}
+          {beside.map((id) => <Portrait key={id} state={state} id={id} size="stage" />)}
         </div>
       )}
       <div>
@@ -38,6 +42,17 @@ export function Screen({ scene, state, kind, onChoose, onPick, onContinue }: Pro
         {scene.paragraphs.map((text, index) => (
           headings.has(text) ? <h3 key={index}>{text}</h3> : <p key={index}>{text}</p>
         ))}
+        {scene.reactions && scene.reactions.length > 0 && (
+          <ul className="reactions">
+            {scene.reactions.map((item) => (
+              <li key={item.id} data-reaction={item.id}>
+                <Portrait state={state} id={item.id} size="reaction" as={item.mood} />
+                <strong>{teammates[item.id].name}</strong>
+                <span>{item.text}</span>
+              </li>
+            ))}
+          </ul>
+        )}
         {scene.type === 'event' && (
           <div className="choices">
             {scene.choices.map((choice) => (

@@ -4,11 +4,12 @@ import { contentVersion, events, teammates } from '../content'
 import type { GameEvent } from '../content/schema'
 import type { TeammateId } from '../content/team'
 import {
-  briefings, conversationPicker, intro, labels, monthEnd, reviewText, sectorNames, sectorWords, verdicts,
+  briefings, conversationPicker, intro, labels, monthEnd, reactionText, reviewText, sectorNames, sectorWords, verdicts,
 } from '../content/ui'
 import {
   advanceMonth,
   applyChoice,
+  balance,
   availableConversations,
   castEvent,
   castTeammate,
@@ -25,6 +26,7 @@ import {
   teammateIds,
   type GameState,
 } from '../sim'
+import { mood, moods, word, type Mood } from './portraits'
 
 const snapshotSchema = z.object({
   publicTrust: z.number(),
@@ -37,7 +39,13 @@ const viewSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('intro') }),
   z.object({ kind: z.literal('briefing') }),
   z.object({ kind: z.literal('decide'), conversationId: z.string().nullable() }),
-  z.object({ kind: z.literal('result'), title: z.string(), choice: z.string(), result: z.string() }),
+  z.object({
+    kind: z.literal('result'),
+    title: z.string(),
+    choice: z.string(),
+    result: z.string(),
+    reactions: z.array(z.object({ id: z.enum(teammateIds), mood: z.enum(moods), text: z.string() })),
+  }),
   z.object({ kind: z.literal('month-end'), month: z.number(), notes: z.array(z.string()) }),
   z.object({ kind: z.literal('review') }),
 ])
@@ -60,8 +68,15 @@ export interface ShownChoice {
   disabled: boolean
 }
 
-/** `cast` lists the teammates involved, whose portraits belong on stage. */
-export type Scene = { title: string; paragraphs: string[]; cast: TeammateId[] } & (
+export interface Reaction {
+  id: TeammateId
+  mood: Mood
+  /** What changed, or how they ended up. */
+  text: string
+}
+
+/** `cast` lists the teammates involved. With `reactions`, their portraits come with words. */
+export type Scene = { title: string; paragraphs: string[]; cast: TeammateId[]; reactions?: Reaction[] } & (
   | { type: 'event'; id: string; choices: ShownChoice[] }
   | { type: 'conversations'; options: { id: string; with: string; title: string }[] }
   | { type: 'page'; button: string | null }
@@ -100,6 +115,42 @@ function pending(session: Session): GameEvent | undefined {
   const { conversationId } = session.view
   return conversationId ? events.find((event) => event.id === conversationId) : nextEvent(session.state, events)
 }
+
+/** How each teammate a choice affected takes it. */
+function reactionsTo(before: GameState, after: GameState): Reaction[] {
+  return teammateIds.flatMap((id) => {
+    const was = before.teammates[id]
+    const now = after.teammates[id]
+    if (now.left && !was.left) return [{ id, mood: mood(now), text: reactionText.left }]
+    const trust = now.trust - was.trust
+    const strain = now.strain - was.strain
+    const learned = Object.values(now.skill).reduce((a, b) => a + b, 0) > Object.values(was.skill).reduce((a, b) => a + b, 0)
+    const changed = [
+      trust > 0 && reactionText.trustUp,
+      trust < 0 && (-trust >= balance.angryTrustFall ? reactionText.trustFell : reactionText.trustDown),
+      strain > 0 && reactionText.strainUp,
+      strain < 0 && reactionText.strainDown,
+      learned && reactionText.skillUp,
+    ].filter(Boolean)
+    if (changed.length === 0) return []
+    const shown = trust > 0 ? 'proud' : -trust >= balance.angryTrustFall ? 'angry' : trust < 0 ? 'worried' : mood(now)
+    return [{ id, mood: shown, text: `${changed.join('. ')}.` }]
+  })
+}
+
+/** How every teammate stands now. */
+function standing(state: GameState): Reaction[] {
+  return teammateIds.map((id) => {
+    const mate = state.teammates[id]
+    const text = mate.left
+      ? reactionText.left
+      : fill(reactionText.state, { trust: word('trust', mate.trust), strain: word('strain', mate.strain) })
+    return { id, mood: mood(mate), text }
+  })
+}
+
+const withReactions = (screen: Scene, reactions: Reaction[]): Scene =>
+  ({ ...screen, cast: reactions.map((item) => item.id), reactions })
 
 function monthNotes(before: Snapshot, state: GameState): string[] {
   const notes: string[] = []
@@ -171,7 +222,8 @@ export function choose(session: Session, choiceId: string): Session {
   const text = choiceText(state, option, cast)
   const title = renderText(event.title, cast)
   applyChoice(state, event, option, cast)
-  return { ...session, state, view: { kind: 'result', title, choice: text.label, result: text.result } }
+  const reactions = reactionsTo(session.state, state)
+  return { ...session, state, view: { kind: 'result', title, choice: text.label, result: text.result, reactions } }
 }
 
 function eventScene(state: GameState, event: GameEvent): Scene {
@@ -230,12 +282,12 @@ export function scene(session: Session): Scene | undefined {
       }
     }
     case 'result':
-      return page(view.title, [view.choice, view.result])
+      return withReactions(page(view.title, [view.choice, view.result]), view.reactions)
     case 'month-end':
-      return page(fill(monthEnd.title, { month: view.month }), view.notes)
+      return withReactions(page(fill(monthEnd.title, { month: view.month }), view.notes), standing(state))
     case 'review': {
       const { verdict, causes } = finalReview(structuredClone(state))
-      return page(verdicts[verdict].title, [
+      return withReactions(page(verdicts[verdict].title, [
         ...verdicts[verdict].paragraphs,
         ...teammateIds.filter((id) => state.teammates[id].left).map((id) => fill(reviewText.left, { name: teammates[id].name })),
         reviewText.causes,
@@ -244,7 +296,7 @@ export function scene(session: Session): Scene | undefined {
         ...sectorIds.map((id) => fill(reviewText.sectorLine, { sector: sectorNames[id], level: sectorWords[state.sectors[id].level - 1] })),
         // The last choice's result carries the unresolved hint.
         lastResult(state),
-      ], null)
+      ], null), standing(state))
     }
   }
 }

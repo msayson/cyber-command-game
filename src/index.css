@@ -47,6 +47,9 @@ main { min-height: 0; }
 
 .portrait { display: block; height: auto; border-radius: 8px; }
 .portrait.stage { width: 130px; }
+.reactions { display: flex; flex-wrap: wrap; gap: 16px; list-style: none; margin: 0 0 12px; padding: 0; }
+.reactions li { display: flex; flex-direction: column; align-items: center; width: 160px; text-align: center; font-size: 14px; line-height: 1.35; }
+.portrait.reaction { width: 90px; }
 .portrait.thumb { width: 52px; flex: none; }
 .portrait.left { filter: grayscale(1); opacity: 0.5; }
 .portrait.missing { display: grid; place-items: center; aspect-ratio: 280 / 360; background: var(--bg); border: 1px solid var(--border); font-size: 24px; color: var(--muted); }
