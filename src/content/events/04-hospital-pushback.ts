@@ -13,7 +13,7 @@ export default eventSchema.parse({
       id: 'insist',
       label: 'Insist on the rules',
       tradeoff: 'The public sees you act. Hospital staff will lose time to it, and {partner} takes the complaints.',
-      result: 'The hospital complies, loudly. A department head is locked out of scheduling for half a morning, on-call doctors are slow to answer because their keys aren\'t set up yet, and the help desk queue runs for hours. By Friday, most sign-ins are protected. {partner} spends the following week taking the same complaint from one caller after another: you have made our work harder.',
+      result: 'The hospital group\'s board, with last month\'s ransomware attack still on its agenda, overrules Dr. Carrow. It approves the money that week and gives the rollout 60 days. The first weeks are rough: a department head is locked out of scheduling for half a morning, on-call doctors are slow to answer while their keys are set up, and the help desk queue runs for hours. {partner} spends the following week taking the same complaint from one caller after another: you have made our work harder.',
       cause: 'You forced the access rules on a reluctant hospital.',
       effects: [
         { type: 'publicTrust', size: 'medium' },
@@ -25,7 +25,7 @@ export default eventSchema.parse({
       id: 'compromise',
       label: 'Compromise on a phased rollout',
       tradeoff: 'Less to show the public, and protection arrives later. The partnership holds.',
-      result: 'Staff who sign in from outside and the IT administrators get keys this week. Theatres and wards follow over the next quarter, once the workstations have been checked and spare keys are waiting at every nurses\' station. Dr. Carrow signs a dated plan. {partner} puts the date in three calendars.',
+      result: 'Staff who sign in from outside and the IT administrators get keys within the month. Theatres and wards follow over the next two quarters, once the workstations have been checked and spare keys are waiting at every nurses\' station. Dr. Carrow signs a dated plan. {partner} puts the date in three calendars.',
       cause: 'You agreed a phased rollout with the hospital.',
       recommendedBy: 'partner',
       effects: [
