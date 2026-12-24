@@ -1,6 +1,18 @@
 import { z } from 'zod'
 
-export const conditionSchema: z.ZodType = z.lazy(() =>
+export interface GameCondition {
+  month?: number[]
+  facts?: string[]
+  notFacts?: string[]
+  value?: {
+    name: 'budget' | 'publicTrust' | 'stress'
+    above?: number
+    below?: number
+  }
+  cooldown?: string
+}
+
+export const conditionSchema: z.ZodType<GameCondition> = z.lazy(() =>
   z.object({
     month: z.array(z.number().int().min(1).max(6)).min(1).max(2).optional(),
     facts: z.array(z.string().min(1)).optional(),
@@ -107,5 +119,5 @@ export const eventSchema = z.object({
 })
 
 export type GameEvent = z.infer<typeof eventSchema>
-export type GameCondition = z.infer<typeof conditionSchema>
 export type GameEffect = z.infer<typeof effectSchema>
+export type Choice = z.infer<typeof choiceSchema>
