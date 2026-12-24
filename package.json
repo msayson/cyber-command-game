@@ -11,7 +11,9 @@
     "test": "vitest run",
     "e2e": "playwright test",
     "sim": "tsx scripts/sim.ts",
-    "check": "npm test && npm run build"
+    "typecheck": "tsc -b",
+    "content": "tsx scripts/validate-content.ts",
+    "check": "npm run typecheck && npm run content && npm test && npm run build"
   },
   "dependencies": {
     "react": "^19.3.1",
