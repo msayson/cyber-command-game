@@ -504,6 +504,30 @@ Wrap the game in Electron, move saves to files and build a Windows installer. If
 
 **Done when:** it installs and runs offline on a clean Windows PC.
 
+## Upcoming work: what player stress does
+
+Not started. Build one item at a time, tests first. Thresholds are tunable numbers in `balance.ts`. None of this changes Steve's strain or trust.
+
+### S1: Weaker conversations
+
+At stress 60 or more, the teammate chosen gets half the usual trust (+5 instead of +10). Strain relief and the trust lost by those passed over stay the same. The result says you were distracted.
+
+**Done when:** tests cover 59 and 60, and the screen says in words why the conversation did less.
+
+### S2: Careful options disappear
+
+At stress 75 or more, the careful option in a major event (such as investigating or coordinating as a team) can't be taken. It uses the existing `value` condition on `stress`. It stays visible, disabled, with "You're too stretched for this". Every event must still offer at least two options.
+
+**Done when:** content checks prove no event drops below two options at any stress, and tests cover 74 and 75.
+
+### S3: Burnout
+
+If stress reaches 100, the game ends at once and the player quits. It has its own ending text and causes, and no probation verdict. This needs a new `end` result, which must be agreed before it is added.
+
+**Done when:** tests cover 99 and 100, saves reload into the ending, and in simulation neglect-people can burn out while protect-team never does.
+
+After S1-S3, rerun the simulation: the Phase 2 targets must still pass, including stress reaching 70 in 5-20% of random games.
+
 ## Growing past the demo (only after passing Phase 4)
 
 - **Content mix:** about 10% signature scenes written by you, 30% reactive events you edit heavily, and 60% short routine events.
