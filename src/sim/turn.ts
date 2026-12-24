@@ -93,6 +93,14 @@ export function processScheduledFacts(state: GameState): void {
   state.scheduled = state.scheduled.filter((item) => item.dueMonth > state.month)
 }
 
+function checkResignation(state: GameState): void {
+  const lead = state.roles.incidentLead
+  const { strain, trust, left } = state.teammates[lead]
+  if (!left && (strain >= balance.resignation.strain || trust <= balance.resignation.trust)) {
+    state.facts[`${lead}.${ruleFacts.resigning}`] = true
+  }
+}
+
 /** Apply month-end changes, then move to the next month. */
 export function advanceMonth(state: GameState): void {
   if (state.ended) return
@@ -104,6 +112,7 @@ export function advanceMonth(state: GameState): void {
   state.busy = { player: false, teammates: {} }
   if (state.month < 6) state.month += 1
   processScheduledFacts(state)
+  if (state.month === 6) checkResignation(state)
 }
 
 /** Play from the current month to the end of month 6, or until the game ends. */

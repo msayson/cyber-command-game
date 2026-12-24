@@ -35,6 +35,16 @@ export const balance = {
   // An incident handled by someone below this response skill escalates.
   incident: { coverResponse: 3, escalationStrain: 5, escalationStress: 10 },
   poolEventsPerGame: 2,
+  // The incident lead resigns in month 6 at this much strain, or this little trust.
+  resignation: { strain: 60, trust: 20 },
+  // After a resignation, anyone with this little trust leaves too.
+  departureTrust: 20,
+  review: {
+    firedBelowPublicTrust: 30,
+    weakBelowPublicTrust: 45,
+    confirmedAtPublicTrust: 60,
+    quotedCauses: 3,
+  },
   // How much one point of each effect counts when the final review ranks choices.
   reviewWeights: {
     publicTrust: 1,

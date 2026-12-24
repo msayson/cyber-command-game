@@ -1,5 +1,6 @@
 import type { Choice, GameEvent } from '../content/schema'
 import { balance } from './balance'
+import { runHandler } from './handlers'
 import { castEvent, castTeammate, renderText, type Cast } from './cast'
 import { addStrain, applyConversation, applyEffect, effectScore, handleIncident, matchesCondition } from './rules'
 import type { GameState } from './state'
@@ -39,6 +40,8 @@ export function applyChoice(
   }
   if (choice.handledBy) handleIncident(state, castTeammate(cast, choice.handledBy))
   if (event.kind === 'conversation') applyConversation(state, castTeammate(cast, event.with ?? ''))
+
+  if (event.handler) runHandler(state, event.handler, choice)
 
   state.causes.push({ month: state.month, eventId: event.id, choiceId: choice.id, cause, cast, score })
   return state

@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest'
+import { events as demoEvents } from '../../src/content'
 import { createInitialState, playSixMonths, type Decider } from '../../src/sim'
 import { choice, event, talks } from './fixtures'
 
@@ -53,7 +54,29 @@ const events = [
   ...talks,
 ]
 
-test("Steve's resignation odds match the plan", () => {
+// The fixtures use short IDs; this maps them to the demo's event and choice IDs.
+const demoPicks: Record<string, [string[], Record<string, string>]> = {
+  e1: [['hospital-ransomware'], { steve: 'lead-leads', player: 'take-over', team: 'coordinate-team' }],
+  e3: [['fund-two-of-three'], {}],
+  e5: [['train-junior'], { keep: 'keep-working' }],
+  e6: [['leave-cancelled'], { rest: 'insist-rest' }],
+  e7: [['benefits-breach'], { steve: 'lead-leads', both: 'both-lead', tomas: 'junior-leads' }],
+  e8: [['press-asks'], { name: 'name-lead', 'blame-self': 'take-blame' }],
+  e9: [['gap-hit-hospitals', 'gap-hit-schools', 'gap-hit-deputy'], { steve: 'handle-in-house', help: 'outside-help' }],
+}
+
+function demoChoices(picks: Record<string, string>): Record<string, string> {
+  const result: Record<string, string> = {}
+  for (const [key, [eventIds, renamed]] of Object.entries(demoPicks)) {
+    const pick = picks[key === 'e9' ? 'e9-sector' : key]
+    if (pick) for (const id of eventIds) result[id] = renamed[pick] ?? pick
+  }
+  return result
+}
+
+const talkPartner = { lead: ['talk-lead-month-', 'gone-quiet'], other: 'talk-partner-month-' }
+
+test.each(['fixture', 'demo'])("Steve's resignation odds match the plan: %s events", (source) => {
   const totals = new Map<string, { resigned: number; weight: number }>()
   const add = (key: string, resigned: boolean, weight: number) => {
     const total = totals.get(key) ?? { resigned: 0, weight: 0 }
@@ -76,9 +99,24 @@ test("Steve's resignation odds match the plan", () => {
       converse: (_, state) => (talksToSteve(state.month) ? 'talk-lead' : 'talk-partner'),
     }
     const state = createInitialState(1)
-    playSixMonths(state, events, decide)
+    if (source === 'fixture') {
+      playSixMonths(state, events, decide)
+    } else {
+      // The plan's table ignores budget limits.
+      state.budget = 100
+      const choices = demoChoices(picks)
+      playSixMonths(state, demoEvents, {
+        choose: (item, choiceIds) => choices[item.id] ?? choiceIds[0],
+        converse: (conversations, current) => conversations.find((item) =>
+          talksToSteve(current.month)
+            ? talkPartner.lead.some((prefix) => item.id.startsWith(prefix))
+            : item.id.startsWith(talkPartner.other),
+        )?.id,
+      })
+    }
     const { strain: finalStrain, trust: finalTrust } = state.teammates.steve
     const resigned = finalStrain >= 60 || finalTrust <= 20
+    if (source === 'demo') expect(Boolean(state.facts['steve.resigning'])).toBe(resigned)
 
     // Each option is equally likely, and each available teammate is equally likely to be chosen.
     let weight = e5 === 'keep' ? 2 : 1
@@ -114,4 +152,4 @@ test("Steve's resignation odds match the plan", () => {
     good5: percent('good 5'),
     good6: percent('good 6'),
   }).toEqual({ all: 26, deputy: 12, noDeputy: 53, good01: 100, good3: 79, good4: 48, good5: 6, good6: 0 })
-}, 60_000)
+}, 120_000)

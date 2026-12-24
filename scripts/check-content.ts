@@ -1,13 +1,15 @@
 import { readdir } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { facts, ruleFacts } from '../src/content/facts'
+import { facts, ruleFacts, ruleSetFacts } from '../src/content/facts'
 import { teammates } from '../src/content/team'
 import { eventSchema, roleSchema, type GameCondition, type GameEvent } from '../src/content/schema'
 
 const eventsDirectory = path.resolve('src/content/events')
 const allowedRoles = roleSchema.options
 const sectors = ['hospitals', 'schools', 'agencies']
+// The only event allowed to have no free choice: it comes before any spending.
+const noFreeChoiceAllowed = 'fund-two-of-three'
 
 function isCastTeammate(name: string, cast: Record<string, string>): boolean {
   return Object.hasOwn(cast, name) && cast[name] !== 'weakestSector'
@@ -90,7 +92,7 @@ function collectTextTokens(text: string): string[] {
 export function validateEvents(events: GameEvent[]): string[] {
   const errors: string[] = []
   const ids = new Set<string>()
-  const setFacts = new Set<string>()
+  const setFacts = new Set<string>(ruleSetFacts)
   const readFacts = new Set<string>(Object.values(ruleFacts))
   let handlerCount = 0
 
@@ -151,7 +153,7 @@ export function validateEvents(events: GameEvent[]): string[] {
       errors.push(`${event.id}: a conversation, and only a conversation, needs "with" set to a teammate in the cast`)
     }
 
-    if (event.choices.every((choice) => choice.requires || (choice.cost ?? 0) > 0)) {
+    if (event.id !== noFreeChoiceAllowed && event.choices.every((choice) => choice.requires || (choice.cost ?? 0) > 0)) {
       errors.push(`${event.id}: event has no free choice`)
     }
 

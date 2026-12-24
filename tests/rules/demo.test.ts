@@ -1,0 +1,275 @@
+import { readdirSync } from 'node:fs'
+import { describe, expect, test } from 'vitest'
+import { events } from '../../src/content'
+import {
+  advanceMonth,
+  availableChoiceIds,
+  castEvent,
+  choiceText,
+  createInitialState,
+  finalReview,
+  playMonth,
+  renderText,
+  verdict,
+  type GameState,
+} from '../../src/sim'
+import { bestCalls, deciderFor, firingCalls, play, worstCalls } from './demo'
+import { event } from './fixtures'
+
+const byId = (id: string) => events.find((item) => item.id === id)!
+const eventNine = ['gap-hit-hospitals', 'gap-hit-schools', 'gap-hit-deputy']
+
+describe('the full game', () => {
+  test('every event file is loaded', () => {
+    expect(events).toHaveLength(readdirSync('src/content/events').length)
+    expect(events.filter((item) => item.kind === 'conversation' && item.id !== 'gone-quiet')).toHaveLength(11)
+  })
+
+  test('all six months play through to the review', () => {
+    for (let seed = 0; seed < 50; seed += 1) {
+      const { state, played } = play({ seed, talk: (month) => (['lead', 'partner', 'junior'] as const)[(seed + month) % 3] })
+      expect(state.month).toBe(6)
+      expect(state.ended).toBe(true)
+      expect(played.at(-1)).toBe('probation-review')
+      expect(state.causes.filter((cause) => cause.month >= 2 && cause.month <= 5 && /^(talk-|gone-quiet)/.test(cause.eventId))).toHaveLength(4)
+    }
+  })
+
+  test('the same seed and choices give identical results', () => {
+    expect(play({ seed: 42 }).state).toEqual(play({ seed: 42 }).state)
+  })
+
+  test('two different filler events appear in a game', () => {
+    const pools = events.filter((item) => item.kind === 'pool').map((item) => item.id)
+    const { played } = play({ seed: 3 })
+    expect(new Set(played.filter((id) => pools.includes(id))).size).toBe(2)
+  })
+
+  test('a new pool event needs only its own file', () => {
+    const added = event('new-pool-event', { kind: 'pool', weight: 1000, when: { month: [2, 5] } })
+    const { played } = play({ content: [...events, added] })
+    expect(played).toContain('new-pool-event')
+  })
+})
+
+describe("Steve's two endings", () => {
+  test('he resigns with no deputy when every call goes against him', () => {
+    for (let seed = 0; seed < 50; seed += 1) {
+      const { state, played } = play({ ...worstCalls, seed })
+      expect(state.facts.deputy_funded).toBeUndefined()
+      expect(played).toContain('resignation')
+      expect(played).not.toContain('weakest-sector-turns')
+    }
+  })
+
+  test('he can stay without a deputy', () => {
+    for (let seed = 0; seed < 50; seed += 1) {
+      const { state, played } = play({ ...bestCalls, seed })
+      expect(state.facts.deputy_funded).toBeUndefined()
+      expect(state.teammates.steve.left).toBe(false)
+      expect(played).toContain('weakest-sector-turns')
+      expect(played).not.toContain('resignation')
+    }
+  })
+})
+
+describe('event 9', () => {
+  test.each([
+    ['hospitals-schools', 'gap-hit-deputy'],
+    ['hospitals-deputy', 'gap-hit-schools'],
+    ['schools-deputy', 'gap-hit-hospitals'],
+  ])('funding %s plays only %s', (funding, version) => {
+    for (const response of ['handle-in-house', 'outside-help']) {
+      const { played } = play({ budget: 30, picks: { 'fund-two-of-three': funding, [version]: response } })
+      expect(played.filter((id) => eventNine.includes(id))).toEqual([version])
+    }
+  })
+
+  test('a hit sector drops in-house and rises with outside help', () => {
+    const level = (response: string) => play({
+      budget: 30,
+      setup: (state) => { state.sectors.schools.level = 2 },
+      picks: { 'fund-two-of-three': 'hospitals-deputy', 'gap-hit-schools': response },
+    }).state.sectors.schools.level
+    expect(level('handle-in-house')).toBe(1)
+    expect(level('outside-help')).toBe(3)
+  })
+
+  test('the deputy version changes no sector', () => {
+    const effects = byId('gap-hit-deputy').choices.flatMap((option) => option.effects)
+    expect(effects.some((effect) => effect.type === 'security')).toBe(false)
+  })
+
+  test('outside help is not offered without the budget', () => {
+    const { offered } = play({ setup: (state) => { state.budget = 6 }, picks: { 'fund-two-of-three': 'hospitals-schools' } })
+    expect(offered.get('gap-hit-deputy')).toEqual(['handle-in-house'])
+  })
+})
+
+/** Plays a resigning game up to month 6, with trust, stress and budget set as given. */
+function toResignation({ trust = 30, stress = 45, budget = 10 } = {}) {
+  const state = createInitialState(1)
+  while (state.month < 6) {
+    playMonth(state, events, deciderFor(worstCalls))
+    if (state.month === 5) {
+      state.teammates.steve.trust = trust
+      state.teammates.nadia.trust = 60
+      state.teammates.tomas.trust = 60
+      state.budget = budget
+    }
+    advanceMonth(state)
+  }
+  state.stress = stress
+  return state
+}
+
+function respond(state: GameState, ...responses: string[]) {
+  const answers = [...responses]
+  playMonth(state, events, { choose: (item, choiceIds) => (item.handler === 'resignation' ? answers.shift() : choiceIds[0]), converse: () => undefined })
+  return state
+}
+
+describe('the resignation', () => {
+  const resignationEvent = byId('resignation')
+  const offered = (state: GameState) => availableChoiceIds(state, resignationEvent)
+  const option = (id: string) => resignationEvent.choices.find((item) => item.id === id)!
+  const shown = (state: GameState, id: string) => choiceText(state, option(id), castEvent(state, resignationEvent))
+
+  test('aggressive helps your review, collapses trust and others may leave', () => {
+    const before = toResignation()
+    const state = respond(toResignation(), 'aggressive')
+    expect(state.teammates.steve.left).toBe(true)
+    expect(state.teammates.tomas.trust).toBe(30)
+    expect(state.publicTrust).toBeGreaterThan(before.publicTrust)
+
+    const shaky = toResignation()
+    shaky.teammates.tomas.trust = 45
+    respond(shaky, 'aggressive')
+    expect(shaky.teammates.tomas.left).toBe(true)
+    expect(shaky.teammates.nadia.left).toBe(false)
+  })
+
+  test('at stress 70 or more the aggressive line changes', () => {
+    expect(shown(toResignation({ stress: 69 }), 'aggressive').label).toBe('Blame Steve publicly')
+    expect(shown(toResignation({ stress: 70 }), 'aggressive').label).toBe('You know what, fuck you, Steve.')
+  })
+
+  test('compromise keeps the lead at trust 40, costs budget and the team notices', () => {
+    const state = respond(toResignation({ trust: 40 }), 'compromise')
+    expect(state.teammates.steve.left).toBe(false)
+    expect(state.budget).toBe(8)
+    expect(state.teammates.nadia.trust).toBe(50)
+    expect(state.teammates.tomas.trust).toBe(50)
+  })
+
+  test('compromise below trust 40 fails and costs nothing', () => {
+    expect(shown(toResignation({ trust: 39 }), 'compromise').result).toContain('too little, too late')
+    const state = respond(toResignation({ trust: 39 }), 'compromise')
+    expect(state.teammates.steve.left).toBe(true)
+    expect(state.budget).toBe(10)
+    expect(state.teammates.nadia.trust).toBe(60)
+  })
+
+  test('compromise needs 2 budget to offer', () => {
+    expect(offered(toResignation({ budget: 1 }))).not.toContain('compromise')
+  })
+
+  test('conciliatory lets the lead go and costs capability', () => {
+    const before = toResignation()
+    const state = respond(toResignation(), 'conciliatory')
+    expect(state.teammates.steve.left).toBe(true)
+    expect(state.teammates.tomas.left).toBe(false)
+    expect(state.publicTrust).toBeLessThan(before.publicTrust)
+  })
+
+  test('investigate needs trust 50', () => {
+    expect(offered(toResignation({ trust: 49 }))).not.toContain('investigate')
+    expect(offered(toResignation({ trust: 50 }))).toContain('investigate')
+  })
+
+  test('investigate costs, then offers a second choice where the deal upsets nobody', () => {
+    const before = toResignation({ trust: 55 })
+    const state = respond(toResignation({ trust: 55 }), 'investigate', 'compromise')
+    expect(state.causes.map((cause) => cause.eventId)).toContain('resignation-after-investigation')
+    expect(state.teammates.steve.left).toBe(false)
+    expect(state.budget).toBe(before.budget - 3)
+    expect(state.publicTrust).toBe(before.publicTrust - 5)
+    expect(state.teammates.nadia.trust).toBe(60)
+  })
+})
+
+describe('final review', () => {
+  const reviewState = (changes: (state: GameState) => void) => {
+    const state = createInitialState(1)
+    for (const sector of Object.values(state.sectors)) sector.level = 2
+    state.publicTrust = 60
+    changes(state)
+    return state
+  }
+
+  test.each([
+    ['confirmed', () => {}],
+    ['extended', (state: GameState) => { state.publicTrust = 59 }],
+    ['extended', (state: GameState) => { state.sectors.schools.level = 1 }],
+    ['extended', (state: GameState) => { state.teammates.steve.left = true }],
+    ['fired', (state: GameState) => { state.publicTrust = 29 }],
+    ['fired', (state: GameState) => { state.publicTrust = 44; state.sectors.schools.level = 1 }],
+    ['fired', (state: GameState) => { state.sectors.schools.level = 1; state.teammates.steve.left = true }],
+  ])('%s', (expected, changes) => {
+    expect(verdict(reviewState(changes))).toBe(expected)
+  })
+
+  test('all three verdicts are reached by playing', () => {
+    const results = new Set<string>()
+    for (let seed = 0; seed < 50; seed += 1) {
+      results.add(verdict(play({ ...worstCalls, seed }).state))
+      results.add(verdict(play({ ...bestCalls, seed }).state))
+      results.add(verdict(play({ ...firingCalls, seed }).state))
+    }
+    expect(results).toEqual(new Set(['confirmed', 'extended', 'fired']))
+  })
+
+  test('it quotes the three biggest choices, earlier first on a tie, and reveals sectors', () => {
+    const { state } = play(worstCalls)
+    const { causes } = finalReview(state)
+    expect(causes).toHaveLength(3)
+    const best = [...state.causes].map((cause) => cause.score).sort((a, b) => b - a).slice(0, 3)
+    expect(causes.map((cause) => cause.score)).toEqual(best)
+    expect(causes.every((cause) => !cause.cause.includes('{'))).toBe(true)
+    expect(Object.values(state.sectors).every((sector) => sector.revealed)).toBe(true)
+  })
+})
+
+describe('a different incident lead', () => {
+  const roles = { incidentLead: 'nadia', partnerLead: 'steve', junior: 'tomas' } as const
+  const signature = ['hospital-ransomware', 'gone-quiet', 'resignation', 'resignation-after-investigation']
+
+  test('no other event names Steve', () => {
+    for (const item of events.filter((candidate) => !signature.includes(candidate.id))) {
+      expect(JSON.stringify(item), item.id).not.toMatch(/Steve/)
+    }
+  })
+
+  test('every event plays with the new cast', () => {
+    for (const calls of [worstCalls, bestCalls]) {
+      const { state, played } = play({ ...calls, roles, budget: 30 })
+      expect(state.ended).toBe(true)
+      expect(played.at(-1)).toBe('probation-review')
+    }
+    const { state, played } = play({ ...worstCalls, roles })
+    expect(played).toContain('resignation')
+    expect(state.teammates.nadia.left).toBe(true)
+    expect(state.facts['nadia.resigning']).toBe(true)
+  })
+
+  test('every line renders with names filled in', () => {
+    const state = createInitialState(1, '1.0.0', roles)
+    for (const item of events) {
+      const cast = castEvent(state, item)
+      const lines = [renderText(item.title, cast), renderText(item.text, cast)]
+      for (const option of item.choices) lines.push(...Object.values(choiceText(state, option, cast)))
+      for (const line of lines) expect(line, item.id).not.toMatch(/\{/)
+    }
+  })
+
+})

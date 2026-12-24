@@ -1,11 +1,17 @@
 import { describe, expect, test } from 'vitest'
-import { conversationExample, poolExample, storyExample } from '../../src/content'
+import { events } from '../../src/content'
 import { eventSchema } from '../../src/content/schema'
 import { validateEvents } from '../../scripts/check-content'
 
+const byId = (id: string) => events.find((item) => item.id === id)!
+const storyExample = byId('hospital-ransomware')
+const poolExample = byId('good-press')
+const conversationExample = byId('talk-lead-month-2')
+
 describe('Phase 1A content format', () => {
-  test('story, pool and conversation examples validate', () => {
-    expect(validateEvents([storyExample, poolExample, conversationExample])).toEqual([])
+  test('every story, pool and conversation event validates', () => {
+    expect(validateEvents(events)).toEqual([])
+    expect(new Set(events.map((item) => item.kind))).toEqual(new Set(['story', 'pool', 'conversation']))
   })
 
   test('event schema rejects missing required choice text', () => {
@@ -46,6 +52,11 @@ describe('Phase 1A content format', () => {
     broken.text = '{unknown} must be defined.'
     const errors = validateEvents([broken])
     expect(errors.some((error) => error.includes('unknown text token'))).toBe(true)
+  })
+
+  test('only event 3 may have no free choice', () => {
+    expect(validateEvents(events).filter((error) => error.includes('no free choice'))).toEqual([])
+    expect(byId('fund-two-of-three').choices.every((option) => (option.cost ?? 0) > 0)).toBe(true)
   })
 
   test('content check rejects events with no free choice', () => {

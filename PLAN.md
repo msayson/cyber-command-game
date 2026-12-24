@@ -277,7 +277,7 @@ Events 1-12 are story events, except event 10, which is a conversation. Events 1
 **Event 9** has three versions, one for whatever went unfunded in event 3:
 
 - **Hospitals or schools:** that sector is attacked.
-- **Deputy:** two smaller incidents land on the same weekend with nobody to cover. Outside help can take only one, so Steve still works the other. Handling both in-house also costs the player +15 stress.
+- **Deputy:** two smaller incidents land on the same weekend with nobody to cover. Outside help can take only one, so Steve still works the other. Handling both in-house also costs the player +15 stress. These smaller incidents change no sector's security.
 
 ### Steve's numbers
 
@@ -445,4 +445,4 @@ Wrap the game in Electron, move saves to files and build a Windows installer. If
 
 ## Out of scope for the demo
 
-The full five-year term, recruiting, revenue, partnerships, consoles, multiplayer, live AI dialogue, and more than three teammates (the deputy is an effect, not a character).
+The full five-year term, recruiting, revenue, partnerships, consoles, multiplayer, live AI dialogue, and more than three teammates (the deputy is an effect, not a character).
