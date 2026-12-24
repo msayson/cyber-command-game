@@ -17,7 +17,7 @@ export default eventSchema.parse({
       cause: 'You forced the access rules on a reluctant hospital.',
       effects: [
         { type: 'publicTrust', size: 'medium' },
-        { type: 'stress', size: 'medium' },
+        { type: 'stress', size: 'small' },
         { type: 'trust', who: 'partner', size: '-small' },
       ],
     },

@@ -16,17 +16,16 @@ export default eventSchema.parse({
       result: 'The reserve shrinks.',
       cause: 'You absorbed a budget cut from reserves.',
       effects: [
-        { type: 'budget', amount: -2 },
+        { type: 'budget', amount: -1 },
       ],
     },
     {
       id: 'cut-outreach',
-      label: 'Cut partner outreach too',
-      tradeoff: 'You keep more money. Partners notice.',
+      label: 'Cut partner outreach instead',
+      tradeoff: 'The reserve is untouched. Partners notice.',
       result: '{partner} cancels a round of visits.',
-      cause: 'You cut partner outreach to save money.',
+      cause: 'You cut partner outreach to protect the reserve.',
       effects: [
-        { type: 'budget', amount: -1 },
         { type: 'publicTrust', size: '-small' },
         { type: 'trust', who: 'partner', size: '-small' },
       ],

@@ -17,7 +17,6 @@ export default eventSchema.parse({
       result: '{partner} gives it to you straight.',
       cause: 'You asked {partner} for the truth in month 5.',
       effects: [
-        { type: 'stress', size: 'small' },
         { type: 'trust', who: 'partner', size: 'small' },
       ],
     },
