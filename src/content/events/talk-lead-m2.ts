@@ -8,7 +8,7 @@ export default eventSchema.parse({
   when: { month: [2, 2] },
   cast: { lead: 'incidentLead', partner: 'partnerLead' },
   with: 'lead',
-  text: 'It is past eight. {lead} is still here, eating crackers over the keyboard and closing tickets that are not urgent. The hospital incident is written up and filed. There is no particular reason to stay.\n\n"If you are waiting for me to leave first," {lead.subject} says without looking up, "you will be here a while."',
+  text: 'It is past eight. {lead} is still here, eating crackers over the keyboard and closing tickets that are not urgent. The first report on the hospital is filed, and the rebuild has weeks to run. There is no particular reason to stay.\n\n"If you are waiting for me to leave first," {lead.subject} says without looking up, "you will be here a while."',
   choices: [
     {
       id: 'ask-load',

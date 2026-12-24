@@ -7,14 +7,14 @@ export default eventSchema.parse({
   title: 'The press asks who was at fault',
   when: { month: [4, 4] },
   cast: { lead: 'incidentLead', junior: 'junior' },
-  text: 'By Wednesday the breach is in the Courier. Their reporter, Dana Okafor, has most of it right and is filing at six.\n\n"One question," she says. "Somebody at your office made the calls that weekend, and somebody should have caught that account sooner. Who is responsible?"\n\nAnything you say will be read inside the building as well as outside it. The press office has offered three lines. None of them is free.',
+  text: 'By Wednesday the breach is in the Courier. Their reporter, Dana Okafor, has most of it right and is filing at six.\n\n"I have two names already," she says. "Somebody at your office made the calls that weekend, and somebody should have caught that account sooner. Who was it?"\n\nAnything you say will be read inside the building as well as outside it. The press office has offered three lines. None of them is free.',
   choices: [
     {
       id: 'name-lead',
-      label: 'Name {lead}',
+      label: 'Confirm it was {lead}',
       tradeoff: 'The public likes an answer and the story moves on. The person named will remember.',
-      result: 'Your statement names who led the response. The Courier runs it under a photograph taken from an old conference badge. In the office nobody mentions it, very thoroughly. The person named reads it once, closes the tab and asks what time the meeting is.',
-      cause: 'You named the person who led the breach response.',
+      result: 'You confirm who led the response. The Courier runs it under a photograph taken from an old conference badge. In the office nobody mentions it, very thoroughly. The person named reads it once, closes the tab and asks what time the meeting is.',
+      cause: 'You confirmed to a reporter who had led the breach response.',
       effects: [
         { type: 'publicTrust', size: 'small' },
         { type: 'strain', who: 'lead', size: 'large', if: { notFacts: ['junior.led_breach'] } },
@@ -26,7 +26,7 @@ export default eventSchema.parse({
       variants: [
         {
           if: { facts: ['junior.led_breach'] },
-          label: 'Name {junior}',
+          label: 'Confirm it was {junior}',
           tradeoff: 'The press moves on. {junior} will be shaken.',
         },
       ],

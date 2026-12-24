@@ -13,7 +13,7 @@ export default eventSchema.parse({
       id: 'handle-in-house',
       label: '{lead} handles it',
       tradeoff: 'Costs nothing from the budget. {lead} takes another hit and the hospitals come out weaker.',
-      result: '{lead} gets through it, barely. Two servers are lost, a week of appointments is rebooked by hand, and the hospital group says afterwards that it expected more from a national office. {lead} sleeps on the floor of their server room on Sunday night.',
+      result: '{lead} gets through it, barely. Two servers are lost, weeks of appointments are rebooked by hand, the rebuild drags into summer, and the hospital group says afterwards that it expected more from a national office. {lead} sleeps on the floor of their server room on Sunday night.',
       cause: 'The unfunded hospital gap was hit and {lead} covered it.',
       effects: [
         { type: 'strain', who: 'lead', size: 'medium' },
@@ -26,7 +26,7 @@ export default eventSchema.parse({
       id: 'outside-help',
       label: 'Pay for outside help',
       tradeoff: 'Costs budget. {lead} stays clear, and the hospitals get hardened.',
-      result: 'A contractor team closes it by Monday and, because you paid for the full engagement, stays to separate the backups from the main network. {lead} reads their report at {lead.possessive} desk and finds only one thing to disagree with.',
+      result: 'A contractor team contains it by Monday. Rebuilding will take the hospital group weeks, and because you paid for the full engagement, the team stays on to separate the backups from the main network. {lead} reads their report at {lead.possessive} desk and finds only one thing to disagree with.',
       cause: 'You paid for outside help when the hospital gap was hit.',
       cost: 3,
       effects: [

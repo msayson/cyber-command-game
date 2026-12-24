@@ -250,11 +250,15 @@ Stress belongs to the player and strain to teammates. These rules apply to every
 
 ### Events (15)
 
+Event 1 has a follow-up: the hospital asks whether to pay. The answers change stress, public trust and the partner lead, never Steve's numbers.
+
+The office is a national response team that victims call in. No country is named; US law is the reference for legal details.
+
 Events 1-12 are story events, except event 10, which is a conversation. Events 13-15 are pool events. An event with several versions may use several files.
 
 | # | Month | Event | Core choice |
 |---|---|---|---|
-| 1 | 1 | Hospital ransomware on day one | Let Steve lead, take over, or coordinate as a team |
+| 1 | 1 | Hospital ransomware on day one | Let Steve lead, take over, or coordinate as a team; then advise on the ransom |
 | 2 | 1 | Meet the team | What to ask; answers reveal sector security |
 | 3 | 2 | Fund two of three | Hospital backups, school phishing defenses, or a deputy for Steve |
 | 4 | 2 | A hospital pushes back | Insist, compromise (Nadia's advice), or send Nadia |

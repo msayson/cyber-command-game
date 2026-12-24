@@ -7,13 +7,13 @@ export default eventSchema.parse({
   title: 'Benefits agency breach',
   when: { month: [4, 4] },
   cast: { lead: 'incidentLead', junior: 'junior' },
-  text: 'Friday, 16:50. The Benefits Agency reports sign-ins to claimant records from an account that belongs to someone on parental leave. It has been active for six days.\n\nThose records hold addresses, bank details and health notes for people who have very little room for something to go wrong. Under the reporting rules you have 72 hours to tell the regulator what was reached, and saying "we do not know yet" is only acceptable once.\n\nThe work is clear enough: close the account, find what else it touched, keep the payment run safe for Monday. The question is who leads it. Whoever does will not sleep much this weekend.',
+  text: 'Friday, 16:50. The Benefits Agency reports sign-ins to claimant records from an account that belongs to someone on parental leave. It has been active for six days.\n\nThose records hold addresses, bank details and health notes for people who have very little room for something to go wrong. If this counts as a major incident, Congress has to be told within seven days, and claimants will have to be told too. The first account can say "we do not know yet" and be corrected later. It cannot be late.\n\nThe work is clear enough: close the account, find what else it touched, keep the payment run safe for Monday. The question is who leads it. Whoever does will not sleep much this weekend.',
   choices: [
     {
       id: 'lead-leads',
       label: '{lead} leads',
       tradeoff: 'The safest hands you have. It is another large one on {lead}\'s shoulders.',
-      result: '{lead} contains the breach. The account is closed by evening, two more are found by midnight, and the regulator gets a report on Sunday that answers the questions before they are asked. The payment run goes out. {lead} goes home on Monday at noon and is back at two.',
+      result: '{lead} contains the breach. The account is closed by evening, two more are found by midnight, and by Sunday there is a draft notice for Congress that answers the questions before they are asked. The payment run goes out. {lead} goes home on Monday at noon and is back at two.',
       cause: '{lead} led the benefits breach.',
       effects: [
         { type: 'strain', who: 'lead', size: 'large' },
@@ -27,7 +27,7 @@ export default eventSchema.parse({
       id: 'junior-leads',
       label: '{junior} leads',
       tradeoff: '{junior} can grow into it. If {junior.subject} is not ready, it lands on {lead} and on you.',
-      result: '{junior} takes the call with visible nerves and then works it properly: account closed, logs preserved, agency told what not to touch. {junior.Subject} checks one decision with {lead} and gets a nod. The regulator has the report with nine hours to spare.',
+      result: '{junior} takes the call with visible nerves and then works it properly: account closed, logs preserved, agency told what not to touch. {junior.Subject} checks one decision with {lead} and gets a nod. The first notice is drafted with days to spare.',
       cause: 'You trusted {junior} to lead the benefits breach.',
       handledBy: 'junior',
       variants: [
@@ -76,7 +76,7 @@ export default eventSchema.parse({
       id: 'both-lead',
       label: 'Both lead',
       tradeoff: 'It will be covered. It costs everyone\'s weekend, including yours.',
-      result: '{lead} and {junior} split the breach between them, one on the systems and one on the claimant list. You take the agency\'s director and the regulator. It is handled well. Three people order food at midnight and eat it without speaking.',
+      result: '{lead} and {junior} split the breach between them, one on the systems and one on the claimant list. You take the agency\'s director and the calls from Congress. It is handled well. Three people order food at midnight and eat it without speaking.',
       cause: '{lead} and {junior} shared the benefits breach.',
       effects: [
         { type: 'strain', who: 'lead', size: 'small' },

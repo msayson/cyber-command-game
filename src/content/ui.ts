@@ -5,6 +5,7 @@ export const intro = {
   paragraphs: [
     'The national cyber office has a new director. It is you.',
     'The last one left in a hurry. What you inherit is a small team, a thin budget, and three sectors that other people depend on every day: hospitals, schools and government agencies. Nobody can tell you how well any of them are protected.',
+    'Hospitals, schools and agencies run their own systems and make their own decisions. When something goes badly wrong they call your office, your people go in, and you answer for the advice you give.',
     'You have six months of probation. Then a board reads your record and decides whether you stay.',
     'Your team is Steve, who has led the incident desk for longer than the office has had its current name; Nadia, who keeps the partners talking to you; and Tomas, who joined last spring and still writes everything down.',
     'Every choice costs something: money, goodwill, your own nerves, or somebody on your team. The board will judge the sectors and the public. It will also notice whether your people are still with you.',

@@ -323,3 +323,20 @@ describe('conversation extras', () => {
     expect(talkTo('junior', createInitialState(1))).toEqual([])
   })
 })
+
+describe('the ransom question', () => {
+  const answers = ['advise-against', 'advise-pay', 'their-call']
+
+  test('follows the day-one ransomware, before the team meets', () => {
+    expect(play().played.slice(0, 3)).toEqual(['hospital-ransomware', 'ransom-demand', 'meet-the-team'])
+  })
+
+  test.each(answers)('%s is offered and leaves the lead\'s numbers alone', (answer) => {
+    const item = byId('ransom-demand')
+    const state = createInitialState(1)
+    const before = structuredClone(state.teammates.steve)
+    expect(availableChoiceIds(state, item)).toEqual(answers)
+    applyChoice(state, item, item.choices.find((option) => option.id === answer)!)
+    expect(state.teammates.steve).toEqual(before)
+  })
+})

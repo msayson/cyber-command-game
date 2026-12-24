@@ -13,7 +13,7 @@ export default eventSchema.parse({
       id: 'insist',
       label: 'Insist on the rules',
       tradeoff: 'The public sees you act. It is a fight, and {partner} pays for it.',
-      result: 'The hospital complies, loudly. Dr. Carrow gives an interview about ministers and their gadgets. Sign-ins are protected by Friday, and {partner} spends the following week returning calls that begin with "I thought we were friends".',
+      result: 'The hospital complies, loudly. Dr. Carrow gives an interview about officials and their gadgets. Sign-ins are protected by Friday, and {partner} spends the following week returning calls that begin with "I thought we were friends".',
       cause: 'You forced the access rules on a reluctant hospital.',
       effects: [
         { type: 'publicTrust', size: 'medium' },

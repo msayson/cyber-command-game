@@ -7,7 +7,7 @@ export default eventSchema.parse({
   title: 'A vendor offer',
   when: { month: [2, 5], sectors: [{ sector: 'agencies', below: 3 }] },
   cast: { partner: 'partnerLead' },
-  text: 'A monitoring vendor offers to watch the government agency networks around the clock, at a one-time price that expires on Friday, as these prices always do.\n\nTheir slides are mostly arrows. Underneath, the service is real: someone awake at night who will ring when an account does something it has never done. {partner} has heard decent things from another office.',
+  text: 'A monitoring vendor offers to watch the government agency networks around the clock, with a first-year discount that expires on Friday, as these discounts always do.\n\nTheir slides are mostly arrows. Underneath, the service is real: someone awake at night who will ring when an account does something it has never done. {partner} has heard decent things from another office.',
   choices: [
     {
       id: 'buy',

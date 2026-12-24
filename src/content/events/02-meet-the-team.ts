@@ -7,7 +7,7 @@ export default eventSchema.parse({
   title: 'Meet the team',
   when: { month: [1, 1] },
   cast: { lead: 'incidentLead', partner: 'partnerLead', junior: 'junior' },
-  text: 'Once the hospital is stable, {partner} books the small meeting room and brings biscuits. It is the first time all four of you have sat down together.\n\nThere is no agenda. {lead} has arms folded. {partner} is waiting to see what sort of person you are. {junior} has prepared something and is trying not to look as though they have.\n\nYou have time for one good question before the next call. What you ask will tell them what you care about, and the answer is the first honest look you get at one of the three sectors.',
+  text: 'The intrusion is contained. The hospital will be on paper for weeks yet, but the first night is over, and {partner} books the small meeting room and brings biscuits. It is the first time all four of you have sat down together.\n\nThere is no agenda. {lead} has arms folded. {partner} is waiting to see what sort of person you are. {junior} has prepared something and is trying not to look as though they have.\n\nYou have time for one good question before the next call. What you ask will tell them what you care about, and the answer is the first honest look you get at one of the three sectors.',
   choices: [
     {
       id: 'ask-incidents',
@@ -24,7 +24,7 @@ export default eventSchema.parse({
       id: 'ask-partners',
       label: 'Ask {partner} what partners complain about',
       tradeoff: 'Start with the people outside this room. It shows you how the schools stand.',
-      result: '{partner} tells you what head teachers say when the minister is not there. They get guidance documents and no help. Staff share passwords because lessons start in five minutes. Two districts have stopped reporting phishing at all, because nothing ever came back.',
+      result: '{partner} tells you what head teachers say when nobody from government is in the room. They get guidance documents and no help. Staff share passwords because lessons start in five minutes. Two districts have stopped reporting phishing at all, because nothing ever came back.',
       cause: 'You asked {partner} about the partners first.',
       effects: [
         { type: 'reveal', sector: 'schools' },

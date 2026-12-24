@@ -7,7 +7,7 @@ export default eventSchema.parse({
   title: 'Ransomware on day one',
   when: { month: [1, 1] },
   cast: { lead: 'incidentLead', partner: 'partnerLead', junior: 'junior' },
-  text: 'Your first morning, 7:40. St. Brannoch Regional Hospital has lost its patient records system to ransomware. Screens on every ward show the same demand and a clock that started at 96 hours.\n\nThe hospital has switched to paper. Ambulances are being sent to the next town. Their chief executive is on line two and would like to know who is in charge.\n\n{lead} is already standing, headset on, waiting for you to say something. {partner} is looking for the hospital\'s press officer. {junior} has opened a new notebook and written the date.',
+  text: 'Your first morning, 7:40. St. Brannoch Regional Hospital has lost its patient records system to ransomware. Screens on every ward show the same demand and a clock that started at 96 hours. The note says patient records were copied too. If so, the hospital has 60 days at most to tell patients and federal health regulators.\n\nThe hospital has called the FBI and switched to paper. Ambulances are being sent to the next town. Their chief executive is on line two and would like to know who is in charge.\n\n{lead} is already standing, headset on, waiting for you to say something. {partner} is looking for the hospital\'s press officer. {junior} has opened a new notebook and written the date.',
   choices: [
     {
       id: 'lead-leads',

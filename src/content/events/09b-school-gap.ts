@@ -26,7 +26,7 @@ export default eventSchema.parse({
       id: 'outside-help',
       label: 'Pay for outside help',
       tradeoff: 'Costs budget. {lead} stays clear, and the schools get hardened.',
-      result: 'A contractor team resets every account overnight, switches on the second sign-in step and runs a briefing that teachers actually attend. Results go out on time. {lead} hears about most of it on Monday, which is a new experience.',
+      result: 'A contractor team locks the stolen accounts overnight, then spends the following weeks resetting the rest and switching on the second sign-in step. Teachers actually attend the briefing. Results go out on time. {lead} hears about most of it on Monday, which is a new experience.',
       cause: 'You paid for outside help when the school gap was hit.',
       cost: 3,
       effects: [
