@@ -3,6 +3,7 @@ import { describe, expect, test } from 'vitest'
 import { events } from '../../src/content'
 import {
   advanceMonth,
+  applyChoice,
   availableChoiceIds,
   castEvent,
   choiceText,
@@ -272,4 +273,25 @@ describe('a different incident lead', () => {
     }
   })
 
+})
+
+describe('conversation extras', () => {
+  const revealed = (state: GameState) => Object.entries(state.sectors).filter(([, sector]) => sector.revealed).map(([id]) => id)
+  const talkTo = (who: string, state: GameState) => {
+    const item = byId(`talk-${who}-month-2`)
+    applyChoice(state, item, item.choices[0])
+    return revealed(state)
+  }
+
+  test('the partner lead reveals one unknown sector', () => {
+    expect(talkTo('partner', createInitialState(1))).toEqual(['hospitals'])
+    const known = createInitialState(1)
+    known.sectors.hospitals.revealed = true
+    expect(talkTo('partner', known)).toEqual(['hospitals', 'schools'])
+  })
+
+  test('no one else reveals a sector', () => {
+    expect(talkTo('lead', createInitialState(1))).toEqual([])
+    expect(talkTo('junior', createInitialState(1))).toEqual([])
+  })
 })

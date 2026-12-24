@@ -8,7 +8,7 @@ export default eventSchema.parse({
   when: { month: [2, 2] },
   cast: { junior: 'junior', tired: 'mostStrained' },
   with: 'junior',
-  text: '{junior} has a list of questions. In passing: "{tired} looks worn down."',
+  text: '{junior} has a list of questions. On who looks worn down: {tired}.',
   choices: [
     {
       id: 'encourage',

@@ -2,7 +2,7 @@ import { ruleFacts } from '../content/facts'
 import type { GameCondition, GameEffect } from '../content/schema'
 import type { TeammateId } from '../content/team'
 import { balance } from './balance'
-import { castSector, castTeammate, resolveFactName, type Cast } from './cast'
+import { castSector, castTeammate, resolveFactName, sectorIds, type Cast } from './cast'
 import type { GameState } from './state'
 
 export function clamp(value: number, minimum = 0, maximum = 100): number {
@@ -141,12 +141,18 @@ export function handleIncident(state: GameState, handler: TeammateId): void {
   state.busy.player = true
 }
 
+function revealOneSector(state: GameState): void {
+  const unknown = sectorIds.find((id) => !state.sectors[id].revealed)
+  if (unknown) state.sectors[unknown].revealed = true
+}
+
 /** The chosen teammate feels heard; everyone else present loses a little trust. */
 export function applyConversation(state: GameState, chosen: TeammateId): void {
   for (const id of Object.keys(state.teammates) as TeammateId[]) {
     if (id === chosen) {
       addStrain(state, id, -balance.conversation.chosenStrain)
       addTrust(state, id, balance.conversation.chosenTrust)
+      if (id === state.roles.partnerLead) revealOneSector(state)
     } else if (!state.teammates[id].left && !isInTraining(state, id)) {
       addTrust(state, id, balance.conversation.passedTrust)
     }
