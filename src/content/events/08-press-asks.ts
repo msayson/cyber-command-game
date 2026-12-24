@@ -46,7 +46,7 @@ export default eventSchema.parse({
       id: 'defer',
       label: 'Defer until the review ends',
       tradeoff: 'Nobody is named. It will look a little like hiding.',
-      result: 'You promise findings when the review is complete. Okafor writes that the office "declined to say", which is accurate and reads worse than it sounds. Inside, people seem unsure whether they were protected or simply postponed.',
+      result: 'You promise findings when the review is complete. Okafor writes that the office "declined to say", which is accurate but reads worse than feels fair. The team can\'t tell if you protected them or only bought time.',
       cause: 'You declined to answer who was at fault.',
       effects: [
         { type: 'publicTrust', size: '-small' },
