@@ -264,7 +264,7 @@ Events 1-12 are story events, except event 10, which is a conversation. Events 1
 | 4 | 2 | A hospital pushes back | Insist, compromise (Nadia's advice), or send Nadia |
 | 5 | 3 | Train Tomas? | A month away for later skill, or keep him working |
 | 6 | 3 | Steve cancels his leave (only if Tomas trains) | Accept it, or make him rest |
-| 7 | 4 | Benefits agency breach | Steve leads, Tomas leads, or both |
+| 7 | 4 | Benefits agency breach | Steve leads, Tomas leads, or Steve leads with Tomas supporting |
 | 8 | 4 | The press asks who was at fault | Name the lead, take the blame, or defer |
 | 9 | 5 | Your gap gets hit | Steve handles it, or pay for outside help |
 | 10 | 5 | Steve has gone quiet | Spend your one conversation on him, Nadia or Tomas |
@@ -277,9 +277,9 @@ Events 1-12 are story events, except event 10, which is a conversation. Events 1
 
 **Event 5:** Tomas is away for month 3 only. He returns with response +1, in time for event 7. The choice only needs to remember `junior.in_training`; the rules then end the training, set `junior.trained` and raise his skill.
 
-**Event 7:** if Tomas leads, he covers the incident if trained and escalates it if not. If both lead, it is covered.
+**Event 7:** if Tomas leads, he covers the incident if trained and escalates it if not. If Steve leads with Tomas supporting (`both-lead`), it is covered.
 
-**Event 8:** "name the lead" blames whoever led event 7. If both led, it blames Steve. If Tomas is named, he gets strain +15 and trust -20. Naming someone gains public trust, deferring loses a little, and taking the blame loses more.
+**Event 8:** "name the lead" blames whoever led event 7. If Steve led with Tomas supporting, it blames Steve. If Tomas is named, he gets strain +15 and trust -20. Naming someone gains public trust, deferring loses a little, and taking the blame loses more.
 
 **Event 9** has three versions, one for whatever went unfunded in event 3:
 
