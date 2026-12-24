@@ -345,7 +345,7 @@ Check in this order:
 | Verdict | Rule |
 |---|---|
 | **Fired** | Public trust under 30, or at least two of: public trust under 45, any sector at 1, a teammate has left |
-| **Confirmed** | Public trust 60 or more, no sector at 1, and nobody has left |
+| **Confirmed** | Public trust 60 or more, average team trust 45 or more, no sector at 1, and nobody has left |
 | **Probation extended** | Anything else |
 
 If Compromise succeeds, Steve has not left. Use real sector levels, and reveal them in the review.
@@ -400,8 +400,9 @@ Write `npm run sim` to play 10,000 seeded games each with random, cautious, over
 - With no deputy, he resigns in at least 90% of games with 0-1 good calls, and at most 15% with 5-6.
 - Player stress reaches 70 in 5-20% of random games.
 - No strategy is confirmed in more than 80% of games.
+- Neglect-people is confirmed less often than protect-Steve.
 - Every option is taken and every ending is reached.
-- The report shows how often pool-event spending leaves too little for outside help, and tuning makes it usually affordable.
+- The report shows how often pool-event spending leaves too little for outside help, and tuning makes it usually affordable (at least 75% of random games).
 - The report flags any choice whose results are worse in every way than another's.
 - The report lists how often each event and choice appears, and flags any that never do.
 

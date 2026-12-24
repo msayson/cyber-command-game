@@ -238,6 +238,9 @@ describe('final review', () => {
     ['extended', (state: GameState) => { state.publicTrust = 59 }],
     ['extended', (state: GameState) => { state.sectors.schools.level = 1 }],
     ['extended', (state: GameState) => { state.teammates.steve.left = true }],
+    // Average team trust: 45 is enough to be confirmed, just under it is not.
+    ['confirmed', (state: GameState) => { for (const mate of Object.values(state.teammates)) mate.trust = 45 }],
+    ['extended', (state: GameState) => { for (const mate of Object.values(state.teammates)) mate.trust = 45; state.teammates.tomas.trust = 44 }],
     ['fired', (state: GameState) => { state.publicTrust = 29 }],
     ['fired', (state: GameState) => { state.publicTrust = 44; state.sectors.schools.level = 1 }],
     ['fired', (state: GameState) => { state.sectors.schools.level = 1; state.teammates.steve.left = true }],

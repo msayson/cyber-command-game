@@ -21,7 +21,9 @@ export function verdict(state: GameState): Verdict {
   const problems = [state.publicTrust < review.weakBelowPublicTrust, weakSector, someoneLeft].filter(Boolean).length
 
   if (state.publicTrust < review.firedBelowPublicTrust || problems >= 2) return 'fired'
-  if (state.publicTrust >= review.confirmedAtPublicTrust && !weakSector && !someoneLeft) return 'confirmed'
+  const teamTrust = teammateIds.reduce((sum, id) => sum + state.teammates[id].trust, 0) / teammateIds.length
+  const teamBehind = teamTrust >= review.confirmedAtTeamTrust
+  if (state.publicTrust >= review.confirmedAtPublicTrust && teamBehind && !weakSector && !someoneLeft) return 'confirmed'
   return 'extended'
 }
 

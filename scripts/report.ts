@@ -166,6 +166,9 @@ export function targets(report: Report): Target[] {
   const good = calls([5, 6])
   const confirmed = Math.max(...strategies.map((name) => share(report.strategies[name].verdicts.confirmed, report.strategies[name].games)))
   const unaffordable = share(random.helpUnaffordable, random.gapHits)
+  const confirmedShare = (name: Strategy) => share(report.strategies[name].verdicts.confirmed, report.strategies[name].games)
+  const neglect = confirmedShare('neglect-people')
+  const caring = confirmedShare('protect-lead')
   const never = [...Object.entries(report.events), ...Object.entries(report.choices)].filter(([, count]) => count === 0)
   const verdicts = (['confirmed', 'extended', 'fired'] as const)
     .filter((name) => strategies.some((strategy) => report.strategies[strategy].verdicts[name] > 0))
@@ -176,6 +179,7 @@ export function targets(report: Report): Target[] {
     { name: 'No deputy, 5-6 good calls: resigns at most 15%', value: `${percent(good.rate)} of ${good.games}`, met: good.games > 0 && good.rate <= 0.15 },
     { name: 'Random play: stress reaches 70 in 5-20%', value: percent(stressed), met: stressed >= 0.05 && stressed <= 0.2 },
     { name: 'No strategy confirmed more than 80%', value: `highest ${percent(confirmed)}`, met: confirmed <= 0.8 },
+    { name: 'Neglecting people is confirmed less often than protecting the lead', value: `${percent(neglect)} against ${percent(caring)}`, met: neglect < caring },
     { name: 'Outside help affordable in at least 75% of random games', value: percent(1 - unaffordable), met: unaffordable <= 0.25 },
     { name: 'Every event and option appears', value: never.map(([key]) => key).join(', ') || 'all', met: never.length === 0 },
     { name: 'Every verdict is reached', value: verdicts.join(', '), met: verdicts.length === 3 },

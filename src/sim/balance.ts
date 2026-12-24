@@ -43,6 +43,8 @@ export const balance = {
     firedBelowPublicTrust: 30,
     weakBelowPublicTrust: 45,
     confirmedAtPublicTrust: 60,
+    // Average across the team, so neglecting people can't end in confirmation.
+    confirmedAtTeamTrust: 45,
     quotedCauses: 3,
   },
   // How much one point of each effect counts when the final review ranks choices.
