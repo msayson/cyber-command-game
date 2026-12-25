@@ -88,7 +88,7 @@ export const sectorWords = ['Exposed', 'Patchy', 'Solid']
 /** One word per band, lowest first. The bands are in balance.ts. */
 export const words = {
   trust: ['Broken', 'Wary', 'Guarded', 'Steady', 'Strong'],
-  strain: ['Rested', 'Stretched', 'Worn', 'Near breaking'],
+  strain: ['Rested', 'Tired', 'Worn out', 'Near breaking'],
   stress: ['Calm', 'Tense', 'Frayed', 'At your limit'],
   publicTrust: ['Collapsing', 'Shaky', 'Mixed', 'Good', 'High'],
   teamTrust: ['Not with you', 'With you'],
@@ -157,7 +157,7 @@ export const reviewText = {
 /** How a portrait is described to someone who cannot see it. */
 export const moodWords = {
   rested: 'rested',
-  stretched: 'stretched',
+  stretched: 'tired',
   'worn-out': 'worn out',
   worried: 'worried',
   angry: 'angry',

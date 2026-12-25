@@ -282,7 +282,7 @@ Events 1-12 and 16-19 are story events, except event 10, which is a conversation
 
 **Event 19** always happens: whichever sector got nobody in event 17 is breached, before event 9. It has one version per sector and no option that budget can buy. Shutting down costs 20 public trust and 5 of Nadia's trust. Keeping it running costs 10 public trust and one security level, plus 10 more public trust if that sector is already at 1. Sending the team costs Nadia and Tomas 10 strain and 5 trust each, just before event 18. It never changes Steve's numbers. No option should be right in most games.
 
-**Event 18** guarantees that someone ends the demo stretched. It adds 30 strain to whoever carries it, so someone already worn can reach near breaking. It never changes Steve's numbers.
+**Event 18** guarantees that someone ends the demo tired or worse. It adds 30 strain to whoever carries it, so someone already worn out can reach near breaking. It never changes Steve's numbers.
 
 **Event 3** offers three pairs: hospitals and schools, hospitals and deputy, or schools and deputy.
 
@@ -419,7 +419,7 @@ Write `npm run sim` to play 10,000 seeded games each with random, cautious, over
 - No strategy is confirmed in more than 80% of games.
 - Neglect-people is confirmed less often than protect-Steve, and dismissed or burned out more often than random play.
 - Protect-team is confirmed more often than any other strategy, and fired less often than random play.
-- Every game that still has a team and doesn't end in burnout ends with at least one teammate shown as stretched or worse.
+- Every game that still has a team and doesn't end in burnout ends with at least one teammate shown as tired or worse.
 - Every option is taken and every ending is reached.
 - The report shows how often pool-event spending leaves too little for outside help, and tuning makes it usually affordable (at least 75% of random games).
 - The report flags any choice whose results are worse in every way than another's.
@@ -470,7 +470,7 @@ Show portraits from `public/portraits` (`<teammate>-<mood>.svg`; moods: rested, 
 | Conversation picker | Everyone available |
 | Briefing | Teammates it names |
 
-The mood comes from state, first match wins: trust broken, angry; near breaking or worn, worn-out; trust wary, worried; stretched, stretched; otherwise rested. A teammate who has left is greyed out. Thresholds are the `display` bands in `balance.ts`.
+The mood comes from state, first match wins: trust broken, angry; near breaking or worn out, the worn-out face; trust wary, worried; tired, the stretched face; otherwise rested. A teammate who has left is greyed out. Thresholds are the `display` bands in `balance.ts`.
 
 **Done when:** tests cover every mood and every screen above, including a swapped incident lead; each portrait has alt text giving name and mood; a missing image never blocks play.
 
@@ -506,7 +506,7 @@ Wrap the game in Electron, move saves to files and build a Windows installer. If
 
 ## Quitting
 
-At each month end, Nadia or Tomas quits after 2 month ends in a row near breaking (strain 60 or more), or 2 in a row with broken trust (20 or less) while worn or worse (strain 45 or more). The incident lead is exempt and leaves only through the resignation. A departure sets the teammate's `quit` fact, counts as "a teammate has left" in the verdict, and no choice can require anything of someone who has gone. In practice it first happens going into month 6; any earlier month that names them would need new wording.
+At each month end, Nadia or Tomas quits after 2 month ends in a row near breaking (strain 60 or more), or 2 in a row with broken trust (20 or less) while worn out or worse (strain 45 or more). The incident lead is exempt and leaves only through the resignation. A departure sets the teammate's `quit` fact, counts as "a teammate has left" in the verdict, and no choice can require anything of someone who has gone. In practice it first happens going into month 6; any earlier month that names them would need new wording.
 
 ## Upcoming work: what player stress does
 
@@ -520,7 +520,7 @@ At stress 60 or more, the teammate chosen gets half the usual trust (+5 instead 
 
 ### S2: Careful options disappear
 
-At stress 75 or more, the careful option in a major event (such as investigating or coordinating as a team) can't be taken. It uses the existing `value` condition on `stress`. It stays visible, disabled, with "You're too stretched for this". Every event must still offer at least two options.
+At stress 75 or more, the careful option in a major event (such as investigating or coordinating as a team) can't be taken. It uses the existing `value` condition on `stress`. It stays visible, disabled, with "You're too tired for this". Every event must still offer at least two options.
 
 **Done when:** content checks prove no event drops below two options at any stress, and tests cover 74 and 75.
 

@@ -114,7 +114,7 @@ test('the status bar and team stay in view while reaching every choice', async (
 test('portraits name the teammate and their mood', async ({ page }) => {
   await firstEvent(page)
   const stage = page.locator('[data-region="stage"]')
-  for (const name of ['Steve, stretched', 'Nadia, rested', 'Tomas, rested']) {
+  for (const name of ['Steve, tired', 'Nadia, rested', 'Tomas, rested']) {
     await expect(stage.getByRole('img', { name })).toBeVisible()
   }
   await expect(page.locator('[data-region="team"]').getByRole('img')).toHaveCount(3)
@@ -139,7 +139,7 @@ test('a reaction says what changed and survives a refresh', async ({ page }) => 
 test('a missing portrait never blocks play', async ({ page }) => {
   await page.route('**/portraits/**', (route) => route.abort())
   await firstEvent(page)
-  await expect(page.locator('[data-region="stage"]').getByRole('img', { name: 'Steve, stretched' })).toBeVisible()
+  await expect(page.locator('[data-region="stage"]').getByRole('img', { name: 'Steve, tired' })).toBeVisible()
   await page.locator('[data-choice="take-over"]').click()
   await expect(page.locator('[data-continue]')).toBeVisible()
 })
