@@ -32,6 +32,32 @@ function words(session: Session): string {
   throw new Error('Nothing on screen')
 }
 
+describe('an extended probation says what held the player back', () => {
+  type State = Session['state']
+  test.each<[string, (state: State) => void, string]>([
+    ['weak public trust', (state) => { state.publicTrust = 40 }, 'the public, who are not yet sure'],
+    ['public trust just short', (state) => { state.publicTrust = 47 }, 'almost on your side'],
+    ['exposed sectors', (state) => { state.sectors.hospitals.level = 1; state.sectors.agencies.level = 1 }, 'still exposed: hospitals and government agencies.'],
+    ['one departure', (state) => { state.teammates.steve.left = true }, 'the empty chair where Steve used to sit'],
+    ['several departures', (state) => { state.teammates.steve.left = true; state.teammates.tomas.left = true }, 'the empty chairs where Steve and Tomas used to sit'],
+    ['a distant team', (state) => { for (const mate of Object.values(state.teammates)) mate.trust = 40 }, 'no longer quite with you'],
+    ['a worn teammate', (state) => { state.teammates.nadia.strain = 60 }, 'was Nadia, worn to the edge'],
+    ['a grudge', (state) => { state.teammates.tomas.trust = 25 }, 'was Tomas, still at work and not ready to forgive you'],
+  ])('%s', (_, change, expected) => {
+    const session = newSession(1)
+    session.state.publicTrust = 60
+    for (const sector of Object.values(session.state.sectors)) sector.level = 2
+    for (const mate of Object.values(session.state.teammates)) Object.assign(mate, { trust: 60, strain: 20 })
+    change(session.state)
+    const shown = scene({ ...session, view: { kind: 'review' } })!
+    expect(shown.title).toBe('Probation extended')
+    const lines = shown.paragraphs.filter((text) => text.startsWith('What gave them pause'))
+    expect(lines).toHaveLength(1)
+    expect(lines[0]).toContain(expected)
+    expect(lines[0]).not.toMatch(/[{}]/)
+  })
+})
+
 describe('the session', () => {
   test('the opening has two pages, then the first month', () => {
     const first = newSession(1)

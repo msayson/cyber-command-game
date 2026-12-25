@@ -183,7 +183,6 @@ export const verdicts = {
     title: 'Probation extended',
     paragraphs: [
       'The board would like another six months before deciding. The chair calls this a vote of confidence and does not meet your eye while saying it.',
-      'Something in your record gave them pause: the public, sectors left open, an empty chair, someone worn to the edge, someone who has not forgiven you, or a team that is no longer quite with you.',
     ],
   },
   fired: {
@@ -193,6 +192,19 @@ export const verdicts = {
       'They will appoint someone else, who will find a folder marked HANDOVER and very little inside it.',
     ],
   },
+}
+
+/** Closes the "extended" verdict with the one thing that held the player back. */
+export const pause = {
+  public: 'What gave them pause was the public, who are not yet sure your office can be trusted.',
+  /** Nothing is wrong, but public trust falls just short of confirmation. */
+  almost: 'What gave them pause was the public: almost on your side, and not quite there.',
+  exposed: 'What gave them pause was the sectors still exposed: {names}.',
+  left: 'What gave them pause was the empty chair where {names} used to sit.',
+  leftSeveral: 'What gave them pause was the empty chairs where {names} used to sit.',
+  team: 'What gave them pause was your team: still here, and no longer quite with you.',
+  worn: 'What gave them pause was {names}, worn to the edge and still at work.',
+  aggrieved: 'What gave them pause was {names}, still at work and not ready to forgive you.',
 }
 
 export const reviewText = {

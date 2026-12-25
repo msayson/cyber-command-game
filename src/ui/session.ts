@@ -4,7 +4,7 @@ import { contentVersion, events, teammates } from '../content'
 import type { GameEvent } from '../content/schema'
 import type { TeammateId } from '../content/team'
 import {
-  briefings, burnout, conversationDistracted, conversationPicker, intro, labels, memo, teamGone, monthEnd, reactionText, reviewText, sectorNames, sectorWords, verdicts,
+  briefings, burnout, conversationDistracted, conversationPicker, intro, labels, memo, teamGone, monthEnd, pause, reactionText, reviewText, sectorNames, sectorWords, verdicts,
 } from '../content/ui'
 import {
   advanceMonth,
@@ -23,6 +23,7 @@ import {
   matchesCondition,
   nextEvent,
   renderText,
+  reviewProblems,
   sectorIds,
   serializeSave,
   teammateIds,
@@ -353,6 +354,7 @@ export function scene(session: Session): Scene | undefined {
       const { verdict, causes } = finalReview(structuredClone(state))
       return withReactions(page(verdicts[verdict].title, [
         ...verdicts[verdict].paragraphs,
+        ...(verdict === 'extended' ? [pauseLine(state)] : []),
         ...teammateIds.filter((id) => state.teammates[id].left).map((id) => fill(reviewText.left, { name: teammates[id].name })),
         reviewText.causes,
         ...causes.map((cause) => cause.cause),
@@ -363,6 +365,21 @@ export function scene(session: Session): Scene | undefined {
       ], null), standing(state))
     }
   }
+}
+
+const listed = (names: string[]) =>
+  names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names.join('')
+
+/** Why the board held back. Two problems mean dismissal, so an extension has at most one. */
+function pauseLine(state: GameState): string {
+  const [problem] = reviewProblems(state)
+  if (!problem) return pause.almost
+  if ('sectors' in problem) {
+    return fill(pause.exposed, { names: listed(problem.sectors.map((id) => sectorNames[id].toLowerCase())) })
+  }
+  if (!('teammates' in problem)) return pause[problem.kind]
+  const key = problem.kind === 'left' && problem.teammates.length > 1 ? 'leftSeveral' : problem.kind
+  return fill(pause[key], { names: listed(problem.teammates.map((id) => teammates[id].name)) })
 }
 
 /** No verdict: the game ended before the board could give one. */

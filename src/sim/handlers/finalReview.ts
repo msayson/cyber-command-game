@@ -1,6 +1,7 @@
 import { balance } from '../balance'
 import { sectorIds, teammateIds } from '../cast'
-import type { CauseEntry, GameState } from '../state'
+import type { TeammateId } from '../../content/team'
+import type { CauseEntry, GameState, SectorId } from '../state'
 
 export type Verdict = 'confirmed' | 'extended' | 'fired'
 
@@ -14,19 +15,36 @@ export function revealSectors(state: GameState): void {
   for (const id of sectorIds) state.sectors[id].revealed = true
 }
 
+/** What counts against the player at the review, with the sectors or teammates concerned. */
+export type Problem =
+  | { kind: 'public' | 'team' }
+  | { kind: 'exposed'; sectors: SectorId[] }
+  | { kind: 'left' | 'worn' | 'aggrieved'; teammates: TeammateId[] }
+
+export function reviewProblems(state: GameState): Problem[] {
+  const { review } = balance
+  const team = teammateIds.map((id) => ({ id, ...state.teammates[id] }))
+  const staff = team.filter((mate) => !mate.left)
+  const ids = (mates: typeof team) => mates.map((mate) => mate.id)
+  const sectors = sectorIds.filter((id) => state.sectors[id].level <= 1)
+  const left = ids(team.filter((mate) => mate.left))
+  const worn = ids(staff.filter((mate) => mate.strain >= review.nearBreakingStrain))
+  const aggrieved = ids(staff.filter((mate) => mate.trust < review.aggrievedBelowTrust))
+  const teamTrust = team.reduce((sum, mate) => sum + mate.trust, 0) / team.length
+
+  const problems: Problem[] = []
+  if (state.publicTrust < review.weakBelowPublicTrust) problems.push({ kind: 'public' })
+  if (sectors.length > review.exposedSectorsAllowed) problems.push({ kind: 'exposed', sectors })
+  if (left.length > 0) problems.push({ kind: 'left', teammates: left })
+  if (teamTrust < review.confirmedAtTeamTrust) problems.push({ kind: 'team' })
+  if (worn.length > 0) problems.push({ kind: 'worn', teammates: worn })
+  if (aggrieved.length > 0) problems.push({ kind: 'aggrieved', teammates: aggrieved })
+  return problems
+}
+
 export function verdict(state: GameState): Verdict {
   const { review } = balance
-  const team = teammateIds.map((id) => state.teammates[id])
-  const exposed = sectorIds.filter((id) => state.sectors[id].level <= 1).length
-  const tooExposed = exposed > review.exposedSectorsAllowed
-  const someoneLeft = team.some((mate) => mate.left)
-  const teamBehind = team.reduce((sum, mate) => sum + mate.trust, 0) / team.length >= review.confirmedAtTeamTrust
-  const nearBreaking = team.some((mate) => !mate.left && mate.strain >= review.nearBreakingStrain)
-  const aggrieved = team.some((mate) => !mate.left && mate.trust < review.aggrievedBelowTrust)
-  const problems = [
-    state.publicTrust < review.weakBelowPublicTrust, tooExposed, someoneLeft, !teamBehind, nearBreaking, aggrieved,
-  ].filter(Boolean).length
-
+  const problems = reviewProblems(state).length
   if (state.publicTrust < review.firedBelowPublicTrust || problems >= 2) return 'fired'
   if (state.publicTrust >= review.confirmedAtPublicTrust && problems === 0) return 'confirmed'
   return 'extended'
