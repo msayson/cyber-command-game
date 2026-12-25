@@ -7,13 +7,13 @@ export default eventSchema.parse({
   title: 'Train {junior}?',
   when: { month: [3, 3] },
   cast: { lead: 'incidentLead', junior: 'junior' },
-  text: 'A regional response course has a place going: four weeks away, hands-on, run by people who have handled the bad ones. {junior} has printed the page and left it, not quite accidentally, on your desk.\n\nRight now {junior} can keep a log and follow a checklist. After the course {junior.subject} could run an incident without somebody standing behind {junior.object}. That matters if something large arrives in the spring.\n\nUntil then, the night rota has one name fewer on it. You know whose name fills the gap.',
+  text: 'A regional response course has a place going: four weeks away, hands-on, run by people who have handled the bad ones. {junior} has printed the page and left it, not quite accidentally, on your desk.\n\nRight now {junior} can keep a log and follow a checklist. After the course {junior.subject} could run an incident without somebody standing behind {junior.object}. That matters if something large arrives in the spring.\n\nUntil then, the night on-call rotation has one name fewer on it. You know whose name fills the gap.',
   choices: [
     {
       id: 'train',
       label: 'Send {junior} on the course',
       tradeoff: 'A stronger {junior} next month and after. Thinner cover now, mostly on {lead}.',
-      result: '{junior} leaves with a borrowed suitcase and a list of questions. For four weeks the second desk is empty. {lead} redraws the rota without comment and writes {lead.possessive} own initials in most of the boxes.',
+      result: '{junior} leaves with a borrowed suitcase and a list of questions. For four weeks the second desk is empty. {lead} redraws the on-call rotation without comment and writes {lead.possessive} own initials in most of the boxes.',
       cause: 'You sent {junior} to train and covered the gap.',
       recommendedBy: 'junior',
       effects: [

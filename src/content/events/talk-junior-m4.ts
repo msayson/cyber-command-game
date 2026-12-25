@@ -8,7 +8,7 @@ export default eventSchema.parse({
   when: { month: [4, 4] },
   cast: { junior: 'junior', tired: 'mostStrained' },
   with: 'junior',
-  text: '{junior} keeps replaying the last incident. There is a printout with times circled and, in one margin, "should have seen??"\n\n"Everyone else seems to just know," {junior.subject} says.\n\nBehind {junior.object}, the rota shows who has been paying for knowing: {tired}.',
+  text: '{junior} keeps replaying the last incident. There is a printout with times circled and, in one margin, "should have seen??"\n\n"Everyone else seems to just know," {junior.subject} says.\n\nBehind {junior.object}, the on-call rotation shows who has been paying for knowing: {tired}.',
   choices: [
     {
       id: 'encourage',

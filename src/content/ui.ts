@@ -41,12 +41,12 @@ export const briefings: Record<number, { title: string; paragraphs: string[]; wi
     paragraphs: [
       'Halfway to the review. The programs you chose are under way, which mostly means meetings. The ones you did not choose are not mentioned, which is worse.',
       '{junior} has found a training course and printed the page about it. {lead} has leave booked. Both of these are good things. It is only that they fall in the same weeks.',
-      'A rota is a promise about who will answer the phone at three in the morning. This month you find out what yours is worth.',
+      'An on-call rotation is a promise about who will answer the phone at three in the morning. This month you find out what yours is worth.',
     ],
     withoutLead: [
       'Halfway to the review. The programs you chose are under way, which mostly means meetings. The ones you did not choose are not mentioned, which is worse.',
-      '{junior} has found a training course and printed the page about it. The rota has a hole in it that used to be one person wide.',
-      'A rota is a promise about who will answer the phone at three in the morning. This month you find out what yours is worth.',
+      '{junior} has found a training course and printed the page about it. The on-call rotation has a hole in it that used to be one person wide.',
+      'An on-call rotation is a promise about who will answer the phone at three in the morning. This month you find out what yours is worth.',
     ],
   },
   4: {

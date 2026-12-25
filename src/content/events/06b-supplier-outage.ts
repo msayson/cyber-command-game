@@ -7,7 +7,7 @@ export default eventSchema.parse({
   title: 'The supplier goes dark',
   when: { month: [3, 3] },
   cast: { lead: 'incidentLead', partner: 'partnerLead' },
-  text: 'Monday, 06:10. Castellan Data Services, which runs records and payroll for the county hospital group and most school districts, has taken itself offline after an intrusion. Wards cannot see staffing rotas. Payday for teachers is in 72 hours.\n\nCastellan can restore only one customer group at a time, and the other will wait at least two weeks. {partner} knows the people who decide the order. {lead} is busy checking whether the intruder got any further than the supplier.\n\nThere is one other way: move the team that watches the government agencies across to help stand up both by hand.',
+  text: 'Monday, 06:10. Castellan Data Services, which runs records and payroll for the county hospital group and most school districts, has taken itself offline after an intrusion. Wards cannot see staff schedules. Payday for teachers is in 72 hours.\n\nCastellan can restore only one customer group at a time, and the other will wait at least two weeks. {partner} knows the people who decide the order. {lead} is busy checking whether the intruder got any further than the supplier.\n\nThere is one other way: move the team that watches the government agencies across to help stand up both by hand.',
   choices: [
     {
       id: 'hospitals-first',
@@ -27,7 +27,7 @@ export default eventSchema.parse({
       id: 'schools-first',
       label: 'Push for the schools first',
       tradeoff: 'Teachers get paid on time. The public will ask why hospitals waited.',
-      result: 'Payroll goes out on time. The hospital group spends two weeks building rotas on whiteboards and cancels clinics it cannot staff. {partner} thinks you listened, and the Courier thinks you chose badly.',
+      result: 'Payroll goes out on time. The hospital group spends two weeks building staff schedules on whiteboards and cancels clinics it cannot staff. {partner} thinks you listened, and the Courier thinks you chose badly.',
       cause: 'You put the schools ahead of the hospitals when a supplier went down.',
       effects: [
         { type: 'publicTrust', size: '-small', if: { sectors: [{ sector: 'hospitals', below: 2 }] } },

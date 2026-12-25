@@ -18,7 +18,7 @@ export default eventSchema.parse({
       id: 'investigate',
       label: 'Ask for the real reason first',
       tradeoff: 'Find out why before you respond. It will weigh on you.',
-      result: 'You ask, and then you stop talking. {lead} looks at the envelope for a while and tells you where to look. You spend your evenings that week going through the rota, the tickets and the calendar. It has been building for months, and most of it was visible from your chair.',
+      result: 'You ask, and then you stop talking. {lead} looks at the envelope for a while and tells you where to look. You spend your evenings that week going through the on-call rotation, the tickets and the calendar. It has been building for months, and most of it was visible from your chair.',
       cause: 'You stopped to find out why {lead} was leaving.',
       requires: {
         value: { name: 'stress', below: 75 },

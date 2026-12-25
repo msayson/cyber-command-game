@@ -14,7 +14,7 @@ export default eventSchema.parse({
       id: 'aggressive',
       label: 'Blame {lead} publicly',
       tradeoff: 'Your review looks better with someone to blame. You now know it is not true.',
-      result: '{lead} leaves that afternoon, with the rota you found still on your desk. Your statement says the office\'s weaknesses were the responsibility of its incident lead. {partner} helped you pull the numbers, and knows better.',
+      result: '{lead} leaves that afternoon, with the on-call rotation you found still on your desk. Your statement says the office\'s weaknesses were the responsibility of its incident lead. {partner} helped you pull the numbers, and knows better.',
       cause: 'You blamed {lead} publicly on the way out.',
       effects: [
         { type: 'publicTrust', size: 'medium' },
@@ -27,12 +27,12 @@ export default eventSchema.parse({
         {
           if: { value: { name: 'stress', above: 69 }, facts: ['partner.quit'] },
           label: 'You know what, fuck you, {lead}.',
-          result: '{lead} leaves that afternoon, with the rota you found still on your desk. Your statement says the office\'s weaknesses were the responsibility of its incident lead. You pulled the numbers yourself, and you know better.',
+          result: '{lead} leaves that afternoon, with the on-call rotation you found still on your desk. Your statement says the office\'s weaknesses were the responsibility of its incident lead. You pulled the numbers yourself, and you know better.',
         },
         {
           if: { value: { name: 'stress', above: 69 }, facts: ['junior.quit'] },
           label: 'You know what, fuck you, {lead}.',
-          result: '{lead} leaves that afternoon, with the rota you found still on your desk. Your statement says the office\'s weaknesses were the responsibility of its incident lead. You pulled the numbers yourself, and you know better.',
+          result: '{lead} leaves that afternoon, with the on-call rotation you found still on your desk. Your statement says the office\'s weaknesses were the responsibility of its incident lead. You pulled the numbers yourself, and you know better.',
         },
         {
           if: { value: { name: 'stress', above: 69 } },
@@ -40,11 +40,11 @@ export default eventSchema.parse({
         },
         {
           if: { facts: ['partner.quit'] },
-          result: '{lead} leaves that afternoon, with the rota you found still on your desk. Your statement says the office\'s weaknesses were the responsibility of its incident lead. You pulled the numbers yourself, and you know better.',
+          result: '{lead} leaves that afternoon, with the on-call rotation you found still on your desk. Your statement says the office\'s weaknesses were the responsibility of its incident lead. You pulled the numbers yourself, and you know better.',
         },
         {
           if: { facts: ['junior.quit'] },
-          result: '{lead} leaves that afternoon, with the rota you found still on your desk. Your statement says the office\'s weaknesses were the responsibility of its incident lead. You pulled the numbers yourself, and you know better.',
+          result: '{lead} leaves that afternoon, with the on-call rotation you found still on your desk. Your statement says the office\'s weaknesses were the responsibility of its incident lead. You pulled the numbers yourself, and you know better.',
         },
       ],
     },

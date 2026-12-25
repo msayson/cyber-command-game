@@ -8,7 +8,7 @@ export default eventSchema.parse({
   when: { month: [2, 2] },
   cast: { junior: 'junior', tired: 'mostStrained' },
   with: 'junior',
-  text: '{junior} takes you to the noodle place with the wobbly tables and produces a list of questions on a folded sheet. Number one is crossed out. Number four is "was the log all right".\n\nWhile {junior.subject} hunts for a pen, you read the rota on {junior.possessive} phone. One name is on it far too often: {tired}.',
+  text: '{junior} takes you to the noodle place with the wobbly tables and produces a list of questions on a folded sheet. Number one is crossed out. Number four is "was the log all right".\n\nWhile {junior.subject} hunts for a pen, you read the on-call rotation on {junior.possessive} phone. One name is on it far too often: {tired}.',
   choices: [
     {
       id: 'encourage',

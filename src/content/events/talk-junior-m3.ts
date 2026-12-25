@@ -8,7 +8,7 @@ export default eventSchema.parse({
   when: { month: [3, 3] },
   cast: { junior: 'junior', tired: 'mostStrained' },
   with: 'junior',
-  text: '{junior} hovers until the room is empty. "Can I ask how you think I\'m doing? Properly. You can be honest, I\'ve eaten."\n\nOn the whiteboard behind {junior.object}, someone has drawn a small cloud over one name on the rota: {tired}.',
+  text: '{junior} hovers until the room is empty. "Can I ask how you think I\'m doing? Properly. You can be honest, I\'ve eaten."\n\nOn the whiteboard behind {junior.object}, someone has drawn a small cloud over one name on the on-call rotation: {tired}.',
   choices: [
     {
       id: 'encourage',
