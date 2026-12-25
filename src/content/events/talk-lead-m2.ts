@@ -13,7 +13,7 @@ export default eventSchema.parse({
     {
       id: 'ask-load',
       label: 'Ask about the workload',
-      tradeoff: 'It weighs on you. The team sees you ask.',
+      tradeoff: 'A direct question. It weighs on you.',
       result: '"It\'s fine," says {lead}, and then explains for a quarter of an hour exactly how many things are fine: the on-call phone, the patch backlog, the two dark screens nobody will pay to replace. {partner} is glad somebody asked.',
       cause: 'You asked {lead} about the workload in month 2.',
       effects: [

@@ -19,7 +19,7 @@ export default eventSchema.parse({
     {
       id: 'ask-directly',
       label: 'Ask what is wrong',
-      tradeoff: 'Blunt. It weighs on you, but the team sees you ask.',
+      tradeoff: 'Blunt. It weighs on you.',
       result: '{lead} considers the question for a long while. "Ask me after the next one," {lead.subject} says, and puts {lead.possessive} headset back on. It is not an answer, and you both know {lead.subject} does not usually leave things unfinished. {partner} is glad somebody asked.',
       cause: 'You asked {lead} what was wrong.',
       effects: [

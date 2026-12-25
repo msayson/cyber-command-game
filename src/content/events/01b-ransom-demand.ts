@@ -36,7 +36,7 @@ export default eventSchema.parse({
     {
       id: 'their-call',
       label: 'Set out the risks and leave it to them',
-      tradeoff: 'Honest about whose decision it is. They wanted more from you.',
+      tradeoff: 'Honest about whose decision it is.',
       result: 'You go through the sanctions risk, the odds of a working key and what happens to copied data. The chief executive thanks you and takes the decision to her board without you. {partner} hears later that they felt left alone with it.',
       cause: 'You would not tell the hospital whether to pay.',
       effects: [

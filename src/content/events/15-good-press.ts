@@ -24,7 +24,7 @@ export default eventSchema.parse({
     {
       id: 'take-credit',
       label: 'Front it yourself',
-      tradeoff: 'A bigger headline, which helps the office. The team notices whose it is.',
+      tradeoff: 'A bigger headline, which helps the office.',
       result: 'Your photo runs large on page three under "New director steadies cyber office". The board chair forwards it with a thumbs up. {junior} reads it, scrolls to the end, and scrolls back to check.',
       cause: 'You took the credit for good press.',
       effects: [

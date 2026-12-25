@@ -40,14 +40,14 @@ export default eventSchema.parse({
     {
       id: 'split-it',
       label: 'Put everyone on it',
-      tradeoff: 'Fair, and it shows. Everyone still here has a hard week, and the public gets nothing extra.',
+      tradeoff: 'Fair. Everyone still here has a hard week, and the public gets nothing extra.',
       result: 'You take the decisions section and share the rest with whoever is still here. It is finished at 02:00 on Friday over cold food. Nobody enjoys it. Nobody feels it was dumped on them either.',
       cause: 'You shared the board account across the whole team.',
       variants: [
         {
           // Anyone who has left has lost too much trust to match this.
           if: { people: [{ who: 'partner', stat: 'trust', above: 20 }, { who: 'junior', stat: 'trust', above: 20 }] },
-          tradeoff: 'Fair, and they see that. Both of them have a hard week, and the public gets nothing extra.',
+          tradeoff: 'Fair. Both of them have a hard week, and the public gets nothing extra.',
           result: 'You take the decisions section, and the others divide the rest. It is finished at 02:00 on Friday over cold food. Nobody enjoys it. Nobody feels it was dumped on them either.',
         },
       ],

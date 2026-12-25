@@ -12,7 +12,7 @@ export default eventSchema.parse({
     {
       id: 'lead-leads',
       label: 'Let {lead} lead',
-      tradeoff: '{lead} has done this many times. {lead.Subject} will also be doing it alone, and will not ask for help.',
+      tradeoff: '{lead} has done this many times. {lead.Subject} will also be doing it alone.',
       result: '{lead} takes the incident and does not look back. Within the hour there is a timeline on the wall, a containment plan for the clinical network and a short list of things the hospital must stop doing. You are briefed twice a day. Nobody asks whether {lead} has eaten.',
       cause: 'You let {lead} carry the day-one ransomware.',
       effects: [

@@ -12,7 +12,7 @@ export default eventSchema.parse({
     {
       id: 'name-lead',
       label: 'Confirm it was {lead}',
-      tradeoff: 'The public likes an answer and the story moves on. The person named will remember.',
+      tradeoff: 'The public likes an answer and the story moves on.',
       result: 'You confirm who led the response. The Courier runs it under a photograph taken from an old conference badge. In the office nobody mentions it, very thoroughly. The person named reads it once, closes the tab and asks what time the meeting is.',
       cause: 'You confirmed to a reporter who had led the breach response.',
       effects: [
@@ -27,14 +27,14 @@ export default eventSchema.parse({
         {
           if: { facts: ['junior.led_breach'] },
           label: 'Confirm it was {junior}',
-          tradeoff: 'The press moves on. {junior} will be shaken.',
+          tradeoff: 'The press moves on.',
         },
       ],
     },
     {
       id: 'take-blame',
       label: 'Take the blame yourself',
-      tradeoff: 'The public will hold it against the office, and you. {lead} will see what you did.',
+      tradeoff: 'The public will hold it against the office, and you.',
       result: 'You tell Okafor the decisions were yours and the account review was your responsibility. The headline has your name in it, and the board chair rings at 18:20. The next morning there is coffee on your desk, the good kind. {lead} denies knowing anything about it.',
       cause: 'You took the blame for the breach yourself.',
       effects: [

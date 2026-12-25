@@ -13,7 +13,7 @@ export default eventSchema.parse({
     {
       id: 'encourage',
       label: 'Say what they did well',
-      tradeoff: '{junior} will trust you more. It does not make your week any lighter.',
+      tradeoff: 'Time set aside for {junior}. It does not make your week any lighter.',
       result: 'You say what {junior.subject} has become good at since autumn, with examples. {junior} sits up straighter and closes the message without deleting it, which seems fair.',
       cause: 'You encouraged {junior} in month 5.',
       effects: [

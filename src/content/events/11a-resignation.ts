@@ -17,7 +17,7 @@ export default eventSchema.parse({
     {
       id: 'investigate',
       label: 'Ask for the real reason first',
-      tradeoff: '{lead} trusts you enough to answer. It will weigh on you.',
+      tradeoff: 'Find out why before you respond. It will weigh on you.',
       result: 'You ask, and then you stop talking. {lead} looks at the envelope for a while and tells you where to look. You spend your evenings that week going through the rota, the tickets and the calendar. It has been building for months, and most of it was visible from your chair.',
       cause: 'You stopped to find out why {lead} was leaving.',
       requires: {
@@ -34,7 +34,7 @@ export default eventSchema.parse({
     {
       id: 'aggressive',
       label: 'Blame {lead} publicly',
-      tradeoff: 'Your review looks better with someone to blame. The team will not forgive it.',
+      tradeoff: 'Your review looks better with someone to blame.',
       result: '{lead} leaves that afternoon. Your statement says the office\'s weaknesses were the responsibility of its incident lead. The board seems satisfied. {partner} reads it twice. {junior} asks nobody anything for the rest of the week.',
       cause: 'You blamed {lead} publicly on the way out.',
       effects: [
@@ -72,7 +72,7 @@ export default eventSchema.parse({
     {
       id: 'compromise',
       label: 'Offer a deal to stay three months',
-      tradeoff: 'Costs 2 budget. It only works if {lead} still trusts you.',
+      tradeoff: 'Costs 2 budget. {lead.Subject} may turn it down.',
       result: '{lead} reads the terms, crosses one out in your favour and agrees to three more months. The others work out what it cost by lunchtime.',
       cause: 'You bought three more months from {lead}.',
       requires: { value: { name: 'budget', above: 1 } },
@@ -131,7 +131,7 @@ export default eventSchema.parse({
     {
       id: 'conciliatory',
       label: 'Thank {lead} and plan the handover',
-      tradeoff: 'You lose capability now. {lead} will still take your call.',
+      tradeoff: 'You lose capability now, but part on good terms.',
       result: '{lead} agrees to help find a successor and to answer the phone for a month after that. There is a cake. {lead} says a few words, mostly about where the documentation is.',
       cause: 'You let {lead} go well and kept the door open.',
       effects: [

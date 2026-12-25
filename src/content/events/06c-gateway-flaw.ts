@@ -12,7 +12,7 @@ export default eventSchema.parse({
     {
       id: 'leave-hospitals',
       label: 'Leave the hospitals to manage alone',
-      tradeoff: '{partner} has to explain it to the hospitals, and will hold it against you.',
+      tradeoff: '{partner} has to explain it to the hospitals.',
       result: '{partner} gets the agencies to shut remote access by nine. {junior} patches the school gateway with their technician and checks it twice. The hospital group schedules the fix for after the weekend. By Sunday someone else has used the door.',
       cause: 'You left the hospitals to fix an exploited gateway on their own.',
       variants: [
@@ -36,7 +36,7 @@ export default eventSchema.parse({
     {
       id: 'leave-schools',
       label: 'Leave the schools to manage alone',
-      tradeoff: '{junior} had wanted the school job, and will notice who got nobody.',
+      tradeoff: '{junior} had wanted the school job.',
       result: '{partner} talks the hospital group into an overnight shutdown. {junior} patches the agency gateway cleanly. The school districts have one technician between them, on vacation. By Sunday someone else has used the door.',
       cause: 'You left the schools to fix an exploited gateway on their own.',
       variants: [
@@ -60,7 +60,7 @@ export default eventSchema.parse({
     {
       id: 'leave-agencies',
       label: 'Leave the agencies to manage alone',
-      tradeoff: 'Hospitals and schools are what people notice. {partner} and {junior} both think you are wrong.',
+      tradeoff: 'Hospitals and schools are what people notice.',
       result: '{partner} gets the hospital group to shut remote access and {junior} patches the school gateway. The public sees patients and pupils looked after. The agencies hold a meeting about it on Monday, which is two days too late.',
       cause: 'You left the agencies to fix an exploited gateway on their own.',
       variants: [

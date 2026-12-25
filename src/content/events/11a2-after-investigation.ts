@@ -51,7 +51,7 @@ export default eventSchema.parse({
     {
       id: 'compromise',
       label: 'Offer a deal to stay three months',
-      tradeoff: 'Costs 2 budget. It only works if {lead} still trusts you.',
+      tradeoff: 'Costs 2 budget. {lead.Subject} may turn it down.',
       result: '{lead} agrees to three more months, on terms the whole team can see are fair: a second name on the escalation list and a week of leave that nobody is allowed to cancel.',
       cause: 'You fixed what was driving {lead} out.',
       requires: { value: { name: 'budget', above: 1 } },
@@ -90,7 +90,7 @@ export default eventSchema.parse({
     {
       id: 'conciliatory',
       label: 'Thank {lead} and plan the handover',
-      tradeoff: 'You lose capability now. {lead} will still take your call.',
+      tradeoff: 'You lose capability now, but part on good terms.',
       result: '{lead} agrees to help find a successor. The team hears why, from {lead}, who also hears, from you, that it should have been noticed sooner.',
       cause: 'You let {lead} go well and kept the door open.',
       effects: [

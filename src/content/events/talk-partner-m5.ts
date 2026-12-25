@@ -13,7 +13,7 @@ export default eventSchema.parse({
     {
       id: 'hear-it',
       label: 'Ask for the unvarnished version',
-      tradeoff: '{partner} will trust you with more. The public sees nothing.',
+      tradeoff: 'A frank read-out from {partner}. The public sees nothing.',
       result: '{partner} gives it to you straight, name by name, with reasons. Some of the reasons are things you did. One is something {partner} did to protect you, which {partner.subject} mentions once and moves past.',
       cause: 'You asked {partner} for the truth in month 5.',
       effects: [

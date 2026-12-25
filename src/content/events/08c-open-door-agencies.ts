@@ -36,7 +36,7 @@ export default eventSchema.parse({
     {
       id: 'team-nights',
       label: 'Send {partner} and {junior} in for four nights',
-      tradeoff: 'Service holds and the leak stops early. {partner} and {junior} pay for it, right before the board review, and they know why.',
+      tradeoff: 'Service holds and the leak stops early. {partner} and {junior} pay for it, right before the board review.',
       result: 'They clear it on the fourth night. {junior} falls asleep against a server rack, and {partner} drives home with the window down to stay awake. Almost nothing got out and nobody outside will ever hear how close it was. Neither of them says that you were the one who left the door.',
       cause: '{partner} and {junior} spent four nights closing a door you left open.',
       effects: [

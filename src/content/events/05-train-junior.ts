@@ -26,7 +26,7 @@ export default eventSchema.parse({
     {
       id: 'keep-working',
       label: 'Keep {junior} working',
-      tradeoff: 'Full cover this month. {junior} learns nothing new, and knows you chose that.',
+      tradeoff: 'Full cover this month. {junior} learns nothing new.',
       result: '{junior} stays on the desk. "No, that makes sense," {junior.subject} says, quickly, and folds the printed page into quarters. The queue gets cleared. The page does not reappear.',
       cause: 'You kept {junior} on the desk instead of training.',
       effects: [
