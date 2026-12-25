@@ -5,6 +5,8 @@
   --card: #fff;
   --border: #d8d8d2;
   --accent: #1d5c8f;
+  --better: #1a7f37;
+  --worse: #b42318;
   font: 16px/1.5 system-ui, 'Segoe UI', Roboto, sans-serif;
   color: var(--text);
   background: var(--bg);
@@ -19,6 +21,8 @@
     --card: #1e2128;
     --border: #343944;
     --accent: #7ab7e6;
+    --better: #5fd07f;
+    --worse: #ff8a80;
   }
 }
 
@@ -51,6 +55,9 @@ main { min-height: 0; }
 .reactions li { display: flex; flex-direction: column; align-items: center; width: 160px; text-align: center; font-size: 14px; line-height: 1.35; }
 .reactions dl { width: 100%; }
 .change { display: inline-block; width: 1.3em; text-align: right; }
+/* A second cue only: the arrow's direction already says which way it went. */
+.change .up { color: var(--better); }
+.change .down { color: var(--worse); }
 .portrait.reaction { width: 90px; }
 .portrait.thumb { width: 52px; flex: none; }
 .portrait.left { filter: grayscale(1); opacity: 0.5; }

@@ -58,7 +58,7 @@ export function Screen({ scene, state, kind, onChoose, onPick, onContinue }: Pro
                           {/* The arrow keeps its own width, so the words line up with or without one. */}
                           <span className="change">
                             {change !== 0 && (
-                              <span role="img" aria-label={(change > 0 ? changeWords.up : changeWords.down).replace('{label}', label)}>
+                              <span className={change > 0 ? 'up' : 'down'} role="img" aria-label={(change > 0 ? changeWords.up : changeWords.down).replace('{label}', label)}>
                                 {change > 0 ? '▲' : '▼'}
                               </span>
                             )}
