@@ -25,6 +25,13 @@ export const intro = {
   ],
 }
 
+/** Fills {unfunded} in the briefings: what the month 2 budget left out. */
+export const unfunded = {
+  hospitals: 'The hospitals.',
+  schools: 'The schools.',
+  deputy: 'The deputy.',
+}
+
 /** `withoutLead` replaces the paragraphs once the incident lead has gone. */
 export const briefings: Record<number, { title: string; paragraphs: string[]; withoutLead?: string[] }> = {
   1: {
@@ -38,12 +45,12 @@ export const briefings: Record<number, { title: string; paragraphs: string[]; wi
   2: {
     title: 'Month 2: The money',
     paragraphs: [
-      'The first month is behind you and the finance office has found you. Your budget is real, it is small, and no more is coming. Whatever you spend now, you will not have later.',
+      'The first month is behind you and the finance office has found you. Your budget is limited, and no more is coming this year.',
       '{partner} has started leaving notes on your desk: who called, who did not, who sounded tired. {lead} has started arriving before the cleaners.',
       'This month you decide what gets protected and what waits.',
     ],
     withoutLead: [
-      'The first month is behind you and the finance office has found you. Your budget is real, it is small, and no more is coming. Whatever you spend now, you will not have later.',
+      'The first month is behind you and the finance office has found you. Your budget is limited, and no more is coming this year.',
       '{partner} has started leaving notes on your desk: who called, who did not, who sounded tired. The desk by the wall of screens is empty.',
       'This month you decide what gets protected and what waits.',
     ],
@@ -64,12 +71,12 @@ export const briefings: Record<number, { title: string; paragraphs: string[]; wi
   4: {
     title: 'Month 4: Exposure',
     paragraphs: [
-      'The board chair has asked for "an informal update", which nobody in the building believes is informal. Two reporters now have your direct number.',
+      'The board chair has asked for "an informal update", which nobody believes is informal. Two reporters now have your direct number.',
       'Traffic on the agency networks has looked odd for a week. Nothing anyone can name. {lead} keeps the graph open on a second screen and does not comment on it.',
       'If something is going to happen before your review, this is when people will see how you handle it.',
     ],
     withoutLead: [
-      'The board chair has asked for "an informal update", which nobody in the building believes is informal. Two reporters now have your direct number.',
+      'The board chair has asked for "an informal update", which nobody believes is informal. Two reporters now have your direct number.',
       'Traffic on the agency networks has looked odd for a week. Nothing anyone can name. The person who would have spotted it first no longer works here.',
       'If something is going to happen before your review, this is when people will see how you handle it.',
     ],
@@ -78,7 +85,7 @@ export const briefings: Record<number, { title: string; paragraphs: string[]; wi
     title: 'Month 5: The gap',
     paragraphs: [
       'Everyone outside this room has begun to talk about your review as if the result were known. Everyone inside it has become very careful.',
-      'Three months ago you left something unfunded. You remember which. It is reasonable to assume that someone else has noticed too. Last month you left a door open as well, and nobody has said the visitor went home.',
+      'Three months ago you left something unfunded. {unfunded} It is reasonable to assume that someone else has noticed too. Last month you left a door open as well, and nobody has said the visitor went home.',
       'Watch the people as closely as the screens. The quiet ones are not always fine.',
     ],
   },

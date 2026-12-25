@@ -4,7 +4,7 @@ import { contentVersion, events, teammates } from '../content'
 import type { GameEvent } from '../content/schema'
 import type { TeammateId } from '../content/team'
 import {
-  briefings, burnout, conversationDistracted, conversationPicker, intro, labels, memo, teamGone, monthEnd, pause, reactionText, reviewText, sectorNames, sectorWords, verdicts,
+  briefings, burnout, conversationDistracted, conversationPicker, intro, labels, memo, teamGone, monthEnd, pause, reactionText, reviewText, sectorNames, sectorWords, unfunded, verdicts,
 } from '../content/ui'
 import {
   advanceMonth,
@@ -330,7 +330,9 @@ export function scene(session: Session): Scene | undefined {
       const briefing = briefings[state.month]
       const gone = state.teammates[state.roles.incidentLead].left
       const paragraphs = (gone && briefing.withoutLead) || briefing.paragraphs
-      return page(briefing.title, paragraphs.map((text) => renderText(text, names)), labels.continue, named(paragraphs, names))
+      const { hospitals_funded: hospitals, schools_funded: schools } = state.facts
+      const missed = unfunded[!hospitals ? 'hospitals' : !schools ? 'schools' : 'deputy']
+      return page(briefing.title, paragraphs.map((text) => renderText(fill(text, { unfunded: missed }), names)), labels.continue, named(paragraphs, names))
     }
     case 'decide': {
       const event = pending(session)

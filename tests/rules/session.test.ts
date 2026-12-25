@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { contentVersion, events } from '../../src/content'
-import { createInitialState, playSixMonths, seededRandom } from '../../src/sim'
+import { applyChoice, createInitialState, playSixMonths, seededRandom } from '../../src/sim'
 import {
   choose, load, newSession, pick, proceed, scene, store, type Session,
 } from '../../src/ui/session'
@@ -56,6 +56,20 @@ describe('an extended probation says what held the player back', () => {
     expect(lines[0]).toContain(expected)
     expect(lines[0]).not.toMatch(/[{}]/)
   })
+})
+
+test.each([
+  ['hospitals-schools', 'The deputy.'],
+  ['hospitals-deputy', 'The schools.'],
+  ['schools-deputy', 'The hospitals.'],
+])('after funding %s, month 5 names what was left out', (choiceId, expected) => {
+  const session = newSession(1)
+  const event = events.find((item) => item.id === 'fund-two-of-three')!
+  applyChoice(session.state, event, event.choices.find((item) => item.id === choiceId)!)
+  session.state.month = 5
+  const text = words({ ...session, view: { kind: 'briefing' } })
+  expect(text).toContain(`left something unfunded. ${expected} It is`)
+  expect(text).not.toMatch(/[{}]/)
 })
 
 describe('the session', () => {
