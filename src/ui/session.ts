@@ -137,7 +137,9 @@ function reactionsTo(before: GameState, after: GameState): Reaction[] {
   return teammateIds.flatMap((id) => {
     const was = before.teammates[id]
     const now = after.teammates[id]
-    if (now.left && !was.left) return [{ id, mood: mood(now), text: reactionText.left }]
+    // Effects can still land on someone who has gone. There is nothing to show for them.
+    if (was.left) return []
+    if (now.left) return [{ id, mood: mood(now), text: reactionText.left }]
     const trust = now.trust - was.trust
     const strain = now.strain - was.strain
     const learned = Object.values(now.skill).reduce((a, b) => a + b, 0) > Object.values(was.skill).reduce((a, b) => a + b, 0)

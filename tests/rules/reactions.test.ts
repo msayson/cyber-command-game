@@ -134,3 +134,20 @@ test('a month is only quiet if nothing moved, for the team either', () => {
   const still = (session: Session) => { session.monthStart.publicTrust = session.state.publicTrust }
   expect(lines((session) => { still(session); session.state.teammates.nadia.trust += 3 })).not.toContain(monthEnd.quiet)
 })
+
+test('someone who had already left shows no changes after a choice', () => {
+  const event = at('talk-junior-month-2', (s) => {
+    s.state.month = 2
+    s.state.teammates.nadia.left = true
+  })
+  const after = choose(event, firstChoice(event))
+  expect(reactions(after)!.map((item) => item.id)).not.toContain('nadia')
+
+  // The resignation's effects reach the whole team, including anyone already gone.
+  const scene11 = at('resignation', (s) => {
+    s.state.month = 4
+    s.state.facts['steve.resigning'] = true
+    s.state.teammates.nadia.left = true
+  })
+  expect(reactions(choose(scene11, 'aggressive'))!.map((item) => item.id)).not.toContain('nadia')
+})
