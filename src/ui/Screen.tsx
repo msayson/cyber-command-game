@@ -16,6 +16,9 @@ interface Props {
 
 const headings = new Set([reviewText.causes, reviewText.sectors])
 
+const arrowWords = (label: string, change: number) =>
+  (change > 0 ? changeWords.up : change < -1 ? changeWords.fell : changeWords.down).replace('{label}', label)
+
 /** The one generic screen: every event, briefing and report is drawn here. */
 export function Screen({ scene, state, kind, onChoose, onPick, onContinue }: Props) {
   // Focus lands on the title of each new screen, so the next Tab reaches the first button.
@@ -48,8 +51,9 @@ export function Screen({ scene, state, kind, onChoose, onPick, onContinue }: Pro
               <li key={item.id} data-reaction={item.id}>
                 <Portrait state={state} id={item.id} size="reaction" as={item.mood} />
                 <strong>{teammates[item.id].name}</strong>
-                {item.readings ? (
-                  <dl>
+                {item.readings && (
+                  // Month end lists each level on its own row; after a choice the arrows share a line.
+                  <dl className={item.readings.some((reading) => reading.value) ? undefined : 'arrows'}>
                     {item.readings.map(({ label, value, change }) => (
                       <div key={label} className="reading">
                         <dt>{label}</dt>
@@ -58,8 +62,8 @@ export function Screen({ scene, state, kind, onChoose, onPick, onContinue }: Pro
                           {/* The arrow keeps its own width, so the words line up with or without one. */}
                           <span className="change">
                             {change !== 0 && (
-                              <span className={change > 0 ? 'up' : 'down'} role="img" aria-label={(change > 0 ? changeWords.up : changeWords.down).replace('{label}', label)}>
-                                {change > 0 ? '▲' : '▼'}
+                              <span className={change > 0 ? 'up' : 'down'} role="img" aria-label={arrowWords(label, change)}>
+                                {change > 0 ? '▲' : '▼'.repeat(-change)}
                               </span>
                             )}
                           </span>
@@ -67,7 +71,8 @@ export function Screen({ scene, state, kind, onChoose, onPick, onContinue }: Pro
                       </div>
                     ))}
                   </dl>
-                ) : <span>{item.text}</span>}
+                )}
+                {(!item.readings || item.text) && <span>{item.text}</span>}
               </li>
             ))}
           </ul>

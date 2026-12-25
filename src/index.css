@@ -54,7 +54,9 @@ main { min-height: 0; }
 .reactions { display: flex; flex-wrap: wrap; gap: 16px; list-style: none; margin: 0 0 12px; padding: 0; }
 .reactions li { display: flex; flex-direction: column; align-items: center; width: 160px; text-align: center; font-size: 14px; line-height: 1.35; }
 .reactions dl { width: 100%; }
-.change { display: inline-block; width: 1.3em; text-align: right; }
+.change { display: inline-block; min-width: 1.3em; text-align: right; }
+.reactions dl.arrows { display: flex; justify-content: center; gap: 14px; }
+.arrows .reading { gap: 0; }
 /* A second cue only: the arrow's direction already says which way it went. */
 .change .up { color: var(--better); }
 .change .down { color: var(--worse); }

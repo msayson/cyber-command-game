@@ -14,6 +14,8 @@ function at(eventId: string, setup: (session: Session) => void = () => {}): Sess
 }
 
 const reactions = (session: Session) => scene(session)!.reactions
+const moved = (item: NonNullable<ReturnType<typeof reactions>>[number]) =>
+  Object.fromEntries((item.readings ?? []).map((reading) => [reading.label, reading.change]))
 
 describe('after a choice', () => {
   test('a conversation leaves one teammate proud and tells what changed for each', () => {
@@ -21,10 +23,10 @@ describe('after a choice', () => {
     const shown = reactions(choose(talk, firstChoice(talk)))!
     const junior = shown.find((item) => item.id === 'tomas')!
     expect(junior.mood).toBe('proud')
-    expect(junior.text).toContain('Trusts you more')
+    expect(moved(junior).Trust).toBe(1)
     const other = shown.find((item) => item.id === 'nadia')!
     expect(other.mood).toBe('worried')
-    expect(other.text).toContain('Trusts you a little less')
+    expect(moved(other).Trust).toBe(-1)
   })
 
   test('a fall in trust of 10 or more is anger', () => {
@@ -32,7 +34,8 @@ describe('after a choice', () => {
     const after = choose(at('press-asks', (s) => { s.state.month = 3 }), 'name-lead')
     const lead = reactions(after)!.find((item) => item.id === 'steve')!
     expect(lead.mood).toBe('angry')
-    expect(lead.text).toContain('Trusts you much less')
+    // Two arrows for a sharp fall.
+    expect(moved(lead).Trust).toBe(-2)
   })
 
   test('only teammates who were affected are shown, and they stay after a refresh', () => {
@@ -69,7 +72,7 @@ test('all six moods appear in play, always with words', () => {
     play(seed, (session) => {
       for (const item of reactions(session) ?? []) {
         seen.add(item.mood)
-        expect(item.text).not.toBe('')
+        expect(item.text !== '' || (item.readings ?? []).length > 0).toBe(true)
       }
     })
   }

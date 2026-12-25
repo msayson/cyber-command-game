@@ -46,7 +46,12 @@ const viewSchema = z.discriminatedUnion('kind', [
     choice: z.string(),
     result: z.string(),
     note: z.string().optional(),
-    reactions: z.array(z.object({ id: z.enum(teammateIds), mood: z.enum(moods), text: z.string() })),
+    reactions: z.array(z.object({
+      id: z.enum(teammateIds),
+      mood: z.enum(moods),
+      text: z.string(),
+      readings: z.array(z.object({ label: z.string(), value: z.string(), change: z.number() })).optional(),
+    })),
   }),
   z.object({
     kind: z.literal('month-end'),
@@ -81,7 +86,7 @@ export interface Reaction {
   mood: Mood
   /** What changed, or how they ended up. */
   text: string
-  /** Levels to show with an arrow for the month's change, in place of the text. */
+  /** Arrows for what moved, with the level beside them at month end. -2 is a sharp fall. */
   readings?: { label: string; value: string; change: number }[]
 }
 
@@ -135,16 +140,15 @@ function reactionsTo(before: GameState, after: GameState): Reaction[] {
     const trust = now.trust - was.trust
     const strain = now.strain - was.strain
     const learned = Object.values(now.skill).reduce((a, b) => a + b, 0) > Object.values(was.skill).reduce((a, b) => a + b, 0)
-    const changed = [
-      trust > 0 && reactionText.trustUp,
-      trust < 0 && (-trust >= balance.angryTrustFall ? reactionText.trustFell : reactionText.trustDown),
-      strain > 0 && reactionText.strainUp,
-      strain < 0 && reactionText.strainDown,
-      learned && reactionText.skillUp,
-    ].filter(Boolean)
-    if (changed.length === 0) return []
-    const shown = trust > 0 ? 'proud' : -trust >= balance.angryTrustFall ? 'angry' : trust < 0 ? 'worried' : mood(now)
-    return [{ id, mood: shown, text: `${changed.join('. ')}.` }]
+    const fell = -trust >= balance.angryTrustFall
+    const readings = [
+      { label: labels.trustShort, value: '', change: fell ? -2 : Math.sign(trust) },
+      // Shown as energy, so that up is good here as it is for trust.
+      { label: labels.energy, value: '', change: 0 - Math.sign(strain) },
+    ].filter((reading) => reading.change !== 0)
+    if (readings.length === 0 && !learned) return []
+    const shown = trust > 0 ? 'proud' : fell ? 'angry' : trust < 0 ? 'worried' : mood(now)
+    return [{ id, mood: shown, text: learned ? reactionText.skillUp : '', readings }]
   })
 }
 

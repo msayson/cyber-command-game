@@ -161,20 +161,15 @@ export const moodWords = {
   left: 'has left',
 }
 
-/** What a choice did to a teammate, in words, so no reaction relies on the face alone. */
+/** What a teammate's card says in words. Trust and energy changes are arrows with spoken labels. */
 export const reactionText = {
-  trustUp: 'Trusts you more',
-  trustDown: 'Trusts you a little less',
-  trustFell: 'Trusts you much less',
-  strainUp: 'Has less energy',
-  strainDown: 'Has more energy',
   skillUp: 'Learned something',
   left: 'Has left',
   state: 'Trust in you: {trust}. Energy: {strain}.',
 }
 
-/** What an arrow on a month-end card says to someone who cannot see it. */
-export const changeWords = { up: '{label} up', down: '{label} down' }
+/** What an arrow on a portrait card says to someone who cannot see it. */
+export const changeWords = { up: '{label} up', down: '{label} down', fell: '{label} down sharply' }
 
 export const labels = {
   month: 'Month {month} of 6',
