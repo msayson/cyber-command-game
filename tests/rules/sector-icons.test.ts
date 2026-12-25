@@ -11,9 +11,10 @@ const count = (markup: string, part: string) => markup.split(part).length - 1
 const colours = /#[0-9a-f]{3,8}\b|rgb|hsl|var\(--/i
 
 describe.each(sectorIds)('%s icon', (id) => {
-  test.each([1, 2, 3])('has %i layers at that level', (level) => {
+  test.each([[1, 0], [2, 1], [3, 2]])('at level %i has %i circles around it', (level, circles) => {
     const markup = draw(id, level)
-    expect(count(markup, 'class="layer"')).toBe(level)
+    expect(count(markup, 'class="layer"')).toBe(circles)
+    expect(count(markup, '<circle')).toBe(circles)
     expect(markup).not.toContain('stroke-dasharray')
   })
 

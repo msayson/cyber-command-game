@@ -482,7 +482,7 @@ After a choice, show the teammates it affected, with arrows for trust and energy
 
 #### 5D: Sector icons
 
-One icon each for hospitals, schools and agencies, gaining a layer per security level, with a distinct unknown state.
+One icon each for hospitals, schools and agencies, with no circle when Exposed, one when Patchy and two when Solid, and a distinct unknown state.
 
 **Done when:** the three levels and unknown are told apart without colour.
 
