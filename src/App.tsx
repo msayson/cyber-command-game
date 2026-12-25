@@ -49,8 +49,8 @@ export default function App() {
       <header>
         <h1>
           <picture>
-            <source srcSet="/logo-on-dark.svg" media="(prefers-color-scheme: dark)" />
-            <img className="logo" src="/logo.svg" alt={intro.title} width="418" height="128" />
+            <source srcSet={`${import.meta.env.BASE_URL}logo-on-dark.svg`} media="(prefers-color-scheme: dark)" />
+            <img className="logo" src={`${import.meta.env.BASE_URL}logo.svg`} alt={intro.title} width="418" height="128" />
           </picture>
         </h1>
         {intoPlay && <StatusBar state={session.state} />}

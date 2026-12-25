@@ -11,4 +11,4 @@
 - Do not edit text marked `status: "final"`; it is human-written.
 - Use fictional organizations and people. Describe attacks at management level, with no working attack instructions.
 - Before saying a phase is done, run `npm run check` and play the game in a browser through Playwright.
-- Commit subjects name the main functional or structural change in under 72 characters: no vague words ("Complete", "Implement", "Update", "Fix", "WIP"), test filenames or implementation trivia. Bodies may briefly summarize. Include the required Copilot co-author trailer.
+- Commit subjects name the main functional or structural change in under 72 characters: no vague words ("Complete", "Implement", "Update", "Fix", "WIP"), test filenames or implementation trivia. Bodies may briefly summarize.
