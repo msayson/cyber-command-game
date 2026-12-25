@@ -3,6 +3,7 @@ import { labels, roleNames, sectorNames, sectorWords } from '../content/ui'
 import { isInTraining, sectorIds, teammateIds, type GameState } from '../sim'
 import { Portrait } from './Portrait'
 import { word } from './portraits'
+import { SectorIcon } from './SectorIcon'
 
 function Reading({ label, value }: { label: string; value: string | number }) {
   return (
@@ -61,9 +62,15 @@ export function Sectors({ state }: { state: GameState }) {
     <section className="sectors" data-region="sectors" aria-label={labels.sectors}>
       <h2>{labels.sectors}</h2>
       <dl>
-        {sectorIds.map((id) => (
-          <Reading key={id} label={sectorNames[id]} value={state.sectors[id].revealed ? sectorWords[state.sectors[id].level - 1] : labels.unknown} />
-        ))}
+        {sectorIds.map((id) => {
+          const level = state.sectors[id].revealed ? state.sectors[id].level : null
+          return (
+            <div key={id} className="sector">
+              <SectorIcon id={id} level={level} />
+              <Reading label={sectorNames[id]} value={level === null ? labels.unknown : sectorWords[level - 1]} />
+            </div>
+          )
+        })}
       </dl>
     </section>
   )

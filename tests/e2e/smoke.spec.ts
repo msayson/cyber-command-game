@@ -136,6 +136,16 @@ test('a reaction says what changed and survives a refresh', async ({ page }) => 
   await expect(reaction).toHaveText(before, { useInnerText: true })
 })
 
+test('each sector shows an icon that starts unknown', async ({ page }) => {
+  await firstEvent(page)
+  const icons = page.locator('[data-region="sectors"] svg')
+  await expect(icons).toHaveCount(3)
+  for (const icon of await icons.all()) {
+    await expect(icon).toBeInViewport({ ratio: 1 })
+    await expect(icon).toHaveAttribute('data-level', 'unknown')
+  }
+})
+
 test('a missing portrait never blocks play', async ({ page }) => {
   await page.route('**/portraits/**', (route) => route.abort())
   await firstEvent(page)

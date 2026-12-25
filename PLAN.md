@@ -449,7 +449,7 @@ Host the build at a private link. Watch five people outside security play withou
 
 ### Phase 5: Visual demo (only after passing Phase 4)
 
-5A and 5B were built early, before the fun test. The rest still waits for it.
+5A to 5D were built early, before the fun test. The rest still waits for it.
 
 Add layout, teammate portraits, sector icons, an SVG map and sound, one subphase at a time. Keep the rules unchanged. Every subphase must still pass all earlier checks, including keyboard-only play and no sideways scrolling at 1280×720.
 

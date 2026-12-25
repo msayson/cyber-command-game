@@ -85,9 +85,12 @@ dl, dd { margin: 0; }
 .reading dt { color: var(--muted); }
 .status { display: flex; flex-wrap: wrap; gap: 4px 22px; }
 .status .month { font-weight: 600; }
-.sectors { display: flex; align-items: baseline; gap: 24px; padding: 8px 14px; }
+.sectors { display: flex; align-items: center; gap: 24px; padding: 4px 14px; }
 .sectors h2 { margin: 0; }
 .sectors dl { display: flex; flex-wrap: wrap; gap: 4px 28px; }
+.sector { display: flex; align-items: center; gap: 8px; }
+.sector .reading { display: block; }
+.sector-icon { flex: none; }
 
 @media (max-width: 820px) {
   .game { height: auto; }
