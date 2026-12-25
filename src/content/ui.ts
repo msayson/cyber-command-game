@@ -7,7 +7,7 @@ export const intro = {
     {
       heading: 'Your first day',
       paragraphs: [
-        'The national cyber office has a new director. It is you.',
+        'The national cyber office has a new director. You.',
         'The last one left in a hurry. You inherit a small team, a thin budget, and three sectors to protect: hospitals, schools and government agencies. Nobody can tell you how safe any of them are.',
         'The sectors run their own systems. When something goes badly wrong they call your office, and you answer for the advice you give.',
       ],
