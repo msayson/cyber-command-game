@@ -10,7 +10,7 @@ export const intro = {
     'Hospitals, schools and agencies run their own systems and make their own decisions. When something goes badly wrong they call your office, your people go in, and you answer for the advice you give.',
     'You have six months of probation. Then a board reads your record and decides whether you stay.',
     'Your team is Steve, who has led the incident desk for longer than the office has had its current name; Nadia, who keeps the partners talking to you; and Tomas, who joined last spring and still writes everything down.',
-    'Every choice costs something: money, goodwill, your own nerves, or somebody on your team. The board will judge the sectors and the public. It will also notice whether your people are still with you, and what state they are in.',
+    'Every choice costs something: money, goodwill, your own nerves, or somebody on your team. The board will ask how safe the sectors are and whether the public trusts you. It will also ask who is still on your team, and how they are holding up.',
   ],
   button: 'Take the job',
 }
