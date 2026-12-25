@@ -402,7 +402,9 @@ describe.each([
     const lead = structuredClone(state.teammates.steve)
     applyChoice(state, item, item.choices.find((option) => option.id === answer)!)
     expect(total(state)).toBe(5)
-    expect(state.teammates.steve).toEqual(lead)
+    // Only leaving the agencies unwatched for the supplier costs the lead's trust.
+    const lost = answer === 'borrow-agency-cover' ? balance.effectSizes.small : 0
+    expect(state.teammates.steve).toEqual({ ...lead, trust: lead.trust - lost })
     expect(state.budget).toBe(10)
   })
 

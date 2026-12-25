@@ -48,6 +48,7 @@ export default eventSchema.parse({
         { type: 'publicTrust', size: '-small', if: { sectors: [{ sector: 'agencies', below: 2 }] } },
         { type: 'security', sector: 'agencies', amount: -1 },
         { type: 'stress', size: 'small' },
+        { type: 'trust', who: 'lead', size: '-small' },
       ],
     },
   ],
