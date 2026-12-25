@@ -33,6 +33,15 @@ function words(session: Session): string {
 }
 
 describe('the session', () => {
+  test('the opening has two pages, then the first month', () => {
+    const first = newSession(1)
+    const second = proceed(first)
+    expect(scene(first)).toMatchObject({ title: 'Your first day', button: 'Next' })
+    expect(scene(second)).toMatchObject({ title: 'Six months to prove it', button: 'Take the job' })
+    expect(load(store(second))).toEqual(second)
+    expect(proceed(second).view).toEqual({ kind: 'briefing' })
+  })
+
   test('playing through the interface matches playing the rules directly', () => {
     for (let seed = 0; seed < 100; seed += 1) {
       const { state } = run(seed)

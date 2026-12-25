@@ -34,6 +34,31 @@ async function play(page: Page, picks: Picks, talkTo: string): Promise<string[]>
   throw new Error('No final review')
 }
 
+/** Clicks through the two opening pages. */
+async function takeTheJob(page: Page) {
+  await page.getByRole('button', { name: 'Next', exact: true }).click()
+  await page.getByRole('button', { name: 'Take the job' }).click()
+}
+
+/** Opens the first event of seed 1. */
+async function firstEvent(page: Page) {
+  await page.goto('/?seed=1')
+  await takeTheJob(page)
+  await page.locator('[data-continue]').click()
+}
+
+test('the opening introduces the team on its second page', async ({ page }, info) => {
+  await page.goto('/?seed=1')
+  await expect(page.locator('main').getByRole('img')).toHaveCount(0)
+  await page.screenshot({ path: info.outputPath('opening-1.png') })
+  await page.getByRole('button', { name: 'Next', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Six months to prove it' })).toBeFocused()
+  await page.reload()
+  await expect(page.locator('main').getByRole('img')).toHaveCount(3)
+  await expect(page.getByRole('button', { name: 'Take the job' })).toBeInViewport({ ratio: 1 })
+  await page.screenshot({ path: info.outputPath('opening-2.png') })
+})
+
 test('a run through the resignation', async ({ page }) => {
   await page.goto('/?seed=1')
   const seen = await play(page, againstTheLead, 'nadia')
@@ -65,9 +90,7 @@ test('the whole game works with the keyboard alone', async ({ page }) => {
 })
 
 test('refreshing keeps progress', async ({ page }) => {
-  await page.goto('/?seed=1')
-  await page.locator('[data-continue]').click()
-  await page.locator('[data-continue]').click()
+  await firstEvent(page)
   await page.locator('[data-choice="take-over"]').click()
   const before = await page.locator('main').innerText()
   await page.reload()
@@ -75,9 +98,7 @@ test('refreshing keeps progress', async ({ page }) => {
 })
 
 test('fits 1280 by 720 without sideways scrolling', async ({ page }, info) => {
-  await page.goto('/?seed=1')
-  await page.locator('[data-continue]').click()
-  await page.locator('[data-continue]').click()
+  await firstEvent(page)
   for (const choice of await page.locator('[data-choice]').all()) await expect(choice).toBeInViewport()
   await expect(page.getByRole('complementary')).toBeInViewport()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1280)
@@ -86,18 +107,11 @@ test('fits 1280 by 720 without sideways scrolling', async ({ page }, info) => {
 
 test('new game starts again after confirming', async ({ page }) => {
   await page.goto('/?seed=1')
-  await page.locator('[data-continue]').click()
+  await takeTheJob(page)
   await page.getByRole('button', { name: 'New game' }).click()
   await page.getByRole('button', { name: 'Yes, start over' }).click()
   await expect(page.locator('[data-screen="intro"]')).toBeVisible()
 })
-
-/** Opens the first event of seed 1. */
-async function firstEvent(page: Page) {
-  await page.goto('/?seed=1')
-  await page.locator('[data-continue]').click()
-  await page.locator('[data-continue]').click()
-}
 
 test('the status bar and team stay in view while reaching every choice', async ({ page }) => {
   await firstEvent(page)

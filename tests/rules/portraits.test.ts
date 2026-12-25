@@ -67,8 +67,9 @@ describe('who is on stage', () => {
     expect(onStage({ kind: 'briefing' }, month(6))).toEqual([])
   })
 
-  test('screens without a discussion show nobody', () => {
+  test('the opening shows nobody until it introduces the team', () => {
     expect(onStage({ kind: 'intro' })).toEqual([])
+    expect(onStage({ kind: 'intro', team: true })).toEqual(['steve', 'nadia', 'tomas'])
   })
 
   test('a different incident lead is shown in the lead\'s place', () => {

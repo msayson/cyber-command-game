@@ -26,22 +26,26 @@ export function Screen({ scene, state, kind, onChoose, onPick, onContinue }: Pro
   useEffect(() => title.current?.focus(), [])
 
   // Reactions sit under the text, each with its words. Otherwise the cast stands beside it.
-  const beside = scene.reactions ? [] : scene.cast
+  const shown = scene.reactions ? [] : scene.cast
+  // The opening has no side panels, so its cast stands in a row under the title instead.
+  const inRow = kind === 'intro'
+  const cast = shown.length > 0 && (
+    <div className={inRow ? 'cast row' : 'cast'}>
+      {shown.map((id) => <Portrait key={id} state={state} id={id} size="stage" />)}
+    </div>
+  )
 
   return (
     <section
-      className={beside.length > 0 ? 'scene with-cast' : 'scene'}
+      className={cast && !inRow ? 'scene with-cast' : 'scene'}
       data-screen={kind}
       data-event={scene.type === 'event' ? scene.id : undefined}
       aria-labelledby="scene-title"
     >
-      {beside.length > 0 && (
-        <div className="cast">
-          {beside.map((id) => <Portrait key={id} state={state} id={id} size="stage" />)}
-        </div>
-      )}
+      {!inRow && cast}
       <div>
         <h2 id="scene-title" tabIndex={-1} ref={title}>{scene.title}</h2>
+        {inRow && cast}
         {scene.paragraphs.map((text, index) => (
           headings.has(text) ? <h3 key={index}>{text}</h3> : <p key={index}>{text}</p>
         ))}

@@ -38,7 +38,8 @@ const snapshotSchema = z.object({
 })
 
 const viewSchema = z.discriminatedUnion('kind', [
-  z.object({ kind: z.literal('intro') }),
+  /** `team` is the second page, which introduces the teammates. */
+  z.object({ kind: z.literal('intro'), team: z.boolean().optional() }),
   z.object({ kind: z.literal('briefing') }),
   z.object({ kind: z.literal('decide'), conversationId: z.string().nullable() }),
   z.object({
@@ -249,6 +250,7 @@ function step(session: Session): Session {
 export function proceed(session: Session): Session {
   switch (session.view.kind) {
     case 'intro':
+      return { ...session, view: session.view.team ? { kind: 'briefing' } : { kind: 'intro', team: true } }
     case 'month-end':
       return { ...session, view: { kind: 'briefing' } }
     case 'briefing':
@@ -319,8 +321,10 @@ export function scene(session: Session): Scene | undefined {
     junior: state.roles.junior,
   }
   switch (view.kind) {
-    case 'intro':
-      return page(intro.heading, intro.paragraphs, intro.button)
+    case 'intro': {
+      const { heading, paragraphs, button } = intro.pages[view.team ? 1 : 0]
+      return page(heading, paragraphs, button, view.team ? [...teammateIds] : [])
+    }
     case 'briefing': {
       const briefing = briefings[state.month]
       const gone = state.teammates[state.roles.incidentLead].left

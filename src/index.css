@@ -50,6 +50,7 @@ main { min-height: 0; }
 .alone .scene { height: auto; max-height: 100%; }
 .scene.with-cast { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 18px; align-items: start; }
 .cast { position: sticky; top: 0; display: grid; gap: 8px; }
+.cast.row { position: static; grid-auto-flow: column; justify-content: start; margin-bottom: 12px; }
 
 .portrait { display: block; height: auto; border-radius: 8px; }
 .portrait.stage { width: 130px; }
