@@ -48,7 +48,6 @@ export default eventSchema.parse({
       cost: 6,
       effects: [
         { type: 'security', sector: 'schools', amount: 1 },
-        { type: 'trust', who: 'lead', size: 'small' },
         { type: 'remember', fact: 'schools_funded' },
         { type: 'remember', fact: 'deputy_funded' },
       ],

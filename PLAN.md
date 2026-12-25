@@ -305,7 +305,7 @@ Start at strain 35, trust 40. Clamp both to 0-100.
 |---|---|---|
 | Event 1: Steve leads / you take over / team | +10 / 0 / +5 | +10 / -5 / +5 |
 | Event 3: hospital backups and a deputy (his advice) | -5 | 0 |
-| Event 3: deputy funded / not funded | see next row | +5 / -10 |
+| Event 3: deputy funded / not funded | see next row | +5 (0 if chosen over hospital backups) / -10 |
 | Each month 2-5 | +5, or 0 from month 3 with a deputy | 0 |
 | Each month 4-5, if Tomas trained | -5 | 0 |
 | Each quiet month 2-5 | -5 | 0 |
@@ -327,8 +327,8 @@ In event files, write these as effect sizes: 5 is small, 10 medium, 15 large and
 
 | Situation | Chance Steve resigns |
 |---|---|
-| All games | 13% |
-| Deputy funded | 4% |
+| All games | 14% |
+| Deputy funded | 6% |
 | No deputy | 30% |
 | No deputy, 0-1 good calls | 82% |
 | No deputy, 3 good calls | 40% |

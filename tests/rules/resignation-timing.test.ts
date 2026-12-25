@@ -138,3 +138,12 @@ test('funding two sectors leaves the lead as tired as before: it is more work fo
   applyChoice(state, event, event.choices.find((item) => item.id === 'hospitals-schools')!)
   expect(state.teammates.steve.strain).toBe(35)
 })
+
+test('a deputy against the lead’s advice earns no trust: relief later, but not what was asked', () => {
+  const state = createInitialState(1, contentVersion)
+  state.month = 2
+  state.budget = 10
+  const event = byId('fund-two-of-three')
+  applyChoice(state, event, event.choices.find((item) => item.id === 'schools-deputy')!)
+  expect(state.teammates.steve.trust).toBe(40)
+})

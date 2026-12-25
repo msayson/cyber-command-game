@@ -24,7 +24,7 @@ const events = [
   event('e3', { when: { month: [2, 2] }, choices: [
     choice('hospitals-schools', [trust('-medium')]),
     choice('hospitals-deputy', [trust('small'), remember('deputy_funded')], { recommendedBy: 'lead' }),
-    choice('schools-deputy', [trust('small'), remember('deputy_funded')]),
+    choice('schools-deputy', [remember('deputy_funded')]),
   ] }),
   event('e5', { when: { month: [3, 3] }, choices: [
     choice('train', [strain('small', deputy), strain('medium', noDeputy), remember('junior.in_training')]),
@@ -158,6 +158,6 @@ test.each(['fixture', 'demo'])("Steve's resignation odds match the plan: %s even
     good6: percent('good 6'),
   }).toEqual(source === 'fixture'
     // The fixture never stresses the player, so its conversations are never weakened.
-    ? { all: 11, deputy: 3, noDeputy: 27, good01: 82, good3: 36, good4: 19, good5: 7, good6: 0 }
-    : { all: 13, deputy: 4, noDeputy: 30, good01: 82, good3: 40, good4: 23, good5: 9, good6: 0 })
+    ? { all: 12, deputy: 5, noDeputy: 27, good01: 82, good3: 36, good4: 19, good5: 7, good6: 0 }
+    : { all: 14, deputy: 6, noDeputy: 30, good01: 82, good3: 40, good4: 23, good5: 9, good6: 0 })
 }, 120_000)

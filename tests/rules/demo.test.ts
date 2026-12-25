@@ -28,8 +28,10 @@ describe('the full game', () => {
   test('all six months play through to the review', () => {
     for (let seed = 0; seed < 50; seed += 1) {
       const { state, played } = play({ seed, talk: (month) => (['lead', 'partner', 'junior'] as const)[(seed + month) % 3] })
-      expect(state.month).toBe(6)
       expect(state.ended).toBe(true)
+      // Carrying on after people leave can burn the player out, which ends the game early.
+      if (state.ending === 'burnout') continue
+      expect(state.month).toBe(6)
       expect(played.at(-1)).toBe('probation-review')
       expect(state.causes.filter((cause) => cause.month >= 2 && cause.month <= 5 && /^(talk-|gone-quiet)/.test(cause.eventId))).toHaveLength(4)
     }

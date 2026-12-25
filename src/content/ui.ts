@@ -161,7 +161,7 @@ export const verdicts = {
 
 export const reviewText = {
   causes: 'What the board remembers',
-  sectors: 'What was really true',
+  sectors: 'Where each sector stands',
   sectorLine: '{sector}: {level}.',
   left: '{name} is no longer on the team.',
 }
