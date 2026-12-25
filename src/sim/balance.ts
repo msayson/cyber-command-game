@@ -44,8 +44,9 @@ export const balance = {
   // An incident handled by someone below this response skill escalates.
   incident: { coverResponse: 3, escalationStrain: 5, escalationStress: 10 },
   poolEventsPerGame: 2,
-  // The incident lead resigns in month 6 at this much strain, or this little trust.
-  resignation: { strain: 60, trust: 20 },
+  // Checked at each month end. The incident lead resigns after this many month ends in a row near
+  // breaking, or at once if trust is broken while worn out or worse.
+  resignation: { nearBreakingStrain: 60, nearBreakingMonths: 3, brokenTrust: 20, brokenTrustStrain: 45 },
   // A choice that costs a teammate this much trust is shown as anger rather than worry.
   angryTrustFall: 10,
   // Month ends in a row after which a teammate other than the incident lead quits.

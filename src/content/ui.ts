@@ -13,7 +13,8 @@ export const intro = {
   button: 'Take the job',
 }
 
-export const briefings: Record<number, { title: string; paragraphs: string[] }> = {
+/** `withoutLead` replaces the paragraphs once the incident lead has gone. */
+export const briefings: Record<number, { title: string; paragraphs: string[]; withoutLead?: string[] }> = {
   1: {
     title: 'Month 1: Arrival',
     paragraphs: [
@@ -29,6 +30,11 @@ export const briefings: Record<number, { title: string; paragraphs: string[] }> 
       '{partner} has started leaving notes on your desk: who called, who did not, who sounded tired. {lead} has started arriving before the cleaners.',
       'This month you decide what gets protected and what waits.',
     ],
+    withoutLead: [
+      'The first month is behind you and the finance office has found you. Your budget is real, it is small, and no more is coming. Whatever you spend now, you will not have later.',
+      '{partner} has started leaving notes on your desk: who called, who did not, who sounded tired. The desk by the wall of screens is empty.',
+      'This month you decide what gets protected and what waits.',
+    ],
   },
   3: {
     title: 'Month 3: Cover',
@@ -37,12 +43,22 @@ export const briefings: Record<number, { title: string; paragraphs: string[] }> 
       '{junior} has found a training course and printed the page about it. {lead} has leave booked. Both of these are good things. It is only that they fall in the same weeks.',
       'A rota is a promise about who will answer the phone at three in the morning. This month you find out what yours is worth.',
     ],
+    withoutLead: [
+      'Halfway to the review. The programs you chose are under way, which mostly means meetings. The ones you did not choose are not mentioned, which is worse.',
+      '{junior} has found a training course and printed the page about it. The rota has a hole in it that used to be one person wide.',
+      'A rota is a promise about who will answer the phone at three in the morning. This month you find out what yours is worth.',
+    ],
   },
   4: {
     title: 'Month 4: Exposure',
     paragraphs: [
       'The board chair has asked for "an informal update", which nobody in the building believes is informal. Two reporters now have your direct number.',
       'Traffic on the agency networks has looked odd for a week. Nothing anyone can name. {lead} keeps the graph open on a second screen and does not comment on it.',
+      'If something is going to happen before your review, this is when people will see how you handle it.',
+    ],
+    withoutLead: [
+      'The board chair has asked for "an informal update", which nobody in the building believes is informal. Two reporters now have your direct number.',
+      'Traffic on the agency networks has looked odd for a week. Nothing anyone can name. The person who would have spotted it first no longer works here.',
       'If something is going to happen before your review, this is when people will see how you handle it.',
     ],
   },

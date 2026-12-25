@@ -93,15 +93,20 @@ export function processScheduledFacts(state: GameState): void {
   state.scheduled = state.scheduled.filter((item) => item.dueMonth > state.month)
 }
 
+/** A resignation is raised once: a lead who took a deal stays. */
 function checkResignation(state: GameState): void {
   const lead = state.roles.incidentLead
-  const { strain, trust, left } = state.teammates[lead]
-  if (!left && (strain >= balance.resignation.strain || trust <= balance.resignation.trust)) {
+  const mate = state.teammates[lead]
+  const rule = balance.resignation
+  if (mate.left || state.facts[`${lead}.${ruleFacts.resigning}`]) return
+  mate.nearBreakingMonths = mate.strain >= rule.nearBreakingStrain ? mate.nearBreakingMonths + 1 : 0
+  const estranged = mate.trust <= rule.brokenTrust && mate.strain >= rule.brokenTrustStrain
+  if (mate.nearBreakingMonths >= rule.nearBreakingMonths || estranged) {
     state.facts[`${lead}.${ruleFacts.resigning}`] = true
   }
 }
 
-/** The incident lead is left to the resignation in month 6. */
+/** The incident lead doesn't simply quit: see checkResignation. */
 function checkQuitting(state: GameState): void {
   const { quit, departureTrust } = balance
   for (const id of teammateIds) {
@@ -117,19 +122,27 @@ function checkQuitting(state: GameState): void {
   }
 }
 
-/** Apply month-end changes, then move to the next month. */
-export function advanceMonth(state: GameState): void {
-  if (state.ended) return
+/** Apply month-end changes. A resignation raised here is answered before the next month starts. */
+export function closeMonth(state: GameState): void {
+  if (state.ended || state.closing) return
+  state.closing = true
   if (isActiveMonth(state.month)) {
     applyMonthlyStrain(state)
     applyQuietMonth(state)
   }
   finishTraining(state)
   checkQuitting(state)
+  checkResignation(state)
+}
+
+/** Close the month if that hasn't happened yet, then move to the next one. */
+export function advanceMonth(state: GameState): void {
+  if (state.ended) return
+  closeMonth(state)
+  state.closing = false
   state.busy = { player: false, teammates: {} }
   if (state.month < 6) state.month += 1
   processScheduledFacts(state)
-  if (state.month === 6) checkResignation(state)
 }
 
 /** Play from the current month to the end of month 6, or until the game ends. */
@@ -142,6 +155,9 @@ export function playSixMonths(
   while (!state.ended) {
     playMonth(state, events, isDecider ? decisions as Decider : (decisions as Record<number, ChoiceSelections>)[state.month] ?? {})
     if (state.month >= 6) break
+    closeMonth(state)
+    // Only a resignation can be waiting now.
+    playMonth(state, events, isDecider ? decisions as Decider : (decisions as Record<number, ChoiceSelections>)[state.month] ?? {})
     advanceMonth(state)
   }
   return state

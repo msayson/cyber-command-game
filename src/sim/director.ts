@@ -69,6 +69,12 @@ export function choosePoolEvent(state: GameState, events: GameEvent[]): GameEven
 /** The next story or pool event this month. Call again after each choice: choices can unlock events. */
 export function nextEvent(state: GameState, events: GameEvent[]): GameEvent | undefined {
   if (state.ended) return undefined
+  if (state.closing) {
+    return events.find((event) =>
+      event.handler === 'resignation'
+      && !state.causes.some((cause) => cause.eventId === event.id)
+      && eventQualifies(state, event))
+  }
   const story = events.find((event) =>
     event.kind === 'story'
     && !state.causes.some((cause) => cause.eventId === event.id)
@@ -79,7 +85,7 @@ export function nextEvent(state: GameState, events: GameEvent[]): GameEvent | un
 
 /** The conversations the player can pick from this month. Empty once one has been held. */
 export function availableConversations(state: GameState, events: GameEvent[]): GameEvent[] {
-  if (state.ended || !isActiveMonth(state.month)) return []
+  if (state.ended || state.closing || !isActiveMonth(state.month)) return []
   const conversations = events.filter((event) => event.kind === 'conversation')
   const held = state.causes.some((cause) =>
     cause.month === state.month && conversations.some((event) => event.id === cause.eventId),

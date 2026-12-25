@@ -6,7 +6,7 @@ export default eventSchema.parse({
   kind: 'story',
   handler: 'resignation',
   title: '{lead} resigns',
-  when: { month: [6, 6], facts: ['lead.resigning'] },
+  when: { month: [1, 6], facts: ['lead.resigning'] },
   cast: { lead: 'incidentLead', partner: 'partnerLead', junior: 'junior' },
   text: '{lead} asks for ten minutes and closes the door, which {lead.subject} has never done.\n\nThere is an envelope. {lead.Subject} puts it on your desk and squares it to the edge with one finger.\n\n"End of the month. I\'ll write up everything I can. Some of it\'s only in my head, so book me some time." {lead.Subject} does not sit down. Through the glass, {partner} has stopped typing and {junior} is making a poor attempt at ignoring the situation.\n\nWhat you say next will be repeated, by you or by somebody.',
   variants: [
@@ -23,7 +23,7 @@ export default eventSchema.parse({
       requires: {
         value: { name: 'stress', below: 75 },
         people: [
-          { who: 'lead', stat: 'trust', above: 49 },
+          { who: 'lead', stat: 'trust', above: 20 },
         ],
       },
       effects: [

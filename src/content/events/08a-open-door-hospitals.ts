@@ -9,6 +9,9 @@ export default eventSchema.parse({
   cast: { lead: 'incidentLead', partner: 'partnerLead', junior: 'junior' },
   text: 'Tuesday, 05:50. Whoever came through the hospital group\'s gateway last month never left. They have reached the system that carries lab results and drug orders between wards, and copies of patient files are on their way out.\n\nShutting it down stops them tonight and puts every ward back on paper, with a week of surgery postponed. Leaving it up keeps the wards moving while the hospital\'s own technicians work around the intruder, and files will keep leaking until they finish.\n\n{partner} and {junior} think they can clear it live, in four nights, beside people who already know them. That isn\'t something you can hire in. {lead} is out checking whether the other sectors have the same guest.\n\nYou knew this door was open. So does the hospital group.',
   // Every answer hurts somebody, and none of them can be bought off.
+  variants: [
+    { if: { facts: ['lead.quit'] }, text: 'Tuesday, 05:50. Whoever came through the hospital group\'s gateway last month never left. They have reached the system that carries lab results and drug orders between wards, and copies of patient files are on their way out.\n\nShutting it down stops them tonight and puts every ward back on paper, with a week of surgery postponed. Leaving it up keeps the wards moving while the hospital\'s own technicians work around the intruder, and files will keep leaking until they finish.\n\n{partner} and {junior} think they can clear it live, in four nights, beside people who already know them. That isn\'t something you can hire in. Nobody is free to check whether the other sectors have the same guest.\n\nYou knew this door was open. So does the hospital group.' },
+  ],
   choices: [
     {
       id: 'shut-down',

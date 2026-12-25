@@ -6,7 +6,7 @@ export default eventSchema.parse({
   kind: 'story',
   handler: 'resignation',
   title: 'The real reason',
-  when: { month: [6, 6], facts: ['lead.investigated'] },
+  when: { month: [1, 6], facts: ['lead.investigated'] },
   cast: { lead: 'incidentLead', partner: 'partnerLead', junior: 'junior' },
   text: 'It takes a week to see it. {lead} has been on call 140 of the last 180 nights. The escalation list has one name on it. Three requests for help went into a planning document that nobody, including you, opened.\n\n{lead} has carried every crisis and never once said it was too much. Now you know.\n\n{lead.Subject} is still waiting for your answer.',
   choices: [

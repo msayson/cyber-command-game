@@ -113,7 +113,10 @@ function toResignation({ trust = 30, stress = 45, budget = 10 } = {}) {
       state.budget = budget
     }
     advanceMonth(state)
+    // Keep the game from raising it early: these tests decide when it happens.
+    delete state.facts['steve.resigning']
   }
+  state.facts['steve.resigning'] = true
   state.stress = stress
   return state
 }
@@ -179,9 +182,9 @@ describe('the resignation', () => {
     expect(state.publicTrust).toBeLessThan(before.publicTrust)
   })
 
-  test('investigate needs trust 50', () => {
-    expect(offered(toResignation({ trust: 49 }))).not.toContain('investigate')
-    expect(offered(toResignation({ trust: 50 }))).toContain('investigate')
+  test('investigate needs trust that is not broken', () => {
+    expect(offered(toResignation({ trust: 20 }))).not.toContain('investigate')
+    expect(offered(toResignation({ trust: 21 }))).toContain('investigate')
   })
 
   test('investigate costs only stress, then offers a second choice where the deal upsets nobody', () => {

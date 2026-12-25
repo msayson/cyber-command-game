@@ -4,6 +4,7 @@ import type { GameEvent } from '../../src/content/schema'
 import {
   advanceMonth,
   applyChoice,
+  availableChoiceIds,
   castEvent,
   choiceOffers,
   choiceText,
@@ -55,6 +56,7 @@ describe('no choice is worse in every way than another', () => {
     ['untrained junior', () => {}],
     ['trained junior', (state) => { state.teammates.tomas.skill.response = 3; state.facts['tomas.trained'] = true }],
     ['junior led the breach', (state) => { state.facts['tomas.led_breach'] = true }],
+    ['lead gone', (state) => { state.teammates.steve.left = true; state.facts['steve.quit'] = true }],
   ]
   // The resignation is tested on its own: its choices differ in who leaves.
   const cases = events
@@ -63,7 +65,8 @@ describe('no choice is worse in every way than another', () => {
 
   test.each(cases)('%s, %s', (id, _, setup) => {
     const item = byId(id)
-    const results = item.choices.map((option) => ({ id: option.id, values: outcome(item, option.id, setup) }))
+    // Only what the player could actually pick in this situation.
+    const results = availableChoiceIds(middling(item, setup), item).map((id) => ({ id, values: outcome(item, id, setup) }))
     const worse = results.flatMap((loser) =>
       results.filter((winner) => beats(winner.values, loser.values)).map((winner) => `${winner.id} beats ${loser.id}`))
     expect(worse).toEqual([])
@@ -110,7 +113,7 @@ describe('what a choice costs', () => {
   })
 
   test('investigate needs trust, never budget', () => {
-    expect(offer('investigate', (state) => { state.teammates.steve.trust = 49; state.budget = 0 })?.status).toBe('locked')
+    expect(offer('investigate', (state) => { state.teammates.steve.trust = 20; state.budget = 0 })?.status).toBe('locked')
     expect(offer('investigate', (state) => { state.budget = 0 })).toEqual({ id: 'investigate', cost: 0, status: 'available' })
   })
 })

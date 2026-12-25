@@ -61,6 +61,7 @@ export const saveEnvelopeSchema = z.object({
       fact: z.string(),
       dueMonth: z.number(),
     })),
+    closing: z.boolean(),
     ended: z.boolean(),
     ending: z.enum(['resignation', 'probation', 'burnout', 'none']).nullable(),
   }),

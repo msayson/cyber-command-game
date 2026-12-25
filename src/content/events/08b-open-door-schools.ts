@@ -9,6 +9,9 @@ export default eventSchema.parse({
   cast: { lead: 'incidentLead', partner: 'partnerLead', junior: 'junior' },
   text: 'Tuesday, 05:50. Whoever came through the school districts\' gateway last month never left. They have reached the student records system: home addresses, medical notes, and the list of children whose whereabouts must not be given to a parent.\n\nShutting it down stops them tonight and closes the schools that can\'t run without it, for a week at least. Leaving it up keeps classrooms open while one district technician works around the intruder, and records will keep leaking until it\'s done.\n\n{partner} and {junior} think they can clear it live, in four nights, beside people who already know them. That isn\'t something you can hire in. {lead} is out checking whether the other sectors have the same guest.\n\nYou knew this door was open. So do the districts.',
   // Every answer hurts somebody, and none of them can be bought off.
+  variants: [
+    { if: { facts: ['lead.quit'] }, text: 'Tuesday, 05:50. Whoever came through the school districts\' gateway last month never left. They have reached the student records system: home addresses, medical notes, and the list of children whose whereabouts must not be given to a parent.\n\nShutting it down stops them tonight and closes the schools that can\'t run without it, for a week at least. Leaving it up keeps classrooms open while one district technician works around the intruder, and records will keep leaking until it\'s done.\n\n{partner} and {junior} think they can clear it live, in four nights, beside people who already know them. That isn\'t something you can hire in. Nobody is free to check whether the other sectors have the same guest.\n\nYou knew this door was open. So do the districts.' },
+  ],
   choices: [
     {
       id: 'shut-down',

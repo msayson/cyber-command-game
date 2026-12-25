@@ -8,6 +8,9 @@ export default eventSchema.parse({
   when: { month: [4, 4] },
   cast: { lead: 'incidentLead', partner: 'partnerLead', junior: 'junior' },
   text: 'A flaw in a widely used remote-access gateway is being exploited now. The hospital group, the school districts and two government agencies all run it. A fix exists, but applying it means taking remote access down, and none of them wants to go first.\n\n{lead} is deep in the logs looking for anyone already inside. That leaves {partner}, who can talk one organization into shutting its door tonight, and {junior}, who can sit with one technical team and do the work beside them.\n\nThat is two. There are three.',
+  variants: [
+    { if: { facts: ['lead.quit'] }, text: 'A flaw in a widely used remote-access gateway is being exploited now. The hospital group, the school districts and two government agencies all run it. A fix exists, but applying it means taking remote access down, and none of them wants to go first.\n\nThere is nobody left who can hunt through the logs as well as hold a door. You have {partner}, who can talk one organization into shutting its door tonight, and {junior}, who can sit with one technical team and do the work beside them.\n\nThat is two. There are three.' },
+  ],
   choices: [
     {
       id: 'leave-hospitals',

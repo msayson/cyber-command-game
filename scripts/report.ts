@@ -1,6 +1,7 @@
 import type { GameEvent } from '../src/content/schema'
 import {
   advanceMonth,
+  closeMonth,
   availableChoiceIds,
   balance,
   createInitialState,
@@ -145,6 +146,9 @@ export function buildReport(events: GameEvent[], contentVersion: string, games: 
         playMonth(state, events, decider)
         watch()
         if (state.month >= 6) break
+        closeMonth(state)
+        playMonth(state, events, decider)
+        watch()
         advanceMonth(state)
       }
 
@@ -209,7 +213,7 @@ export function targets(report: Report): Target[] {
     .filter((name) => strategies.some((strategy) => report.strategies[strategy].verdicts[name] > 0))
 
   return [
-    { name: 'Random play: lead resigns in 25-45%', value: percent(resigned), met: resigned >= 0.25 && resigned <= 0.45 },
+    { name: 'Random play: lead resigns in 5-20%', value: percent(resigned), met: resigned >= 0.05 && resigned <= 0.2 },
     { name: 'No deputy, 0-1 good calls: resigns at least 90%', value: `${percent(poor.rate)} of ${poor.games}`, met: poor.games > 0 && poor.rate >= 0.9 },
     { name: 'No deputy, 5-6 good calls: resigns at most 15%', value: `${percent(good.rate)} of ${good.games}`, met: good.games > 0 && good.rate <= 0.15 },
     { name: 'Random play: stress reaches 70 in 5-20%', value: percent(stressed), met: stressed >= 0.05 && stressed <= 0.2 },
@@ -219,6 +223,7 @@ export function targets(report: Report): Target[] {
     { name: 'Protecting the whole team is confirmed in at least 40% of games', value: percent(team), met: team >= 0.4 },
     { name: 'Protecting the whole team is fired less often than random play', value: `${percent(firedShare('protect-team'))} against ${percent(firedShare('random'))}`, met: firedShare('protect-team') < firedShare('random') },
     { name: 'Neglecting people ends in dismissal or burnout more often than random play', value: `${percent(failedShare('neglect-people'))} against ${percent(failedShare('random'))}`, met: failedShare('neglect-people') > failedShare('random') },
+    { name: 'Overworking the lead brings a resignation', value: percent(share(report.strategies['overwork-lead'].resigned, report.strategies['overwork-lead'].games)), met: share(report.strategies['overwork-lead'].resigned, report.strategies['overwork-lead'].games) >= 0.9 },
     { name: 'Neglecting people can end in burnout', value: percent(share(report.strategies['neglect-people'].burnedOut, report.strategies['neglect-people'].games)), met: report.strategies['neglect-people'].burnedOut > 0 },
     { name: 'Protecting the whole team never ends in burnout', value: `${report.strategies['protect-team'].burnedOut} games`, met: report.strategies['protect-team'].burnedOut === 0 },
     { name: 'Every game ends with someone stretched', value: rested === 0 ? 'all games' : `${rested} games without`, met: rested === 0 },

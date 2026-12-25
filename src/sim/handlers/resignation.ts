@@ -10,8 +10,11 @@ export function resolveResignation(state: GameState, choice: Choice): void {
   if (choice.id === 'investigate') return
 
   const lead = state.roles.incidentLead
-  if (!state.facts[`${lead}.${ruleFacts.staying}`]) state.teammates[lead].left = true
-  for (const id of teammateIds) {
-    if (state.teammates[id].trust <= balance.departureTrust) state.teammates[id].left = true
+  const leaving = teammateIds.filter((id) => state.teammates[id].trust <= balance.departureTrust)
+  if (!state.facts[`${lead}.${ruleFacts.staying}`]) leaving.push(lead)
+  // The fact lets later events be worded without them.
+  for (const id of leaving) {
+    state.teammates[id].left = true
+    state.facts[`${id}.${ruleFacts.quit}`] = true
   }
 }

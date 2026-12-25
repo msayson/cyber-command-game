@@ -15,6 +15,7 @@ import {
   castTeammate,
   choiceOffers,
   choiceText,
+  closeMonth,
   createInitialState,
   deserializeSave,
   finalReview,
@@ -33,7 +34,7 @@ const snapshotSchema = z.object({
   publicTrust: z.number(),
   stress: z.number(),
   sectors: z.record(z.string(), z.number()),
-  teammates: z.record(z.string(), z.object({ trust: z.number(), strain: z.number(), response: z.number() })),
+  teammates: z.record(z.string(), z.object({ trust: z.number(), strain: z.number(), response: z.number(), left: z.boolean().optional() })),
 })
 
 const viewSchema = z.discriminatedUnion('kind', [
@@ -113,8 +114,8 @@ function snapshot(state: GameState): Snapshot {
     stress: state.stress,
     sectors: Object.fromEntries(sectorIds.map((id) => [id, state.sectors[id].level])),
     teammates: Object.fromEntries(teammateIds.map((id) => {
-      const { trust, strain, skill } = state.teammates[id]
-      return [id, { trust, strain, response: skill.response }]
+      const { trust, strain, skill, left } = state.teammates[id]
+      return [id, { trust, strain, response: skill.response, left }]
     })),
   }
 }
@@ -223,7 +224,7 @@ function step(session: Session): Session {
 
   const talked = state.causes.some((cause) =>
     cause.month === state.month && events.some((event) => event.id === cause.eventId && event.kind === 'conversation'))
-  if (!talked && !state.ended) {
+  if (!talked && !state.ended && !state.closing) {
     if (nextEvent(state, events) || availableConversations(state, events).length > 0) {
       return at({ kind: 'decide', conversationId: null })
     }
@@ -231,8 +232,11 @@ function step(session: Session): Session {
   if (state.ended || state.month >= 6) return at({ kind: 'review' })
 
   const month = state.month
+  closeMonth(state)
+  // A resignation is answered before the month is reported and the next one begins.
+  if (nextEvent(state, events)) return at({ kind: 'decide', conversationId: null })
   advanceMonth(state)
-  const quit = teammateIds.filter((id) => state.teammates[id].left && !session.state.teammates[id].left)
+  const quit = teammateIds.filter((id) => state.teammates[id].left && !session.monthStart.teammates[id].left)
   const notes = monthNotes(session.monthStart, state, quit)
   return at({ kind: 'month-end', month, notes, moved: monthMoves(session.monthStart, state) }, snapshot(state))
 }
@@ -309,8 +313,9 @@ export function scene(session: Session): Scene | undefined {
       return page(intro.title, intro.paragraphs, intro.button)
     case 'briefing': {
       const briefing = briefings[state.month]
-      return page(briefing.title, briefing.paragraphs.map((text) => renderText(text, names)), labels.continue,
-        named(briefing.paragraphs, names))
+      const gone = state.teammates[state.roles.incidentLead].left
+      const paragraphs = (gone && briefing.withoutLead) || briefing.paragraphs
+      return page(briefing.title, paragraphs.map((text) => renderText(text, names)), labels.continue, named(paragraphs, names))
     }
     case 'decide': {
       const event = pending(session)

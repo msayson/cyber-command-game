@@ -16,7 +16,6 @@ export default eventSchema.parse({
       result: 'Both programs start. {lead} says "Good" about the backups and nothing about the deputy. That afternoon {lead.subject} quietly takes the on-call phone off charge and puts it back in {lead.possessive} own pocket.',
       cause: 'You funded hospitals and schools and left {lead} without a deputy.',
       cost: 6,
-      recommendedBy: 'lead',
       effects: [
         { type: 'security', sector: 'hospitals', amount: 1 },
         { type: 'security', sector: 'schools', amount: 1 },

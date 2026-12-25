@@ -304,7 +304,7 @@ Start at strain 35, trust 40. Clamp both to 0-100.
 | Choice | Strain | Trust |
 |---|---|---|
 | Event 1: Steve leads / you take over / team | +10 / 0 / +5 | +10 / -5 / +5 |
-| Event 3: hospital backups funded (his advice) | -5 | 0 |
+| Event 3: hospital backups and a deputy (his advice) | -5 | 0 |
 | Event 3: deputy funded / not funded | see next row | +5 / -10 |
 | Each month 2-5 | +5, or 0 from month 3 with a deputy | 0 |
 | Each month 4-5, if Tomas trained | -5 | 0 |
@@ -319,7 +319,7 @@ Start at strain 35, trust 40. Clamp both to 0-100.
 
 **When Steve is busy (no quiet-month relief):** month 3 if his leave is cancelled; month 4 unless a trained Tomas leads; month 5 if he handles event 9, and always with the deputy gap.
 
-**He resigns in month 6 if strain is 60 or more, or trust is 20 or less.** Otherwise play 11B.
+**He resigns at a month end** after 3 month ends in a row near breaking (strain 60 or more), or at once if trust is broken (20 or less) while worn out or worse (strain 45 or more). The resignation scene plays before the next month starts. If he isn't kept, he is gone at once: later events are reworded, their costs fall on the player, and work he would have taken can go to Tomas at a heavy strain cost. Otherwise play 11B.
 
 In event files, write these as effect sizes: 5 is small, 10 medium, 15 large and 20 severe. The monthly changes are rules in `balance.ts`, not events. Store "deputy funded" as the fact `deputy_funded`. The rules read it, along with `in_training` and `trained`; see `ruleFacts` in `facts.ts`.
 
@@ -327,13 +327,13 @@ In event files, write these as effect sizes: 5 is small, 10 medium, 15 large and
 
 | Situation | Chance Steve resigns |
 |---|---|
-| All games | 27% |
-| Deputy funded | 13% |
-| No deputy | 55% |
-| No deputy, 0-1 good calls | 100% |
-| No deputy, 3 good calls | 82% |
-| No deputy, 4 good calls | 51% |
-| No deputy, 5 good calls | 7% |
+| All games | 13% |
+| Deputy funded | 4% |
+| No deputy | 30% |
+| No deputy, 0-1 good calls | 82% |
+| No deputy, 3 good calls | 40% |
+| No deputy, 4 good calls | 23% |
+| No deputy, 5 good calls | 9% |
 | No deputy, all 6 good calls | 0% |
 
 The six good calls: Steve doesn't lead event 1 alone; at least two conversations with him in months 2-5; he keeps his leave; he doesn't lead event 7 alone; he isn't blamed; outside help in event 9.
@@ -344,7 +344,7 @@ All other numbers are for the agent to propose in `balance.ts` and tune in Phase
 
 | Response | Requirement | Gain | Cost |
 |---|---|---|---|
-| Investigate | Trust 50+ | The real reason, then choose again. Compromise no longer upsets teammates; Conciliatory gains teammates' trust | Player stress +5 |
+| Investigate | Trust 21+ (not broken) | The real reason, then choose again. Compromise no longer upsets teammates; Conciliatory gains teammates' trust | Player stress +5 |
 | Aggressive | None | Blaming him publicly helps your review | Team trust collapses; others may leave |
 | Compromise | 2 budget to offer; trust 40+ to succeed | He stays three months | The budget; teammates notice the special deal and lose trust |
 | Conciliatory | None | He helps find a successor and will take your call later | Capability drops now |
@@ -413,7 +413,7 @@ Add all 15 events, 11 conversations, Steve's numbers, the resignation and the fi
 Write `npm run sim` to play 10,000 seeded games each with random, cautious, overwork-Steve, protect-Steve, protect-team and neglect-people strategies.
 
 **Done when:**
-- Random play makes Steve resign in 25-45% of games.
+- Random play makes Steve resign in 5-20% of games, and overworking him does in at least 90%.
 - With no deputy, he resigns in at least 90% of games with 0-1 good calls, and at most 15% with 5-6.
 - Player stress reaches 70 in 5-20% of random games.
 - No strategy is confirmed in more than 80% of games.
@@ -506,7 +506,7 @@ Wrap the game in Electron, move saves to files and build a Windows installer. If
 
 ## Quitting
 
-At each month end, Nadia or Tomas quits after 2 month ends in a row near breaking (strain 60 or more), or 2 in a row with broken trust (20 or less) while worn out or worse (strain 45 or more). The incident lead is exempt and leaves only through the resignation. A departure sets the teammate's `quit` fact, counts as "a teammate has left" in the verdict, and no choice can require anything of someone who has gone. In practice it first happens going into month 6; any earlier month that names them would need new wording.
+At each month end, Nadia or Tomas quits after 2 month ends in a row near breaking (strain 60 or more), or 2 in a row with broken trust (20 or less) while worn out or worse (strain 45 or more). The incident lead leaves only through the resignation, under the rule in Steve's numbers. A departure sets the teammate's `quit` fact, counts as "a teammate has left" in the verdict, and no choice can require anything of someone who has gone. In practice it first happens going into month 6; any earlier month that names them would need new wording.
 
 ## Upcoming work: what player stress does
 

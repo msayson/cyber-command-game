@@ -22,7 +22,7 @@ const events = [
     choice('team', [strain('small'), trust('small')]),
   ] }),
   event('e3', { when: { month: [2, 2] }, choices: [
-    choice('hospitals-schools', [trust('-medium')], { recommendedBy: 'lead' }),
+    choice('hospitals-schools', [trust('-medium')]),
     choice('hospitals-deputy', [trust('small'), remember('deputy_funded')], { recommendedBy: 'lead' }),
     choice('schools-deputy', [trust('small'), remember('deputy_funded')]),
   ] }),
@@ -107,7 +107,8 @@ test.each(['fixture', 'demo'])("Steve's resignation odds match the plan: %s even
       state.budget = 100
       const holdBackStress = () => { state.stress = Math.min(state.stress, balance.stress.carefulLostAt - 1) }
       const choices = demoChoices(picks)
-      playSixMonths(state, demoEvents, {
+      // The table asks whether he resigns, so the scene itself is left out.
+      playSixMonths(state, demoEvents.filter((item) => item.handler !== 'resignation'), {
         choose: (item, choiceIds) => {
           holdBackStress()
           return choices[item.id] ?? choiceIds[0]
@@ -120,9 +121,7 @@ test.each(['fixture', 'demo'])("Steve's resignation odds match the plan: %s even
       })
     }
     if (source === 'demo') expect(state.ending).not.toBe('burnout')
-    const { strain: finalStrain, trust: finalTrust } = state.teammates.steve
-    const resigned = finalStrain >= 60 || finalTrust <= 20
-    if (source === 'demo') expect(Boolean(state.facts['steve.resigning'])).toBe(resigned)
+    const resigned = Boolean(state.facts['steve.resigning'])
 
     // Each option is equally likely, and each available teammate is equally likely to be chosen.
     let weight = e5 === 'keep' ? 2 : 1
@@ -159,6 +158,6 @@ test.each(['fixture', 'demo'])("Steve's resignation odds match the plan: %s even
     good6: percent('good 6'),
   }).toEqual(source === 'fixture'
     // The fixture never stresses the player, so its conversations are never weakened.
-    ? { all: 26, deputy: 12, noDeputy: 53, good01: 100, good3: 79, good4: 48, good5: 6, good6: 0 }
-    : { all: 27, deputy: 13, noDeputy: 55, good01: 100, good3: 82, good4: 51, good5: 7, good6: 0 })
+    ? { all: 11, deputy: 3, noDeputy: 27, good01: 82, good3: 36, good4: 19, good5: 7, good6: 0 }
+    : { all: 13, deputy: 4, noDeputy: 30, good01: 82, good3: 40, good4: 23, good5: 9, good6: 0 })
 }, 120_000)

@@ -22,12 +22,20 @@ export default eventSchema.parse({
         { type: 'trust', who: 'lead', size: '-small', if: { facts: ['junior.led_breach'] } },
         { type: 'strain', who: 'junior', size: 'large', if: { facts: ['junior.led_breach'] } },
         { type: 'trust', who: 'junior', size: '-severe', if: { facts: ['junior.led_breach'] } },
+        { type: 'trust', who: 'junior', size: '-medium', if: { notFacts: ['junior.led_breach'], facts: ['lead.quit'] } },
       ],
       variants: [
         {
           if: { facts: ['junior.led_breach'] },
           label: 'Confirm it was {junior}',
           tradeoff: 'The press moves on.',
+        },
+        {
+          if: { facts: ['lead.quit'] },
+          label: 'Say it was {lead}, who has left',
+          tradeoff: 'The public likes an answer. {lead} is not here to reply.',
+          result: 'You give the name of someone who no longer works here. The Courier runs it and moves on. In the office, nobody says anything for most of the afternoon.',
+          cause: 'You blamed the breach on a lead who had already gone.',
         },
       ],
     },
@@ -37,6 +45,12 @@ export default eventSchema.parse({
       tradeoff: 'The public will hold it against the office, and you.',
       result: 'You tell Okafor the decisions were yours and the account review was your responsibility. The headline has your name in it, and the board chair rings at 18:20. The next morning there is coffee on your desk, the good kind. {lead} denies knowing anything about it.',
       cause: 'You took the blame for the breach yourself.',
+      variants: [
+        {
+          if: { facts: ['lead.quit'] },
+          result: 'You tell Okafor the decisions were yours and the account review was your responsibility. The headline has your name in it, and the board chair rings at 18:20. The next morning there is coffee on your desk, the good kind.',
+        },
+      ],
       effects: [
         { type: 'publicTrust', size: '-medium' },
         { type: 'trust', who: 'lead', size: 'medium' },

@@ -47,6 +47,8 @@ export interface GameState {
   causes: CauseEntry[]
   busy: { player: boolean; teammates: Partial<Record<TeammateId, boolean>> }
   scheduled: ScheduledFact[]
+  /** True between a month's last decision and the next month: only a resignation can happen. */
+  closing: boolean
   ended: boolean
   ending: 'resignation' | 'probation' | 'burnout' | 'none' | null
 }
@@ -94,6 +96,7 @@ export function createInitialState(
     causes: [],
     busy: { player: false, teammates: {} },
     scheduled: [],
+    closing: false,
     ended: false,
     ending: null,
   }
