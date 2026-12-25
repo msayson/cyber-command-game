@@ -126,7 +126,7 @@ export function validateEvents(events: GameEvent[]): string[] {
     const texts = [event.title, event.text]
     for (const variant of event.variants ?? []) {
       conditionChecks(variant.if, cast, errors, event.id, readFacts)
-      texts.push(variant.text)
+      texts.push(variant.text, ...(variant.title ? [variant.title] : []))
     }
     for (const choice of event.choices) {
       texts.push(choice.label, choice.tradeoff, choice.result, choice.cause)

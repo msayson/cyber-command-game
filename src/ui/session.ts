@@ -14,7 +14,7 @@ import {
   castEvent,
   castTeammate,
   choiceOffers,
-  checkLimitBeforeReview, choiceText,
+  checkLimitBeforeReview, choiceText, type Cast,
   closeMonth,
   createInitialState,
   deserializeSave,
@@ -270,7 +270,7 @@ export function choose(session: Session, choiceId: string): Session {
   const state = structuredClone(session.state)
   const cast = castEvent(state, event)
   const text = choiceText(state, option, cast)
-  const title = renderText(event.title, cast)
+  const title = renderText(titleOf(state, event, cast), cast)
   applyChoice(state, event, option, cast)
   // A game over is shown at once.
   if (state.ending === 'burnout' || state.ending === 'teamGone') return { ...session, state, view: { kind: 'review' } }
@@ -279,16 +279,20 @@ export function choose(session: Session, choiceId: string): Session {
   return { ...session, state, view: { kind: 'result', title, choice: text.label, result: text.result, note, reactions } }
 }
 
+const titleOf = (state: GameState, event: GameEvent, cast: Cast) =>
+  event.variants?.find((item) => matchesCondition(state, cast, item.if))?.title ?? event.title
+
 function eventScene(state: GameState, event: GameEvent): Scene {
   const cast = castEvent(state, event)
   const variant = event.variants?.find((item) => matchesCondition(state, cast, item.if))
   const offers = choiceOffers(state, event)
   const conversationWith = event.kind === 'conversation' ? castTeammate(cast, event.with ?? '') : undefined
+  const title = titleOf(state, event, cast)
   return {
-    cast: conversationWith ? [conversationWith] : named([event.title, variant?.text ?? event.text], cast),
+    cast: conversationWith ? [conversationWith] : named([title, variant?.text ?? event.text], cast),
     type: 'event',
     id: event.id,
-    title: renderText(event.title, cast),
+    title: renderText(title, cast),
     paragraphs: renderText(variant?.text ?? event.text, cast).split('\n\n'),
     choices: event.choices.flatMap((option) => {
       const { cost, status } = offers.find((offer) => offer.id === option.id)!

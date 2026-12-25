@@ -60,6 +60,7 @@ export const effectSchema = z.discriminatedUnion('type', [
 
 export const variantSchema = z.object({
   if: conditionSchema,
+  title: z.string().min(1).optional(),
   text: z.string().min(1),
 })
 

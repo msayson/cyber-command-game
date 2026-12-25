@@ -274,7 +274,7 @@ Events 1-12 and 16-19 are story events, except event 10, which is a conversation
 | 12 | 6 | Probation review | Final verdict |
 | 13-15 | 2-5 | Three filler events, two drawn by seed | Budget cut, vendor offer, good press |
 | 16 | 3 | A shared supplier goes dark | Hospitals first, schools first, or strip the agency watch |
-| 17 | 4 | An exploited gateway flaw in all three sectors | Which sector gets nobody |
+| 17 | 4 | An exploited gateway flaw in all three sectors | Which sector gets nobody. With the partner lead or junior gone, only one sector is covered; both uncovered ones weaken, but only one returns in month 5 (hospitals first, then schools) |
 | 18 | 6 | The board wants a full account in 72 hours | Nadia, Tomas, or everyone carries it |
 | 19 | 5 | The door you left open | Shut the sector down, keep it running while records leak, or send Nadia and Tomas in |
 
