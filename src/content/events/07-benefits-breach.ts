@@ -46,6 +46,20 @@ export default eventSchema.parse({
       handledBy: 'junior',
       variants: [
         {
+          if: { facts: ['junior.quit', 'lead.quit'] },
+          label: 'Let the agency\'s own staff run it',
+          tradeoff: 'You have nobody to send. It goes slower, and people will notice.',
+          result: 'The agency\'s two administrators work it from a checklist you dictate over the phone. The account is closed on Saturday afternoon, and the notice to Congress goes late on the last day allowed.',
+          cause: 'You left the benefits breach to the agency\'s own staff.',
+        },
+        {
+          if: { facts: ['junior.quit'] },
+          label: 'Let the agency\'s own staff run it',
+          tradeoff: '{lead} only checks their work. It goes slower, and people will notice.',
+          result: 'The agency\'s two administrators work it from a checklist, with {lead} checking by phone between other things. The account is closed on Saturday afternoon, and the notice to Congress goes late on the last day allowed.',
+          cause: 'You left the benefits breach to the agency\'s own staff.',
+        },
+        {
           if: { facts: ['lead.quit'], people: [{ who: 'junior', stat: 'response', below: 3 }] },
           tradeoff: '{junior} can grow into it. If {junior.subject} is not ready, it lands on you.',
           result: '{junior} loses the thread by the second night, and there is nobody to hand it to but you.',
@@ -68,7 +82,9 @@ export default eventSchema.parse({
         { type: 'strain', who: 'junior', size: 'medium', if: { facts: ['lead.quit'] } },
         { type: 'busy', who: 'junior' },
         { type: 'trust', who: 'junior', size: 'small' },
-        { type: 'remember', fact: 'junior.led_breach' },
+        { type: 'remember', fact: 'junior.led_breach', if: { notFacts: ['junior.quit'] } },
+        // With the junior gone, this is the agency going it alone.
+        { type: 'publicTrust', size: '-medium', if: { facts: ['junior.quit'] } },
         {
           type: 'security',
           sector: 'agencies',
@@ -105,7 +121,7 @@ export default eventSchema.parse({
       tradeoff: 'One person in charge and a second pair of hands. It costs everyone\'s weekend, including yours.',
       result: '{lead} runs the response and gives {junior} the claimant list. You take the agency\'s director and the calls from Congress. It is handled well. Three people order food at midnight and eat it without speaking.',
       cause: '{lead} led the benefits breach with {junior} in support.',
-      requires: { value: { name: 'stress', below: 75 } },
+      requires: { value: { name: 'stress', below: 75 }, notFacts: ['junior.quit'] },
       variants: [
         {
           if: { facts: ['lead.quit'] },

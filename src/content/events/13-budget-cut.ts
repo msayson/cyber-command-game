@@ -8,6 +8,9 @@ export default eventSchema.parse({
   when: { month: [2, 5] },
   cast: { partner: 'partnerLead', junior: 'junior' },
   text: 'A circular arrives from the treasury at 17:05 on a Friday. Every office returns a share of its remaining budget, effective immediately, in the interest of shared discipline.\n\nThere is an appeals process. It reports after your review. You can give up reserve money, or you can cancel the round of partner visits {partner} has spent weeks arranging.',
+  variants: [
+    { if: { facts: ['partner.quit'] }, text: 'A circular arrives from the treasury at 17:05 on a Friday. Every office returns a share of its remaining budget, effective immediately, in the interest of shared discipline.\n\nThere is an appeals process. It reports after your review. You can give up reserve money, or you can cancel the round of partner visits {partner} had spent weeks arranging before leaving.' },
+  ],
   choices: [
     {
       id: 'absorb',
@@ -25,7 +28,15 @@ export default eventSchema.parse({
       tradeoff: 'The reserve is untouched. Partners notice the cancellations.',
       result: '{partner} cancels a round of visits, one apologetic call at a time. A school district says it understands. A hospital says it expected as much. {partner} eats lunch at {partner.possessive} desk all week.',
       cause: 'You cut partner outreach to protect the reserve.',
+      variants: [
+        {
+          if: { facts: ['partner.quit'] },
+          tradeoff: 'The reserve is untouched. You make the calls, and partners notice the cancellations.',
+          result: 'You cancel the round of visits yourself, working from a list with first names and no notes. A school district asks who you are. A hospital says it expected as much. The calls take most of a week.',
+        },
+      ],
       effects: [
+        { type: 'stress', size: 'small', if: { facts: ['partner.quit'] } },
         { type: 'publicTrust', size: '-small' },
         { type: 'trust', who: 'partner', size: '-small' },
       ],

@@ -8,6 +8,9 @@ export default eventSchema.parse({
   when: { month: [2, 5], sectors: [{ sector: 'agencies', below: 3 }] },
   cast: { partner: 'partnerLead' },
   text: 'A monitoring vendor offers to watch the government agency networks around the clock, with a first-year discount that expires on Friday, as these discounts always do.\n\nTheir slides are mostly arrows. Underneath, the service is real: someone awake at night who will ring when an account does something it has never done. {partner} has heard decent things from another office.',
+  variants: [
+    { if: { facts: ['partner.quit'] }, text: 'A monitoring vendor offers to watch the government agency networks around the clock, with a first-year discount that expires on Friday, as these discounts always do.\n\nTheir slides are mostly arrows. Underneath, the service is real: someone awake at night who will ring when an account does something it has never done. Another office speaks decently of it.' },
+  ],
   choices: [
     {
       id: 'buy',
