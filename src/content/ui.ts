@@ -141,6 +141,8 @@ export const memo = {
   deputy: 'Fund a deputy for the incident lead. One person cannot be the only one rung at night.',
   sector: '{sector} are still exposed. Start there.',
   gone: '{name} has left. Find out why before you hire anyone.',
+  // Used instead when more than one has gone.
+  goneSeveral: 'I lost good people. Find out why they left before you hire replacements.',
   worn: '{name} is worn out. Give {name} time off before you ask for anything more.',
   always: [
     'Say what will not get done, early and in writing. The board cannot fund a gap it has not been shown.',

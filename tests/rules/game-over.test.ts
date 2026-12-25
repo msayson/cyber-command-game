@@ -102,3 +102,15 @@ describe('the whole team gone', () => {
     expect(state.ended).toBe(false)
   })
 })
+
+test.each([
+  [['nadia'], 'Nadia has left. Find out why before you hire anyone.'],
+  [['nadia', 'tomas'], 'I lost good people. Find out why they left before you hire replacements.'],
+] as [('nadia' | 'tomas')[], string][])('the memo sums up who left: %s', (gone, line) => {
+  const session = newSession(1)
+  Object.assign(session.state, { ended: true, ending: 'burnout' })
+  for (const id of gone) session.state.teammates[id].left = true
+  const text = shown({ ...session, view: { kind: 'review' } })
+  expect(text).toContain(line)
+  expect(text.match(/Find out why/g)).toHaveLength(1)
+})

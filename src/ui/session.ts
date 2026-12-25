@@ -382,10 +382,11 @@ function gameOverScene(state: GameState): Scene {
 function advice(state: GameState): string[] {
   const staff = teammateIds.map((id) => ({ ...state.teammates[id], name: teammates[id].name }))
   const needsDeputy = !state.facts.deputy_funded && !state.teammates[state.roles.incidentLead].left
+  const gone = staff.filter((mate) => mate.left)
   return [
     ...(needsDeputy ? [memo.deputy] : []),
     ...sectorIds.filter((id) => state.sectors[id].level === 1).map((id) => fill(memo.sector, { sector: sectorNames[id] })),
-    ...staff.filter((mate) => mate.left).map((mate) => fill(memo.gone, { name: mate.name })),
+    ...(gone.length > 1 ? [memo.goneSeveral] : gone.map((mate) => fill(memo.gone, { name: mate.name }))),
     ...staff.filter((mate) => !mate.left && mate.strain >= balance.display.strain[1])
       .map((mate) => fill(memo.worn, { name: mate.name })),
     ...memo.always,
