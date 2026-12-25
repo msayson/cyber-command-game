@@ -75,6 +75,11 @@ export const facts = {
     description: 'A resigning teammate accepted a deal to stay.',
     values: ['false', 'true'],
   },
+  quit: {
+    id: 'quit',
+    description: 'A teammate quit, worn out or no longer trusting the player.',
+    values: ['false', 'true'],
+  },
 } satisfies Record<string, FactDefinition>
 
 export type FactId = keyof typeof facts
@@ -86,7 +91,8 @@ export const ruleFacts = {
   trained: 'trained',
   resigning: 'resigning',
   staying: 'staying',
+  quit: 'quit',
 } as const
 
 // Facts the rules set themselves, so no event has to.
-export const ruleSetFacts = [ruleFacts.trained, ruleFacts.resigning] as const
+export const ruleSetFacts = [ruleFacts.trained, ruleFacts.resigning, ruleFacts.quit] as const

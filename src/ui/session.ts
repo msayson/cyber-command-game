@@ -4,7 +4,7 @@ import { contentVersion, events, teammates } from '../content'
 import type { GameEvent } from '../content/schema'
 import type { TeammateId } from '../content/team'
 import {
-  briefings, conversationPicker, intro, labels, monthEnd, reactionText, reviewText, sectorNames, sectorWords, verdicts,
+  briefings, burnout, conversationDistracted, conversationPicker, intro, labels, monthEnd, reactionText, reviewText, sectorNames, sectorWords, verdicts,
 } from '../content/ui'
 import {
   advanceMonth,
@@ -18,6 +18,7 @@ import {
   createInitialState,
   deserializeSave,
   finalReview,
+  isDistracted,
   matchesCondition,
   nextEvent,
   renderText,
@@ -44,6 +45,7 @@ const viewSchema = z.discriminatedUnion('kind', [
     title: z.string(),
     choice: z.string(),
     result: z.string(),
+    note: z.string().optional(),
     reactions: z.array(z.object({ id: z.enum(teammateIds), mood: z.enum(moods), text: z.string() })),
   }),
   z.object({ kind: z.literal('month-end'), month: z.number(), notes: z.array(z.string()) }),
@@ -152,13 +154,14 @@ function standing(state: GameState): Reaction[] {
 const withReactions = (screen: Scene, reactions: Reaction[]): Scene =>
   ({ ...screen, cast: reactions.map((item) => item.id), reactions })
 
-function monthNotes(before: Snapshot, state: GameState): string[] {
+function monthNotes(before: Snapshot, state: GameState, quit: TeammateId[]): string[] {
   const notes: string[] = []
   const moved = (change: number, up: string, down: string, values: Record<string, string> = {}) => {
     if (change !== 0) notes.push(fill(change > 0 ? up : down, values))
   }
   moved(state.publicTrust - before.publicTrust, monthEnd.publicUp, monthEnd.publicDown)
   moved(state.stress - before.stress, monthEnd.stressUp, monthEnd.stressDown)
+  notes.push(...quit.map((id) => fill(monthEnd.quit, { name: teammates[id].name })))
   for (const id of teammateIds) {
     const { trust, strain, skill, left } = state.teammates[id]
     if (left) continue
@@ -192,7 +195,8 @@ function step(session: Session): Session {
 
   const month = state.month
   advanceMonth(state)
-  return at({ kind: 'month-end', month, notes: monthNotes(session.monthStart, state) }, snapshot(state))
+  const quit = teammateIds.filter((id) => state.teammates[id].left && !session.state.teammates[id].left)
+  return at({ kind: 'month-end', month, notes: monthNotes(session.monthStart, state, quit) }, snapshot(state))
 }
 
 /** Moves past a screen with nothing to decide. */
@@ -223,7 +227,8 @@ export function choose(session: Session, choiceId: string): Session {
   const title = renderText(event.title, cast)
   applyChoice(state, event, option, cast)
   const reactions = reactionsTo(session.state, state)
-  return { ...session, state, view: { kind: 'result', title, choice: text.label, result: text.result, reactions } }
+  const note = event.kind === 'conversation' && isDistracted(session.state) ? conversationDistracted : undefined
+  return { ...session, state, view: { kind: 'result', title, choice: text.label, result: text.result, note, reactions } }
 }
 
 function eventScene(state: GameState, event: GameEvent): Scene {
@@ -282,10 +287,11 @@ export function scene(session: Session): Scene | undefined {
       }
     }
     case 'result':
-      return withReactions(page(view.title, [view.choice, view.result]), view.reactions)
+      return withReactions(page(view.title, [view.choice, view.result, ...(view.note ? [view.note] : [])]), view.reactions)
     case 'month-end':
       return withReactions(page(fill(monthEnd.title, { month: view.month }), view.notes), standing(state))
     case 'review': {
+      if (state.ending === 'burnout') return burnoutScene(state)
       const { verdict, causes } = finalReview(structuredClone(state))
       return withReactions(page(verdicts[verdict].title, [
         ...verdicts[verdict].paragraphs,
@@ -299,6 +305,21 @@ export function scene(session: Session): Scene | undefined {
       ], null), standing(state))
     }
   }
+}
+
+/** No verdict: the player left before the board could give one. */
+function burnoutScene(state: GameState): Scene {
+  const { causes } = finalReview(structuredClone(state))
+  // Quote what piled the stress on. Monthly pressure has no choice behind it, so fall back to the rest.
+  const stressful = state.causes.filter((cause) => events.find((event) => event.id === cause.eventId)?.choices
+    .find((choice) => choice.id === cause.choiceId)?.effects
+    .some((effect) => effect.type === 'stress' && !effect.size.startsWith('-')))
+  const quoted = stressful.length > 0 ? stressful.slice(-causes.length) : causes
+  return withReactions(page(burnout.title, [
+    ...burnout.paragraphs,
+    reviewText.causes,
+    ...quoted.map((cause) => cause.cause),
+  ], null), standing(state))
 }
 
 function lastResult(state: GameState): string {

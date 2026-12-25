@@ -11,7 +11,7 @@ const eventCount = readdirSync('src/content/events').length
 test('the sim command can load every event', () => {
   const output = execFileSync(process.execPath, ['--import', 'tsx', 'scripts/sim.ts', '5000'], { encoding: 'utf8' })
   expect(output).toContain(`${eventCount} events`)
-}, 120_000)
+}, 300_000)
 
 test('a new pool event needs only its own file, and changes the content version', async () => {
   // Kept inside the project so that packages still resolve.

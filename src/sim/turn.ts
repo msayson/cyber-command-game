@@ -101,6 +101,22 @@ function checkResignation(state: GameState): void {
   }
 }
 
+/** The incident lead is left to the resignation in month 6. */
+function checkQuitting(state: GameState): void {
+  const { quit, departureTrust } = balance
+  for (const id of teammateIds) {
+    const mate = state.teammates[id]
+    if (id === state.roles.incidentLead || mate.left) continue
+    mate.nearBreakingMonths = mate.strain >= quit.nearBreakingStrain ? mate.nearBreakingMonths + 1 : 0
+    const estranged = mate.trust <= departureTrust && mate.strain >= quit.brokenTrustStrain
+    mate.estrangedMonths = estranged ? mate.estrangedMonths + 1 : 0
+    if (mate.nearBreakingMonths >= quit.nearBreakingMonths || mate.estrangedMonths >= quit.brokenTrustMonths) {
+      mate.left = true
+      state.facts[`${id}.${ruleFacts.quit}`] = true
+    }
+  }
+}
+
 /** Apply month-end changes, then move to the next month. */
 export function advanceMonth(state: GameState): void {
   if (state.ended) return
@@ -109,6 +125,7 @@ export function advanceMonth(state: GameState): void {
     applyQuietMonth(state)
   }
   finishTraining(state)
+  checkQuitting(state)
   state.busy = { player: false, teammates: {} }
   if (state.month < 6) state.month += 1
   processScheduledFacts(state)

@@ -19,9 +19,14 @@ export interface StrategyReport {
   games: number
   resigned: number
   stressed: number
-  /** Games where someone still on the team ends stretched or worse, or nobody is left to be. */
+  /**
+   * Games where someone still on the team ends stretched or worse, or nobody is left to be.
+   * A burnout ends the game early, so it counts here without being asked.
+   */
   stretched: number
   verdicts: Record<Verdict, number>
+  /** Games the player quit before any verdict. */
+  burnedOut: number
   /** Games where outside help came up, and how many of those could not afford it. */
   gapHits: number
   helpUnaffordable: number
@@ -112,7 +117,7 @@ export function buildReport(events: GameEvent[], contentVersion: string, games: 
 
   for (const strategy of strategies) {
     const totals: StrategyReport = {
-      games, resigned: 0, stressed: 0, stretched: 0, gapHits: 0, helpUnaffordable: 0,
+      games, resigned: 0, stressed: 0, stretched: 0, gapHits: 0, helpUnaffordable: 0, burnedOut: 0,
       verdicts: { confirmed: 0, extended: 0, fired: 0 },
       noDeputy: Array.from({ length: 7 }, () => ({ games: 0, resigned: 0 })),
     }
@@ -150,10 +155,13 @@ export function buildReport(events: GameEvent[], contentVersion: string, games: 
       const resigned = Boolean(state.facts[`${state.roles.incidentLead}.resigning`])
       totals.resigned += Number(resigned)
       totals.stressed += Number(peakStress >= stressLine)
+      const quit = state.ending === 'burnout'
       const staff = teammateIds.map((id) => state.teammates[id]).filter((mate) => !mate.left)
-      totals.stretched += Number(staff.length === 0 || staff.some((mate) => mate.strain >= balance.display.strain[0]))
-      totals.verdicts[verdict(state)] += 1
-      if (!state.facts.deputy_funded) {
+      totals.stretched += Number(quit || staff.length === 0 || staff.some((mate) => mate.strain >= balance.display.strain[0]))
+      totals.burnedOut += Number(quit)
+      if (!quit) totals.verdicts[verdict(state)] += 1
+      // A game that ends in burnout never reaches the lead's decision.
+      if (!quit && !state.facts.deputy_funded) {
         const row = totals.noDeputy[goodCalls(state)]
         row.games += 1
         row.resigned += Number(resigned)
@@ -193,6 +201,8 @@ export function targets(report: Report): Target[] {
   const team = confirmedShare('protect-team')
   const others = Math.max(...strategies.filter((name) => name !== 'protect-team').map(confirmedShare))
   const firedShare = (name: Strategy) => share(report.strategies[name].verdicts.fired, report.strategies[name].games)
+  const failedShare = (name: Strategy) =>
+    share(report.strategies[name].verdicts.fired + report.strategies[name].burnedOut, report.strategies[name].games)
   const rested = strategies.reduce((sum, name) => sum + report.strategies[name].games - report.strategies[name].stretched, 0)
   const never = [...Object.entries(report.events), ...Object.entries(report.choices)].filter(([, count]) => count === 0)
   const verdicts = (['confirmed', 'extended', 'fired'] as const)
@@ -207,7 +217,9 @@ export function targets(report: Report): Target[] {
     { name: 'Neglecting people is confirmed less often than protecting the lead', value: `${percent(neglect)} against ${percent(caring)}`, met: neglect < caring },
     { name: 'Protecting the whole team is confirmed most often', value: `${percent(team)} against at most ${percent(others)}`, met: team > others },
     { name: 'Protecting the whole team is fired less often than random play', value: `${percent(firedShare('protect-team'))} against ${percent(firedShare('random'))}`, met: firedShare('protect-team') < firedShare('random') },
-    { name: 'Neglecting people is fired more often than random play', value: `${percent(firedShare('neglect-people'))} against ${percent(firedShare('random'))}`, met: firedShare('neglect-people') > firedShare('random') },
+    { name: 'Neglecting people ends in dismissal or burnout more often than random play', value: `${percent(failedShare('neglect-people'))} against ${percent(failedShare('random'))}`, met: failedShare('neglect-people') > failedShare('random') },
+    { name: 'Neglecting people can end in burnout', value: percent(share(report.strategies['neglect-people'].burnedOut, report.strategies['neglect-people'].games)), met: report.strategies['neglect-people'].burnedOut > 0 },
+    { name: 'Protecting the whole team never ends in burnout', value: `${report.strategies['protect-team'].burnedOut} games`, met: report.strategies['protect-team'].burnedOut === 0 },
     { name: 'Every game ends with someone stretched', value: rested === 0 ? 'all games' : `${rested} games without`, met: rested === 0 },
     { name: 'Outside help affordable in at least 75% of random games', value: percent(1 - unaffordable), met: unaffordable <= 0.25 },
     { name: 'Every event and option appears', value: never.map(([key]) => key).join(', ') || 'all', met: never.length === 0 },
@@ -220,12 +232,12 @@ export function formatReport(report: Report): string {
   const lines = ['Targets']
   for (const target of targets(report)) lines.push(`  ${target.met ? 'PASS' : 'MISS'}  ${target.name}: ${target.value}`)
 
-  lines.push('', 'Strategies (resigned, stress 70+, confirmed / extended / fired, no outside help)')
+  lines.push('', 'Strategies (resigned, stress 70+, confirmed / extended / fired, burnout, no outside help)')
   for (const name of strategies) {
     const totals = report.strategies[name]
     const of = (count: number) => percent(share(count, totals.games))
     lines.push(`  ${name.padEnd(15)} ${of(totals.resigned)}, ${of(totals.stressed)}, `
-      + `${of(totals.verdicts.confirmed)} / ${of(totals.verdicts.extended)} / ${of(totals.verdicts.fired)}, `
+      + `${of(totals.verdicts.confirmed)} / ${of(totals.verdicts.extended)} / ${of(totals.verdicts.fired)}, burnout ${of(totals.burnedOut)}, `
       + percent(share(totals.helpUnaffordable, totals.gapHits)))
   }
 

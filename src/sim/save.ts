@@ -20,6 +20,8 @@ const teammateSaveSchema = z.object({
     analysis: z.number(),
   }),
   left: z.boolean(),
+  nearBreakingMonths: z.number(),
+  estrangedMonths: z.number(),
 })
 
 export const saveEnvelopeSchema = z.object({
@@ -60,7 +62,7 @@ export const saveEnvelopeSchema = z.object({
       dueMonth: z.number(),
     })),
     ended: z.boolean(),
-    ending: z.enum(['resignation', 'probation', 'none']).nullable(),
+    ending: z.enum(['resignation', 'probation', 'burnout', 'none']).nullable(),
   }),
 })
 

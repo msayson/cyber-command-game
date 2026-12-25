@@ -218,7 +218,7 @@ There is no revenue system in the demo.
 
 Each is one short scene with two or three replies, stored as `kind: "conversation"`. Write one per teammate for months 2-4, plus Nadia and Tomas for month 5. That makes 11; event 10 is Steve's month 5 scene. They are not counted in the 15 events.
 
-- The teammate chosen gets strain -5 and trust +10. Each one passed over gets trust -3.
+- The teammate chosen gets strain -5 and trust +10, or +5 when player stress is 60 or more. Each one passed over gets trust -3.
 - Planning outreach with Nadia raises public trust only while it is below 60. The choice says so when it won't help.
 - Nadia also reveals one unknown sector. Tomas also hints at who is most strained.
 - While Tomas is training in month 3, he can't be chosen and loses no trust.
@@ -323,17 +323,17 @@ Start at strain 35, trust 40. Clamp both to 0-100.
 
 In event files, write these as effect sizes: 5 is small, 10 medium, 15 large and 20 severe. The monthly changes are rules in `balance.ts`, not events. Store "deputy funded" as the fact `deputy_funded`. The rules read it, along with `in_training` and `trained`; see `ruleFacts` in `facts.ts`.
 
-**Expected results.** Checking every path, with random choices and before budget limits, gives:
+**Expected results.** Checking every path, with random choices, before budget limits and burnout, gives the odds below. They include weaker conversations at high player stress, which add 1-3 points.
 
 | Situation | Chance Steve resigns |
 |---|---|
-| All games | 26% |
-| Deputy funded | 12% |
-| No deputy | 53% |
+| All games | 27% |
+| Deputy funded | 13% |
+| No deputy | 55% |
 | No deputy, 0-1 good calls | 100% |
-| No deputy, 3 good calls | 79% |
-| No deputy, 4 good calls | 48% |
-| No deputy, 5 good calls | 6% |
+| No deputy, 3 good calls | 82% |
+| No deputy, 4 good calls | 51% |
+| No deputy, 5 good calls | 7% |
 | No deputy, all 6 good calls | 0% |
 
 The six good calls: Steve doesn't lead event 1 alone; at least two conversations with him in months 2-5; he keeps his leave; he doesn't lead event 7 alone; he isn't blamed; outside help in event 9.
@@ -417,9 +417,9 @@ Write `npm run sim` to play 10,000 seeded games each with random, cautious, over
 - With no deputy, he resigns in at least 90% of games with 0-1 good calls, and at most 15% with 5-6.
 - Player stress reaches 70 in 5-20% of random games.
 - No strategy is confirmed in more than 80% of games.
-- Neglect-people is confirmed less often than protect-Steve, and fired more often than random play.
+- Neglect-people is confirmed less often than protect-Steve, and dismissed or burned out more often than random play.
 - Protect-team is confirmed more often than any other strategy, and fired less often than random play.
-- Every game that still has a team ends with at least one teammate shown as stretched or worse.
+- Every game that still has a team and doesn't end in burnout ends with at least one teammate shown as stretched or worse.
 - Every option is taken and every ending is reached.
 - The report shows how often pool-event spending leaves too little for outside help, and tuning makes it usually affordable (at least 75% of random games).
 - The report flags any choice whose results are worse in every way than another's.
@@ -504,9 +504,13 @@ Wrap the game in Electron, move saves to files and build a Windows installer. If
 
 **Done when:** it installs and runs offline on a clean Windows PC.
 
+## Quitting
+
+At each month end, Nadia or Tomas quits after 2 month ends in a row near breaking (strain 60 or more), or 2 in a row with broken trust (20 or less) while worn or worse (strain 45 or more). The incident lead is exempt and leaves only through the resignation. A departure sets the teammate's `quit` fact, counts as "a teammate has left" in the verdict, and no choice can require anything of someone who has gone. In practice it first happens going into month 6; any earlier month that names them would need new wording.
+
 ## Upcoming work: what player stress does
 
-Not started. Build one item at a time, tests first. Thresholds are tunable numbers in `balance.ts`. None of this changes Steve's strain or trust.
+S1 and S3 are built; S2 is not started. Build one item at a time, tests first. Thresholds are tunable numbers in `balance.ts`. Only S1 touches Steve's numbers: a distracted talk with him gains less trust.
 
 ### S1: Weaker conversations
 

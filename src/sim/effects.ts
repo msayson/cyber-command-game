@@ -14,6 +14,8 @@ export function choiceText(state: GameState, choice: Choice, cast: Cast): Choice
   return { label: text('label'), tradeoff: text('tradeoff'), result: text('result'), cause: text('cause') }
 }
 
+export const isDistracted = (state: GameState) => state.stress >= balance.stress.distractedAt
+
 export function applyChoice(
   state: GameState,
   event: GameEvent,
@@ -30,6 +32,9 @@ export function applyChoice(
   // Read the text first: effects can change which variant matches.
   const { cause } = choiceText(state, choice, cast)
 
+  // Judged on how the player walked in, not on what this talk does to them.
+  const distracted = isDistracted(state)
+
   state.budget -= choice.cost ?? 0
   let score = 0
   for (const effect of choice.effects) {
@@ -39,7 +44,7 @@ export function applyChoice(
     addStrain(state, castTeammate(cast, choice.recommendedBy), -balance.recommendationStrain)
   }
   if (choice.handledBy) handleIncident(state, castTeammate(cast, choice.handledBy))
-  if (event.kind === 'conversation') applyConversation(state, castTeammate(cast, event.with ?? ''))
+  if (event.kind === 'conversation') applyConversation(state, castTeammate(cast, event.with ?? ''), distracted)
 
   if (event.handler) runHandler(state, event.handler, choice)
 

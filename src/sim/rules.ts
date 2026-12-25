@@ -19,6 +19,10 @@ export function addTrust(state: GameState, id: TeammateId, points: number): void
 
 export function addStress(state: GameState, points: number): void {
   state.stress = clamp(state.stress + points)
+  if (state.stress >= balance.stress.burnoutAt) {
+    state.ended = true
+    state.ending = 'burnout'
+  }
 }
 
 export function isInTraining(state: GameState, id: TeammateId): boolean {
@@ -44,7 +48,9 @@ export function matchesCondition(state: GameState, cast: Cast, condition: GameCo
   if (condition.notFacts?.some(hasFact)) return false
   if (condition.value && !withinLimits(state[condition.value.name], condition.value)) return false
   for (const person of condition.people ?? []) {
-    const { trust, strain, skill } = state.teammates[castTeammate(cast, person.who)]
+    const { trust, strain, skill, left } = state.teammates[castTeammate(cast, person.who)]
+    // Nothing can be asked of someone who has gone.
+    if (left) return false
     if (!withinLimits({ trust, strain, ...skill }[person.stat], person)) return false
   }
   for (const item of condition.sectors ?? []) {
@@ -124,6 +130,7 @@ export function applyEffect(state: GameState, cast: Cast, effect: GameEffect): b
       state.scheduled.push({ fact: resolveFactName(cast, effect.fact), dueMonth: state.month + effect.months })
       break
     case 'end':
+      if (state.ending === 'burnout') break
       state.ended = true
       state.ending = effect.result
       break
@@ -147,11 +154,11 @@ function revealOneSector(state: GameState): void {
 }
 
 /** The chosen teammate feels heard; everyone else present loses a little trust. */
-export function applyConversation(state: GameState, chosen: TeammateId): void {
+export function applyConversation(state: GameState, chosen: TeammateId, distracted = false): void {
   for (const id of Object.keys(state.teammates) as TeammateId[]) {
     if (id === chosen) {
       addStrain(state, id, -balance.conversation.chosenStrain)
-      addTrust(state, id, balance.conversation.chosenTrust)
+      addTrust(state, id, balance.conversation[distracted ? 'distractedTrust' : 'chosenTrust'])
       if (id === state.roles.partnerLead) revealOneSector(state)
     } else if (!state.teammates[id].left && !isInTraining(state, id)) {
       addTrust(state, id, balance.conversation.passedTrust)

@@ -13,6 +13,9 @@ export interface TeammateState {
     analysis: number
   }
   left: boolean
+  /** Month ends in a row spent near breaking, and spent worn with broken trust. */
+  nearBreakingMonths: number
+  estrangedMonths: number
 }
 
 export interface CauseEntry {
@@ -45,7 +48,7 @@ export interface GameState {
   busy: { player: boolean; teammates: Partial<Record<TeammateId, boolean>> }
   scheduled: ScheduledFact[]
   ended: boolean
-  ending: 'resignation' | 'probation' | 'none' | null
+  ending: 'resignation' | 'probation' | 'burnout' | 'none' | null
 }
 
 export function createInitialState(
@@ -72,6 +75,8 @@ export function createInitialState(
       strain: starting.strain,
       skill: { ...starting.skill },
       left: false,
+      nearBreakingMonths: 0,
+      estrangedMonths: 0,
     }
   }
 

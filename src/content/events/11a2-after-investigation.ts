@@ -25,8 +25,26 @@ export default eventSchema.parse({
       ],
       variants: [
         {
+          if: { value: { name: 'stress', above: 69 }, facts: ['partner.quit'] },
+          label: 'You know what, fuck you, {lead}.',
+          result: '{lead} leaves that afternoon, with the rota you found still on your desk. Your statement says the office\'s weaknesses were the responsibility of its incident lead. You pulled the numbers yourself, and you know better.',
+        },
+        {
+          if: { value: { name: 'stress', above: 69 }, facts: ['junior.quit'] },
+          label: 'You know what, fuck you, {lead}.',
+          result: '{lead} leaves that afternoon, with the rota you found still on your desk. Your statement says the office\'s weaknesses were the responsibility of its incident lead. You pulled the numbers yourself, and you know better.',
+        },
+        {
           if: { value: { name: 'stress', above: 69 } },
           label: 'You know what, fuck you, {lead}.',
+        },
+        {
+          if: { facts: ['partner.quit'] },
+          result: '{lead} leaves that afternoon, with the rota you found still on your desk. Your statement says the office\'s weaknesses were the responsibility of its incident lead. You pulled the numbers yourself, and you know better.',
+        },
+        {
+          if: { facts: ['junior.quit'] },
+          result: '{lead} leaves that afternoon, with the rota you found still on your desk. Your statement says the office\'s weaknesses were the responsibility of its incident lead. You pulled the numbers yourself, and you know better.',
         },
       ],
     },

@@ -101,6 +101,7 @@ export const monthEnd = {
   publicDown: 'The public thinks a little worse of the office.',
   stressUp: 'You are carrying more than you were.',
   stressDown: 'You slept better by the end of it.',
+  quit: '{name} has quit.',
   strainUp: '{name} looks a bit more tired.',
   strainDown: '{name} has had some room to breathe.',
   trustUp: '{name} trusts you more.',
@@ -108,6 +109,18 @@ export const monthEnd = {
   sectorUp: '{sector} are better protected.',
   sectorDown: '{sector} are more exposed.',
   trained: '{name} is back from the course, and sharper for it.',
+}
+
+/** Added to a conversation held while too stressed to do it justice. */
+export const conversationDistracted = 'Your mind was elsewhere for much of it, and it showed. It did less than it could have.'
+
+/** The ending when the player's stress reaches its limit. There is no verdict. */
+export const burnout = {
+  title: 'You resign',
+  paragraphs: [
+    'It is nothing in particular that does it. You read the same message four times, and then you write one of your own to the board chair. It is two lines long.',
+    'Someone else will sit in your chair before the probation review. You sleep for most of a week.',
+  ],
 }
 
 export const verdicts = {

@@ -19,7 +19,14 @@ export const balance = {
   quietMonthStrain: 5,
   quietMonthStress: 5,
   recommendationStrain: 5,
+  stress: {
+    // At this much stress the player is distracted, and a conversation builds less trust.
+    distractedAt: 60,
+    // At this much the player quits.
+    burnoutAt: 100,
+  },
   conversation: {
+    distractedTrust: 5,
     chosenTrust: 10,
     chosenStrain: 5,
     passedTrust: -3,
@@ -39,6 +46,14 @@ export const balance = {
   resignation: { strain: 60, trust: 20 },
   // A choice that costs a teammate this much trust is shown as anger rather than worry.
   angryTrustFall: 10,
+  // Month ends in a row after which a teammate other than the incident lead quits.
+  quit: {
+    nearBreakingStrain: 60,
+    nearBreakingMonths: 2,
+    // Broken trust (at or below departureTrust) while at least this strained, which is "worn".
+    brokenTrustStrain: 45,
+    brokenTrustMonths: 2,
+  },
   // After a resignation, anyone with this little trust leaves too.
   departureTrust: 20,
   review: {

@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest'
 import { events as demoEvents } from '../../src/content'
+import { balance } from '../../src/sim/balance'
 import { createInitialState, playSixMonths, type Decider } from '../../src/sim'
 import { choice, event, talks } from './fixtures'
 
@@ -102,11 +103,15 @@ test.each(['fixture', 'demo'])("Steve's resignation odds match the plan: %s even
     if (source === 'fixture') {
       playSixMonths(state, events, decide)
     } else {
-      // The plan's table ignores budget limits.
+      // The plan's table ignores budget limits and burnout. Weaker conversations still apply.
       state.budget = 100
+      const holdOffBurnout = () => { state.stress = Math.min(state.stress, balance.stress.burnoutAt - 20) }
       const choices = demoChoices(picks)
       playSixMonths(state, demoEvents, {
-        choose: (item, choiceIds) => choices[item.id] ?? choiceIds[0],
+        choose: (item, choiceIds) => {
+          holdOffBurnout()
+          return choices[item.id] ?? choiceIds[0]
+        },
         converse: (conversations, current) => conversations.find((item) =>
           talksToSteve(current.month)
             ? talkPartner.lead.some((prefix) => item.id.startsWith(prefix))
@@ -114,6 +119,7 @@ test.each(['fixture', 'demo'])("Steve's resignation odds match the plan: %s even
         )?.id,
       })
     }
+    if (source === 'demo') expect(state.ending).not.toBe('burnout')
     const { strain: finalStrain, trust: finalTrust } = state.teammates.steve
     const resigned = finalStrain >= 60 || finalTrust <= 20
     if (source === 'demo') expect(Boolean(state.facts['steve.resigning'])).toBe(resigned)
@@ -151,5 +157,8 @@ test.each(['fixture', 'demo'])("Steve's resignation odds match the plan: %s even
     good4: percent('good 4'),
     good5: percent('good 5'),
     good6: percent('good 6'),
-  }).toEqual({ all: 26, deputy: 12, noDeputy: 53, good01: 100, good3: 79, good4: 48, good5: 6, good6: 0 })
+  }).toEqual(source === 'fixture'
+    // The fixture never stresses the player, so its conversations are never weakened.
+    ? { all: 26, deputy: 12, noDeputy: 53, good01: 100, good3: 79, good4: 48, good5: 6, good6: 0 }
+    : { all: 27, deputy: 13, noDeputy: 55, good01: 100, good3: 82, good4: 51, good5: 7, good6: 0 })
 }, 120_000)
