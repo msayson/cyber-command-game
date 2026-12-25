@@ -1,4 +1,4 @@
-<h1 align="center"><img src="public/favicon.svg" alt="Cyber Command icon: a mug with a shield on it" width="64" height="64" align="center"> Cyber Command</h1>
+<p align="center"><img src="public/logo.svg" alt="Cyber Command icon: a mug with a shield on it" height="64" align="center"></p>
 
 A choice-driven management RPG that runs in the browser. You are the new director of a national cyber office, on six months' probation, with a small team, a thin budget and three sectors to protect: hospitals, schools and government agencies.
 
