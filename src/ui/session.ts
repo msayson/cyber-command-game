@@ -171,6 +171,7 @@ function monthCards(state: GameState, moved: Extract<View, { kind: 'month-end' }
     if (mate.left || !move) return item
     return {
       ...item,
+      text: '',
       readings: [
         { label: labels.trustShort, value: word('trust', mate.trust), change: move.trust },
         // Shown as energy, so that up is good here as it is for trust.

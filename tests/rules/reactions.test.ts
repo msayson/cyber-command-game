@@ -91,7 +91,11 @@ test('month end and the final review show how every teammate ended up', () => {
         const { left } = session.state.teammates[item.id]
         if (left) expect(item.text).toBe('Has left')
         else if (session.view.kind === 'review') expect(item.text).toMatch(/^Trust in you: .+\. Energy: .+\.$/)
-        else expect(item.readings!.map((reading) => reading.label)).toEqual(['Trust', 'Energy'])
+        else {
+          expect(item.readings!.map((reading) => reading.label)).toEqual(['Trust', 'Energy'])
+          // The arrows carry the levels, so no caption repeats them.
+          expect(item.text).toBe('')
+        }
       }
     })
   }

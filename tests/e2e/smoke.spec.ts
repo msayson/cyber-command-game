@@ -155,6 +155,7 @@ test('month end shows teammate changes as labelled arrows', async ({ page }) => 
   }
   await expect(page.locator('[data-reaction="steve"]').getByRole('img', { name: 'Energy down' })).toBeVisible()
   await expect(page.locator('[data-region="stage"]')).not.toContainText('Steve trusts you')
+  await expect(page.locator('[data-region="stage"]')).not.toContainText('Trust in you')
   await expect(page.locator('[data-continue]')).toBeInViewport({ ratio: 1 })
 })
 
