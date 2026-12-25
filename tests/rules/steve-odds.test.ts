@@ -105,7 +105,11 @@ test.each(['fixture', 'demo'])("Steve's resignation odds match the plan: %s even
     } else {
       // The plan's table ignores budget limits, burnout and lost careful options. Weaker conversations still apply.
       state.budget = 100
-      const holdBackStress = () => { state.stress = Math.min(state.stress, balance.stress.carefulLostAt - 1) }
+      const holdBackStress = () => {
+        state.stress = Math.min(state.stress, balance.stress.carefulLostAt - 1)
+        // Nor the two months at the limit that now end a game.
+        state.limitMonths = 0
+      }
       const choices = demoChoices(picks)
       // The table asks whether he resigns, so the scene itself is left out.
       playSixMonths(state, demoEvents.filter((item) => item.handler !== 'resignation'), {

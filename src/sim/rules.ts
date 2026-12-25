@@ -1,3 +1,4 @@
+import type { GameEvent } from '../content/schema'
 import { ruleFacts } from '../content/facts'
 import type { GameCondition, GameEffect } from '../content/schema'
 import type { TeammateId } from '../content/team'
@@ -32,6 +33,24 @@ export function addStress(state: GameState, points: number): void {
     state.ended = true
     state.ending = 'burnout'
   }
+}
+
+/** Run once as each month ends, including month 6 as the board sits down. */
+export function checkStressLimit(state: GameState): void {
+  const { limitAt, limitMonths } = balance.stress
+  state.limitMonths = state.stress >= limitAt ? state.limitMonths + 1 : 0
+  if (state.limitMonths >= limitMonths) {
+    state.ended = true
+    state.ending = 'burnout'
+  }
+}
+
+/** The board sitting down ends month 6: a player at their limit goes before the verdict. Safe to repeat. */
+export function checkLimitBeforeReview(state: GameState, next: GameEvent | undefined): void {
+  const { limitAt, limitMonths } = balance.stress
+  if (next?.handler !== 'finalReview' || state.stress < limitAt || state.limitMonths < limitMonths - 1) return
+  state.ended = true
+  state.ending = 'burnout'
 }
 
 export function isInTraining(state: GameState, id: TeammateId): boolean {

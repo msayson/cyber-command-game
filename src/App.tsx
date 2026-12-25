@@ -68,7 +68,7 @@ export default function App() {
             kind={session.view.kind}
             onChoose={(id) => move(choose(session, id))}
             onPick={(id) => move(pick(session, id))}
-            onContinue={() => move(proceed(session))}
+            onContinue={() => (session.view.kind === 'review' ? restart() : move(proceed(session)))}
           />
         </main>
         {intoPlay && <Team state={session.state} />}

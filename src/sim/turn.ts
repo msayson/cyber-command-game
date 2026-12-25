@@ -4,7 +4,7 @@ import { balance } from './balance'
 import { teammateIds } from './cast'
 import { availableChoiceIds, availableConversations, nextEvent } from './director'
 import { applyChoice } from './effects'
-import { addStrain, addStress, clamp, isActiveMonth, isInTraining } from './rules'
+import { addStrain, addStress, checkLimitBeforeReview, checkStressLimit, clamp, isActiveMonth, isInTraining } from './rules'
 import type { GameState } from './state'
 
 /** Choice IDs by event ID. For the monthly conversation, include only the one to hold. */
@@ -44,6 +44,8 @@ export function playMonth(
   const decider = typeof decisions.choose === 'function' ? decisions as Decider : fromSelections(decisions as ChoiceSelections)
 
   for (let event = nextEvent(state, events); event; event = nextEvent(state, events)) {
+    checkLimitBeforeReview(state, event)
+    if (state.ended) return state
     decide(state, event, decider)
   }
 
@@ -129,6 +131,8 @@ export function closeMonth(state: GameState): void {
     applyMonthlyStrain(state)
     applyQuietMonth(state)
   }
+  checkStressLimit(state)
+  if (state.ended) return
   finishTraining(state)
   checkQuitting(state)
   checkResignation(state)
@@ -138,6 +142,7 @@ export function closeMonth(state: GameState): void {
 export function advanceMonth(state: GameState): void {
   if (state.ended) return
   closeMonth(state)
+  if (state.ended) return
   state.closing = false
   state.busy = { player: false, teammates: {} }
   if (state.month < 6) state.month += 1

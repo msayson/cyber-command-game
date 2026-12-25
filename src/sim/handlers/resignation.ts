@@ -28,4 +28,9 @@ export function resolveResignation(state: GameState, event: GameEvent, cast: Cas
     state.facts[`${leaver}.${ruleFacts.quit}`] = true
   }
   holdTrustAfterDeparture(state)
+  // Nobody left to run the office with.
+  if (teammateIds.every((id) => state.teammates[id].left)) {
+    state.ended = true
+    state.ending = 'teamGone'
+  }
 }

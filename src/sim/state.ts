@@ -53,7 +53,9 @@ export interface GameState {
   /** True between a month's last decision and the next month: only a resignation can happen. */
   closing: boolean
   ended: boolean
-  ending: 'resignation' | 'probation' | 'burnout' | 'none' | null
+  /** Month ends in a row the player has spent at their limit. */
+  limitMonths: number
+  ending: 'resignation' | 'probation' | 'burnout' | 'teamGone' | 'none' | null
 }
 
 export function createInitialState(
@@ -104,6 +106,7 @@ export function createInitialState(
     closing: false,
     ended: false,
     ending: null,
+    limitMonths: 0,
   }
 }
 

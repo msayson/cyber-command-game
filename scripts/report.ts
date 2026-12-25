@@ -160,12 +160,13 @@ export function buildReport(events: GameEvent[], contentVersion: string, games: 
       totals.resigned += Number(resigned)
       totals.stressed += Number(peakStress >= stressLine)
       const quit = state.ending === 'burnout'
+      const over = quit || state.ending === 'teamGone'
       const staff = teammateIds.map((id) => state.teammates[id]).filter((mate) => !mate.left)
       totals.stretched += Number(quit || staff.length === 0 || staff.some((mate) => mate.strain >= balance.display.strain[0]))
       totals.burnedOut += Number(quit)
-      if (!quit) totals.verdicts[verdict(state)] += 1
+      if (!over) totals.verdicts[verdict(state)] += 1
       // A game that ends in burnout never reaches the lead's decision.
-      if (!quit && !state.facts.deputy_funded) {
+      if (!over && !state.facts.deputy_funded) {
         const row = totals.noDeputy[goodCalls(state)]
         row.games += 1
         row.resigned += Number(resigned)
@@ -214,7 +215,7 @@ export function targets(report: Report): Target[] {
 
   return [
     { name: 'Random play: lead resigns in 5-20%', value: percent(resigned), met: resigned >= 0.05 && resigned <= 0.2 },
-    { name: 'No deputy, 0-1 good calls: resigns at least 90%', value: `${percent(poor.rate)} of ${poor.games}`, met: poor.games > 0 && poor.rate >= 0.9 },
+    { name: 'No deputy, 0-1 good calls: resigns at least 85%', value: `${percent(poor.rate)} of ${poor.games}`, met: poor.games > 0 && poor.rate >= 0.85 },
     { name: 'No deputy, 5-6 good calls: resigns at most 15%', value: `${percent(good.rate)} of ${good.games}`, met: good.games > 0 && good.rate <= 0.15 },
     { name: 'Random play: stress reaches 70 in 5-20%', value: percent(stressed), met: stressed >= 0.05 && stressed <= 0.2 },
     { name: 'No strategy confirmed more than 80%', value: `highest ${percent(confirmed)}`, met: confirmed <= 0.8 },

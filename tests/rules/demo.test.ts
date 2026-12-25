@@ -63,8 +63,8 @@ describe("Steve's two endings", () => {
       const { state, played } = play({ ...bestCalls, seed })
       expect(state.facts.deputy_funded).toBeUndefined()
       expect(state.teammates.steve.left).toBe(false)
-      expect(played).toContain('weakest-sector-turns')
       expect(played).not.toContain('resignation')
+      if (state.ending !== 'burnout') expect(played).toContain('weakest-sector-turns')
     }
   })
 })
@@ -310,7 +310,7 @@ describe('a different incident lead', () => {
     for (const calls of [worstCalls, bestCalls]) {
       const { state, played } = play({ ...calls, roles, budget: 30 })
       expect(state.ended).toBe(true)
-      expect(played.at(-1)).toBe('probation-review')
+      if (state.ending !== 'burnout') expect(played.at(-1)).toBe('probation-review')
     }
     const { state, played } = play({ ...worstCalls, roles })
     expect(played).toContain('resignation')

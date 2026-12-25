@@ -3,7 +3,7 @@ import { contentVersion, events } from '../../src/content'
 import { verdicts, conversationDistracted, burnout, labels } from '../../src/content/ui'
 import { validateEvents } from '../../scripts/check-content'
 import { addStress, choiceOffers, createInitialState, deserializeSave, playMonth, serializeSave } from '../../src/sim'
-import { choose, load, newSession, proceed, scene, store, type Session } from '../../src/ui/session'
+import { choose, load, newSession, scene, store, type Session } from '../../src/ui/session'
 
 /** A talk with the junior, held at the given stress. */
 function talk(stress: number): Session {
@@ -59,9 +59,10 @@ describe('burnout', () => {
     const choice = events.find((event) => event.id === 'hospital-ransomware')!.choices
       .find((item) => item.effects.some((effect) => effect.type === 'stress' && !effect.size.startsWith('-')))!
     const last = choose({ ...session, view: { kind: 'decide', conversationId: null } }, choice.id)
-    expect(last.view.kind).toBe('result')
+    // A game over shows at once.
+    expect(last.view.kind).toBe('review')
 
-    const over = load(store(proceed(last)))
+    const over = load(store(last))
     const shown = scene(over)!
     expect(over.view.kind).toBe('review')
     expect(shown.title).toBe(burnout.title)

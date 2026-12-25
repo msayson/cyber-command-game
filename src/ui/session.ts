@@ -4,7 +4,7 @@ import { contentVersion, events, teammates } from '../content'
 import type { GameEvent } from '../content/schema'
 import type { TeammateId } from '../content/team'
 import {
-  briefings, burnout, conversationDistracted, conversationPicker, intro, labels, monthEnd, reactionText, reviewText, sectorNames, sectorWords, verdicts,
+  briefings, burnout, conversationDistracted, conversationPicker, intro, labels, memo, teamGone, monthEnd, reactionText, reviewText, sectorNames, sectorWords, verdicts,
 } from '../content/ui'
 import {
   advanceMonth,
@@ -14,7 +14,7 @@ import {
   castEvent,
   castTeammate,
   choiceOffers,
-  choiceText,
+  checkLimitBeforeReview, choiceText,
   closeMonth,
   createInitialState,
   deserializeSave,
@@ -226,6 +226,7 @@ function step(session: Session): Session {
 
   const talked = state.causes.some((cause) =>
     cause.month === state.month && events.some((event) => event.id === cause.eventId && event.kind === 'conversation'))
+  checkLimitBeforeReview(state, nextEvent(state, events))
   if (!talked && !state.ended && !state.closing) {
     if (nextEvent(state, events) || availableConversations(state, events).length > 0) {
       return at({ kind: 'decide', conversationId: null })
@@ -235,6 +236,7 @@ function step(session: Session): Session {
 
   const month = state.month
   closeMonth(state)
+  if (state.ended) return at({ kind: 'review' })
   // A resignation is answered before the month is reported and the next one begins.
   if (nextEvent(state, events)) return at({ kind: 'decide', conversationId: null })
   advanceMonth(state)
@@ -270,6 +272,8 @@ export function choose(session: Session, choiceId: string): Session {
   const text = choiceText(state, option, cast)
   const title = renderText(event.title, cast)
   applyChoice(state, event, option, cast)
+  // A game over is shown at once.
+  if (state.ending === 'burnout' || state.ending === 'teamGone') return { ...session, state, view: { kind: 'review' } }
   const reactions = reactionsTo(session.state, state)
   const note = event.kind === 'conversation' && isDistracted(session.state) ? conversationDistracted : undefined
   return { ...session, state, view: { kind: 'result', title, choice: text.label, result: text.result, note, reactions } }
@@ -337,7 +341,7 @@ export function scene(session: Session): Scene | undefined {
     case 'month-end':
       return withReactions(page(fill(monthEnd.title, { month: view.month }), view.notes), monthCards(state, view.moved))
     case 'review': {
-      if (state.ending === 'burnout') return burnoutScene(state)
+      if (state.ending === 'burnout' || state.ending === 'teamGone') return gameOverScene(state)
       const { verdict, causes } = finalReview(structuredClone(state))
       return withReactions(page(verdicts[verdict].title, [
         ...verdicts[verdict].paragraphs,
@@ -353,19 +357,35 @@ export function scene(session: Session): Scene | undefined {
   }
 }
 
-/** No verdict: the player left before the board could give one. */
-function burnoutScene(state: GameState): Scene {
+/** No verdict: the game ended before the board could give one. */
+function gameOverScene(state: GameState): Scene {
   const { causes } = finalReview(structuredClone(state))
+  const burnt = state.ending === 'burnout'
   // Quote what piled the stress on. Monthly pressure has no choice behind it, so fall back to the rest.
   const stressful = state.causes.filter((cause) => events.find((event) => event.id === cause.eventId)?.choices
     .find((choice) => choice.id === cause.choiceId)?.effects
     .some((effect) => effect.type === 'stress' && !effect.size.startsWith('-')))
-  const quoted = stressful.length > 0 ? stressful.slice(-causes.length) : causes
-  return withReactions(page(burnout.title, [
-    ...burnout.paragraphs,
+  const quoted = burnt && stressful.length > 0 ? stressful.slice(-causes.length) : causes
+  const ending = burnt ? burnout : teamGone
+  return withReactions(page(ending.title, [
+    ...ending.paragraphs,
+    ...(burnt ? [memo.heading, ...advice(state)] : []),
     reviewText.causes,
     ...quoted.map((cause) => cause.cause),
-  ], null), standing(state))
+  ], labels.newGame), standing(state))
+}
+
+function advice(state: GameState): string[] {
+  const staff = teammateIds.map((id) => ({ ...state.teammates[id], name: teammates[id].name }))
+  const needsDeputy = !state.facts.deputy_funded && !state.teammates[state.roles.incidentLead].left
+  return [
+    ...(needsDeputy ? [memo.deputy] : []),
+    ...sectorIds.filter((id) => state.sectors[id].level === 1).map((id) => fill(memo.sector, { sector: sectorNames[id] })),
+    ...staff.filter((mate) => mate.left).map((mate) => fill(memo.gone, { name: mate.name })),
+    ...staff.filter((mate) => !mate.left && mate.strain >= balance.display.strain[1])
+      .map((mate) => fill(memo.worn, { name: mate.name })),
+    ...memo.always,
+  ]
 }
 
 function lastResult(state: GameState): string {

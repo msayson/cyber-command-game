@@ -414,7 +414,7 @@ Write `npm run sim` to play 10,000 seeded games each with random, cautious, over
 
 **Done when:**
 - Random play makes Steve resign in 5-20% of games, and overworking him does in at least 90%.
-- With no deputy, he resigns in at least 90% of games with 0-1 good calls, and at most 15% with 5-6.
+- With no deputy, he resigns in at least 85% of games with 0-1 good calls (some end in burnout first), and at most 15% with 5-6.
 - Player stress reaches 70 in 5-20% of random games.
 - No strategy is confirmed in more than 80% of games.
 - Neglect-people is confirmed less often than protect-Steve, and dismissed or burned out more often than random play.
@@ -530,7 +530,9 @@ At stress 75 or more, the careful option in a major event (such as investigating
 
 ### S3: Burnout
 
-If stress reaches 100, the game ends at once and the player quits. It has its own ending text and causes, and no probation verdict. This needs a new `end` result, which must be agreed before it is added.
+The game ends at once and the player resigns if stress reaches 100, or is at 70 or more ("At your limit") at two month ends in a row. Month 6 ends as the board sits down, so the resignation comes instead of the verdict. The ending has its own text, a memo to the next CISO and causes, and no verdict.
+
+The game also ends at once, with its own text, if everyone on the team has left.
 
 **Done when:** tests cover 99 and 100, saves reload into the ending, and in simulation neglect-people can burn out while protect-team never does.
 

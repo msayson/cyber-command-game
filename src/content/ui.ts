@@ -126,12 +126,34 @@ export const monthEnd = {
 /** Added to a conversation held while too stressed to do it justice. */
 export const conversationDistracted = 'Your mind was elsewhere for much of it, and it showed. It did less than it could have.'
 
-/** The ending when the player's stress reaches its limit. There is no verdict. */
+/** Game over: the player resigns under the workload. There is no verdict. */
 export const burnout = {
-  title: 'You resign',
+  title: 'Game over: you resign',
   paragraphs: [
-    'It is nothing in particular that does it. You read the same message four times, and then you write one of your own to the board chair. It is two lines long.',
-    'Someone else will sit in your chair before the probation review. You sleep for most of a week.',
+    'You ask the board chair for ten minutes. You apologize to the board and resign: the workload has proven too much for you to bear.',
+    'Before you clear your desk, you write down what you wish someone had told you.',
+  ],
+}
+
+/** The advice left behind. Lines with a condition appear only when it is true. */
+export const memo = {
+  heading: 'Memo to the next CISO',
+  deputy: 'Fund a deputy for the incident lead. One person cannot be the only one rung at night.',
+  sector: '{sector} are still exposed. Start there.',
+  gone: '{name} has left. Find out why before you hire anyone.',
+  worn: '{name} is worn out. Give {name} time off before you ask for anything more.',
+  always: [
+    'Say what will not get done, early and in writing. The board cannot fund a gap it has not been shown.',
+    'Guard your own sleep. I did not, and the team paid for it before the board noticed.',
+  ],
+}
+
+/** Game over: everyone on the team has resigned. */
+export const teamGone = {
+  title: 'Game over: your team has quit',
+  paragraphs: [
+    'The last desk is cleared. There is nobody left to answer the phone at night, and no office to run without them.',
+    'The board chair does not wait for your probation review.',
   ],
 }
 

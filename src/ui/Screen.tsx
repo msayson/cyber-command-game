@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { teammates } from '../content'
-import { changeWords, reviewText } from '../content/ui'
+import { changeWords, memo, reviewText } from '../content/ui'
 import type { GameState } from '../sim'
 import { Portrait } from './Portrait'
 import type { Scene } from './session'
@@ -14,7 +14,7 @@ interface Props {
   onContinue: () => void
 }
 
-const headings = new Set([reviewText.causes, reviewText.sectors])
+const headings = new Set([reviewText.causes, reviewText.sectors, memo.heading])
 
 const arrowWords = (label: string, change: number) =>
   (change > 0 ? changeWords.up : change < -1 ? changeWords.fell : changeWords.down).replace('{label}', label)

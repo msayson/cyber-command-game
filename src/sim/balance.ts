@@ -26,6 +26,9 @@ export const balance = {
     carefulLostAt: 75,
     // At this much the player quits.
     burnoutAt: 100,
+    // The top stress word on screen. This many month ends in a row there and the player resigns.
+    limitAt: 70,
+    limitMonths: 2,
   },
   conversation: {
     distractedTrust: 5,
