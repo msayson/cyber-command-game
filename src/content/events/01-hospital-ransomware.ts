@@ -37,6 +37,7 @@ export default eventSchema.parse({
       tradeoff: 'Slower to start, and everyone gets a late night. The hospital sees a whole office behind it.',
       result: 'Everyone takes a piece. {lead} works containment, {partner} keeps the hospital and the press office calm, {junior} keeps the log, and you make the decisions that need a signature. The first hour is untidy. By the third it looks like a team that has met before.',
       cause: 'You ran the day-one ransomware as a team.',
+      requires: { value: { name: 'stress', below: 75 } },
       effects: [
         { type: 'strain', who: 'lead', size: 'small' },
         { type: 'trust', who: 'lead', size: 'small' },

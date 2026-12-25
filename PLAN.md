@@ -510,7 +510,7 @@ At each month end, Nadia or Tomas quits after 2 month ends in a row near breakin
 
 ## Upcoming work: what player stress does
 
-S1 and S3 are built; S2 is not started. Build one item at a time, tests first. Thresholds are tunable numbers in `balance.ts`. Only S1 touches Steve's numbers: a distracted talk with him gains less trust.
+S1-S3 are built. Build one item at a time, tests first. Thresholds are tunable numbers in `balance.ts`. Only S1 touches Steve's numbers: a distracted talk with him gains less trust.
 
 ### S1: Weaker conversations
 
@@ -520,7 +520,7 @@ At stress 60 or more, the teammate chosen gets half the usual trust (+5 instead 
 
 ### S2: Careful options disappear
 
-At stress 75 or more, the careful option in a major event (such as investigating or coordinating as a team) can't be taken. It uses the existing `value` condition on `stress`. It stays visible, disabled, with "You're too tired for this". Every event must still offer at least two options.
+At stress 75 or more, the careful option in a major event (such as investigating or coordinating as a team) can't be taken: coordinating on day one, the phased rollout, leading the breach with support, and asking for the real reason. It uses the existing `value` condition on `stress`. It stays visible, disabled, with "You're too tired for this". Every event must still offer at least two options.
 
 **Done when:** content checks prove no event drops below two options at any stress, and tests cover 74 and 75.
 

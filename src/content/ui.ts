@@ -192,6 +192,7 @@ export const labels = {
   left: 'Has left',
   cost: 'Costs {cost} budget',
   unaffordable: 'Costs {cost} budget. You have {budget}.',
+  tooTired: 'You\'re too tired for this.',
   continue: 'Continue',
   newGame: 'New game',
   confirmNewGame: 'Yes, start over',

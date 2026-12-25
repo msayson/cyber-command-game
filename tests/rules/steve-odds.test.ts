@@ -103,13 +103,13 @@ test.each(['fixture', 'demo'])("Steve's resignation odds match the plan: %s even
     if (source === 'fixture') {
       playSixMonths(state, events, decide)
     } else {
-      // The plan's table ignores budget limits and burnout. Weaker conversations still apply.
+      // The plan's table ignores budget limits, burnout and lost careful options. Weaker conversations still apply.
       state.budget = 100
-      const holdOffBurnout = () => { state.stress = Math.min(state.stress, balance.stress.burnoutAt - 20) }
+      const holdBackStress = () => { state.stress = Math.min(state.stress, balance.stress.carefulLostAt - 1) }
       const choices = demoChoices(picks)
       playSixMonths(state, demoEvents, {
         choose: (item, choiceIds) => {
-          holdOffBurnout()
+          holdBackStress()
           return choices[item.id] ?? choiceIds[0]
         },
         converse: (conversations, current) => conversations.find((item) =>

@@ -14,8 +14,8 @@ export interface ChoiceOffer {
   id: string
   /** Budget points the choice can cost. */
   cost: number
-  /** Unaffordable means only the budget is missing. Locked means something else is. */
-  status: 'available' | 'unaffordable' | 'locked'
+  /** Unaffordable means only the budget is missing, tired only the energy. Locked means something else is. */
+  status: 'available' | 'unaffordable' | 'tired' | 'locked'
 }
 
 /** Every choice in the event, with its price and whether the player can take it. */
@@ -25,9 +25,12 @@ export function choiceOffers(state: GameState, event: GameEvent): ChoiceOffer[] 
     // A choice that spends only if it succeeds asks for the budget in `requires` instead of `cost`.
     const { value, ...others } = requires ?? {}
     const price = Math.max(cost, value?.name === 'budget' && value.above !== undefined ? value.above + 1 : 0)
-    const unlocked = matchesCondition(state, cast, value?.name === 'budget' ? others : requires ?? {})
+    // Budget and stress are shown to the player, so those choices stay in view and say why.
+    const shown = value?.name === 'budget' || value?.name === 'stress'
+    const unlocked = matchesCondition(state, cast, shown ? others : requires ?? {})
+    const tired = value?.name === 'stress' && !matchesCondition(state, cast, { value })
     const affordable = cost <= state.budget && matchesCondition(state, cast, requires ?? {})
-    return { id, cost: price, status: !unlocked ? 'locked' : affordable ? 'available' : 'unaffordable' }
+    return { id, cost: price, status: !unlocked ? 'locked' : tired ? 'tired' : affordable ? 'available' : 'unaffordable' }
   })
 }
 

@@ -78,6 +78,7 @@ export default eventSchema.parse({
       tradeoff: 'One person in charge and a second pair of hands. It costs everyone\'s weekend, including yours.',
       result: '{lead} runs the response and gives {junior} the claimant list. You take the agency\'s director and the calls from Congress. It is handled well. Three people order food at midnight and eat it without speaking.',
       cause: '{lead} led the benefits breach with {junior} in support.',
+      requires: { value: { name: 'stress', below: 75 } },
       effects: [
         { type: 'strain', who: 'lead', size: 'small' },
         { type: 'strain', who: 'junior', size: 'small' },

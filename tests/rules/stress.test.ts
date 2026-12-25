@@ -1,7 +1,8 @@
 import { describe, expect, test } from 'vitest'
 import { contentVersion, events } from '../../src/content'
-import { verdicts, conversationDistracted, burnout } from '../../src/content/ui'
-import { addStress, createInitialState, deserializeSave, playMonth, serializeSave } from '../../src/sim'
+import { verdicts, conversationDistracted, burnout, labels } from '../../src/content/ui'
+import { validateEvents } from '../../scripts/check-content'
+import { addStress, choiceOffers, createInitialState, deserializeSave, playMonth, serializeSave } from '../../src/sim'
 import { choose, load, newSession, proceed, scene, store, type Session } from '../../src/ui/session'
 
 /** A talk with the junior, held at the given stress. */
@@ -66,5 +67,57 @@ describe('burnout', () => {
     expect(shown.title).toBe(burnout.title)
     expect(shown.paragraphs).toContain(choice.cause.replace(/\{\w+\}/g, 'Steve'))
     for (const verdict of Object.values(verdicts)) expect(shown.title).not.toBe(verdict.title)
+  })
+})
+
+describe('too tired for the careful option', () => {
+  const careful = [
+    ['hospital-ransomware', 'coordinate-team'],
+    ['hospital-pushback', 'compromise'],
+    ['benefits-breach', 'both-lead'],
+    ['resignation', 'investigate'],
+  ]
+  const byId = (id: string) => events.find((event) => event.id === id)!
+  const offer = (eventId: string, choiceId: string, stress: number) => {
+    const state = createInitialState(1, contentVersion)
+    state.stress = stress
+    state.teammates.steve.trust = 80
+    return choiceOffers(state, byId(eventId)).find((item) => item.id === choiceId)!.status
+  }
+
+  test.each(careful)('%s: %s goes at 75', (eventId, choiceId) => {
+    expect(offer(eventId, choiceId, 74)).toBe('available')
+    expect(offer(eventId, choiceId, 75)).toBe('tired')
+  })
+
+  test('something the player has not earned stays hidden, however tired', () => {
+    const state = createInitialState(1, contentVersion)
+    state.stress = 90
+    state.teammates.steve.trust = 10
+    expect(choiceOffers(state, byId('resignation')).find((item) => item.id === 'investigate')!.status).toBe('locked')
+  })
+
+  test('no event drops below two options at any stress', () => {
+    for (const event of events.filter((item) => item.choices.some((choice) => choice.requires?.value?.name === 'stress'))) {
+      expect(event.choices.filter((choice) => !choice.requires && !choice.cost).length).toBeGreaterThanOrEqual(2)
+    }
+    expect(validateEvents(events)).toEqual([])
+  })
+
+  test('the content check rejects a gate that leaves one option, or uses another number', () => {
+    const broken = structuredClone(byId('hospital-ransomware'))
+    broken.choices = broken.choices.slice(1)
+    expect(validateEvents([broken]).join()).toContain('two options')
+    const odd = structuredClone(byId('hospital-ransomware'))
+    odd.choices[2].requires = { value: { name: 'stress', below: 50 } }
+    expect(validateEvents([odd]).join()).toContain('stress gate')
+  })
+
+  test('the screen shows it disabled and says why', () => {
+    const session = newSession(1)
+    session.state.stress = 75
+    const shown = scene({ ...session, view: { kind: 'decide', conversationId: null } })!
+    const choice = shown.type === 'event' ? shown.choices.find((item) => item.id === 'coordinate-team')! : undefined
+    expect(choice).toMatchObject({ disabled: true, price: labels.tooTired })
   })
 })

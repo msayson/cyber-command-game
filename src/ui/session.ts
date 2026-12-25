@@ -247,8 +247,9 @@ function eventScene(state: GameState, event: GameEvent): Scene {
       // A locked choice is one the player has not earned, so it is not shown at all.
       if (status === 'locked') return []
       const { label, tradeoff } = choiceText(state, option, cast)
-      const disabled = status === 'unaffordable'
-      const price = cost > 0 ? fill(disabled ? labels.unaffordable : labels.cost, { cost, budget: state.budget }) : null
+      const disabled = status !== 'available'
+      const priced = cost > 0 ? fill(status === 'unaffordable' ? labels.unaffordable : labels.cost, { cost, budget: state.budget }) : null
+      const price = status === 'tired' ? labels.tooTired : priced
       return [{ id: option.id, label, tradeoff, price, disabled }]
     }),
   }

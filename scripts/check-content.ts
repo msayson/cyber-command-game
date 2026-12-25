@@ -1,3 +1,4 @@
+import { balance } from '../src/sim/balance'
 import { readdir } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -158,6 +159,14 @@ export function validateEvents(events: GameEvent[]): string[] {
 
     if (event.kind === 'conversation' ? !isCastTeammate(event.with ?? '', cast) : event.with) {
       errors.push(`${event.id}: a conversation, and only a conversation, needs "with" set to a teammate in the cast`)
+    }
+
+    const gates = event.choices.flatMap((choice) => (choice.requires?.value?.name === 'stress' ? [choice.requires.value] : []))
+    if (gates.some((gate) => gate.below !== balance.stress.carefulLostAt)) {
+      errors.push(`${event.id}: a stress gate must be below ${balance.stress.carefulLostAt}`)
+    }
+    if (gates.length > 0 && event.choices.filter((choice) => !choice.requires && !choice.cost).length < 2) {
+      errors.push(`${event.id}: needs two options open at any stress`)
     }
 
     if (event.id !== noFreeChoiceAllowed && event.choices.every((choice) => choice.requires || (choice.cost ?? 0) > 0)) {

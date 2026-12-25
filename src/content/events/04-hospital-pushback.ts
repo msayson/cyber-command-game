@@ -27,6 +27,7 @@ export default eventSchema.parse({
       tradeoff: 'Less to show the public, and protection arrives later. The partnership holds.',
       result: 'Staff who sign in from outside and the IT administrators get keys within the month. Theatres and wards follow over the next two quarters, once the workstations have been checked and spare keys are waiting at every nurses\' station. Dr. Carrow signs a dated plan. {partner} puts the date in three calendars.',
       cause: 'You agreed a phased rollout with the hospital.',
+      requires: { value: { name: 'stress', below: 75 } },
       recommendedBy: 'partner',
       effects: [
         { type: 'publicTrust', size: 'small' },

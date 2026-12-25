@@ -22,6 +22,8 @@ export const balance = {
   stress: {
     // At this much stress the player is distracted, and a conversation builds less trust.
     distractedAt: 60,
+    // At this much the player is too tired for the careful option. Event files spell the same number.
+    carefulLostAt: 75,
     // At this much the player quits.
     burnoutAt: 100,
   },
