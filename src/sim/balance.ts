@@ -61,7 +61,7 @@ export const balance = {
   review: {
     firedBelowPublicTrust: 30,
     weakBelowPublicTrust: 45,
-    confirmedAtPublicTrust: 65,
+    confirmedAtPublicTrust: 50,
     // Average across the team, so neglecting people can't end in confirmation.
     confirmedAtTeamTrust: 45,
     // Anyone still here with less trust than this holds something against the player, usually public blame.

@@ -216,6 +216,7 @@ export function targets(report: Report): Target[] {
     { name: 'No strategy confirmed more than 80%', value: `highest ${percent(confirmed)}`, met: confirmed <= 0.8 },
     { name: 'Neglecting people is confirmed less often than protecting the lead', value: `${percent(neglect)} against ${percent(caring)}`, met: neglect < caring },
     { name: 'Protecting the whole team is confirmed most often', value: `${percent(team)} against at most ${percent(others)}`, met: team > others },
+    { name: 'Protecting the whole team is confirmed in at least 40% of games', value: percent(team), met: team >= 0.4 },
     { name: 'Protecting the whole team is fired less often than random play', value: `${percent(firedShare('protect-team'))} against ${percent(firedShare('random'))}`, met: firedShare('protect-team') < firedShare('random') },
     { name: 'Neglecting people ends in dismissal or burnout more often than random play', value: `${percent(failedShare('neglect-people'))} against ${percent(failedShare('random'))}`, met: failedShare('neglect-people') > failedShare('random') },
     { name: 'Neglecting people can end in burnout', value: percent(share(report.strategies['neglect-people'].burnedOut, report.strategies['neglect-people'].games)), met: report.strategies['neglect-people'].burnedOut > 0 },

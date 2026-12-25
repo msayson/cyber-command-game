@@ -233,7 +233,7 @@ describe('final review', () => {
   const reviewState = (changes: (state: GameState) => void) => {
     const state = createInitialState(1)
     for (const sector of Object.values(state.sectors)) sector.level = 2
-    state.publicTrust = 65
+    state.publicTrust = 50
     changes(state)
     return state
   }
@@ -249,7 +249,7 @@ describe('final review', () => {
     ['confirmed', () => {}],
     // One sector can be lost to a shortage without it counting against the player.
     ['confirmed', exposed('schools')],
-    ['extended', (state: GameState) => { state.publicTrust = 64 }],
+    ['extended', (state: GameState) => { state.publicTrust = 49 }],
     ['extended', exposed('schools', 'agencies')],
     ['extended', (state: GameState) => { state.teammates.steve.left = true }],
     ['confirmed', teamAt(45)],

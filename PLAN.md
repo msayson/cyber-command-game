@@ -362,7 +362,7 @@ Check in this order:
 | Verdict | Rule |
 |---|---|
 | **Fired** | Public trust under 30, or at least two problems |
-| **Confirmed** | Public trust 65 or more and no problems |
+| **Confirmed** | Public trust 50 or more and no problems |
 | **Probation extended** | Anything else |
 
 If Compromise succeeds, Steve has not left. Use real sector levels, and reveal them in the review.
@@ -418,7 +418,7 @@ Write `npm run sim` to play 10,000 seeded games each with random, cautious, over
 - Player stress reaches 70 in 5-20% of random games.
 - No strategy is confirmed in more than 80% of games.
 - Neglect-people is confirmed less often than protect-Steve, and dismissed or burned out more often than random play.
-- Protect-team is confirmed more often than any other strategy, and fired less often than random play.
+- Protect-team is confirmed more often than any other strategy and in at least 40% of games, and fired less often than random play.
 - Every game that still has a team and doesn't end in burnout ends with at least one teammate shown as tired or worse.
 - Every option is taken and every ending is reached.
 - The report shows how often pool-event spending leaves too little for outside help, and tuning makes it usually affordable (at least 75% of random games).
