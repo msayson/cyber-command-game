@@ -1,32 +1,29 @@
-# React + TypeScript + Vite
+<h1 align="center"><img src="public/favicon.svg" alt="Cyber Command icon: a mug with a shield on it" width="32" height="32"> Cyber Command</h1>
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A choice-driven management RPG that runs in the browser. You are the new director of a national cyber office, on six months' probation, with a small team, a thin budget and three sectors to protect: hospitals, schools and government agencies.
 
-Currently, two official plugins are available:
+Every choice costs something: money, public trust, your own nerves, or one of your people. Neglect the team and they resign; push yourself too far and so do you. At the end, the board reads your record and decides whether you stay.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+All organizations and people are fictional.
 
-## React Compiler
+## Run it
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Needs Node.js 22.12 or later.
 
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```sh
+npm install
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Then open http://localhost:5173. Add `?seed=1` and start a new game to replay a particular setup.
+
+## Develop
+
+| Command | Does |
+|---|---|
+| `npm run check` | Types, content checks, tests and build |
+| `npm run e2e` | Browser tests (first run `npx playwright install chromium`) |
+| `npm run sim` | Balance simulation |
+| `npm run lint` | Lint |
+
+Game text lives in `src/content`, rules in `src/sim` and screens in `src/ui`. See [PLAN.md](PLAN.md) for what is left to do.
