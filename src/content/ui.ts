@@ -102,10 +102,6 @@ export const monthEnd = {
   stressUp: 'You are carrying more than you were.',
   stressDown: 'You slept better by the end of it.',
   quit: '{name} has quit.',
-  strainUp: '{name} looks a bit more tired.',
-  strainDown: '{name} has had some room to breathe.',
-  trustUp: '{name} trusts you more.',
-  trustDown: '{name} trusts you less.',
   sectorUp: '{sector} are better protected.',
   sectorDown: '{sector} are more exposed.',
   trained: '{name} is back from the course, and sharper for it.',
@@ -170,12 +166,15 @@ export const reactionText = {
   trustUp: 'Trusts you more',
   trustDown: 'Trusts you a little less',
   trustFell: 'Trusts you much less',
-  strainUp: 'Under more strain',
-  strainDown: 'Under less strain',
+  strainUp: 'Has less energy',
+  strainDown: 'Has more energy',
   skillUp: 'Learned something',
   left: 'Has left',
-  state: 'Trust in you: {trust}. Strain: {strain}.',
+  state: 'Trust in you: {trust}. Energy: {strain}.',
 }
+
+/** What an arrow on a month-end card says to someone who cannot see it. */
+export const changeWords = { up: '{label} up', down: '{label} down' }
 
 export const labels = {
   month: 'Month {month} of 6',
@@ -186,7 +185,8 @@ export const labels = {
   stress: 'Your stress',
   teamTrust: 'Team as a whole',
   trust: 'Trust in you',
-  strain: 'Strain',
+  trustShort: 'Trust',
+  energy: 'Energy',
   unknown: 'Unknown',
   away: 'Away training',
   left: 'Has left',

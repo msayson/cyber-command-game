@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { teammates } from '../content'
-import { reviewText } from '../content/ui'
+import { changeWords, reviewText } from '../content/ui'
 import type { GameState } from '../sim'
 import { Portrait } from './Portrait'
 import type { Scene } from './session'
@@ -48,7 +48,26 @@ export function Screen({ scene, state, kind, onChoose, onPick, onContinue }: Pro
               <li key={item.id} data-reaction={item.id}>
                 <Portrait state={state} id={item.id} size="reaction" as={item.mood} />
                 <strong>{teammates[item.id].name}</strong>
-                <span>{item.text}</span>
+                {item.readings ? (
+                  <dl>
+                    {item.readings.map(({ label, value, change }) => (
+                      <div key={label} className="reading">
+                        <dt>{label}</dt>
+                        <dd>
+                          {value}
+                          {/* The arrow keeps its own width, so the words line up with or without one. */}
+                          <span className="change">
+                            {change !== 0 && (
+                              <span role="img" aria-label={(change > 0 ? changeWords.up : changeWords.down).replace('{label}', label)}>
+                                {change > 0 ? '▲' : '▼'}
+                              </span>
+                            )}
+                          </span>
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                ) : <span>{item.text}</span>}
               </li>
             ))}
           </ul>

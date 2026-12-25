@@ -48,7 +48,13 @@ const viewSchema = z.discriminatedUnion('kind', [
     note: z.string().optional(),
     reactions: z.array(z.object({ id: z.enum(teammateIds), mood: z.enum(moods), text: z.string() })),
   }),
-  z.object({ kind: z.literal('month-end'), month: z.number(), notes: z.array(z.string()) }),
+  z.object({
+    kind: z.literal('month-end'),
+    month: z.number(),
+    notes: z.array(z.string()),
+    /** Which way each teammate moved over the month: 1 up, -1 down. */
+    moved: z.partialRecord(z.enum(teammateIds), z.object({ trust: z.number(), strain: z.number() })),
+  }),
   z.object({ kind: z.literal('review') }),
 ])
 
@@ -75,6 +81,8 @@ export interface Reaction {
   mood: Mood
   /** What changed, or how they ended up. */
   text: string
+  /** Levels to show with an arrow for the month's change, in place of the text. */
+  readings?: { label: string; value: string; change: number }[]
 }
 
 /** `cast` lists the teammates involved. With `reactions`, their portraits come with words. */
@@ -151,8 +159,33 @@ function standing(state: GameState): Reaction[] {
   })
 }
 
+/** How every teammate stands, with which way they moved this month. */
+function monthCards(state: GameState, moved: Extract<View, { kind: 'month-end' }>['moved']): Reaction[] {
+  return standing(state).map((item) => {
+    const mate = state.teammates[item.id]
+    const move = moved[item.id]
+    if (mate.left || !move) return item
+    return {
+      ...item,
+      readings: [
+        { label: labels.trustShort, value: word('trust', mate.trust), change: move.trust },
+        // Shown as energy, so that up is good here as it is for trust.
+        { label: labels.energy, value: word('strain', mate.strain), change: 0 - move.strain },
+      ],
+    }
+  })
+}
+
 const withReactions = (screen: Scene, reactions: Reaction[]): Scene =>
   ({ ...screen, cast: reactions.map((item) => item.id), reactions })
+
+/** Teammates' trust and strain are shown on their cards, so the notes leave them out. */
+function monthMoves(before: Snapshot, state: GameState) {
+  return Object.fromEntries(teammateIds.map((id) => {
+    const { trust, strain } = state.teammates[id]
+    return [id, { trust: Math.sign(trust - before.teammates[id].trust), strain: Math.sign(strain - before.teammates[id].strain) }]
+  }))
+}
 
 function monthNotes(before: Snapshot, state: GameState, quit: TeammateId[]): string[] {
   const notes: string[] = []
@@ -163,20 +196,19 @@ function monthNotes(before: Snapshot, state: GameState, quit: TeammateId[]): str
   moved(state.stress - before.stress, monthEnd.stressUp, monthEnd.stressDown)
   notes.push(...quit.map((id) => fill(monthEnd.quit, { name: teammates[id].name })))
   for (const id of teammateIds) {
-    const { trust, strain, skill, left } = state.teammates[id]
-    if (left) continue
-    const values = { name: teammates[id].name }
-    const was = before.teammates[id]
-    if (skill.response > was.response) notes.push(fill(monthEnd.trained, values))
-    moved(strain - was.strain, monthEnd.strainUp, monthEnd.strainDown, values)
-    moved(trust - was.trust, monthEnd.trustUp, monthEnd.trustDown, values)
+    const { skill, left } = state.teammates[id]
+    if (!left && skill.response > before.teammates[id].response) {
+      notes.push(fill(monthEnd.trained, { name: teammates[id].name }))
+    }
   }
   for (const id of sectorIds) {
     // A sector nobody has looked at keeps its secret.
     if (!state.sectors[id].revealed) continue
     moved(state.sectors[id].level - before.sectors[id], monthEnd.sectorUp, monthEnd.sectorDown, { sector: sectorNames[id] })
   }
-  return notes.length > 0 ? notes : [monthEnd.quiet]
+  const teamMoved = Object.entries(monthMoves(before, state))
+    .some(([id, move]) => !state.teammates[id as TeammateId].left && (move.trust !== 0 || move.strain !== 0))
+  return notes.length > 0 || teamMoved ? notes : [monthEnd.quiet]
 }
 
 /** Works out what follows. Mirrors playMonth: events first, then one conversation, then month end. */
@@ -196,7 +228,8 @@ function step(session: Session): Session {
   const month = state.month
   advanceMonth(state)
   const quit = teammateIds.filter((id) => state.teammates[id].left && !session.state.teammates[id].left)
-  return at({ kind: 'month-end', month, notes: monthNotes(session.monthStart, state, quit) }, snapshot(state))
+  const notes = monthNotes(session.monthStart, state, quit)
+  return at({ kind: 'month-end', month, notes, moved: monthMoves(session.monthStart, state) }, snapshot(state))
 }
 
 /** Moves past a screen with nothing to decide. */
@@ -290,7 +323,7 @@ export function scene(session: Session): Scene | undefined {
     case 'result':
       return withReactions(page(view.title, [view.choice, view.result, ...(view.note ? [view.note] : [])]), view.reactions)
     case 'month-end':
-      return withReactions(page(fill(monthEnd.title, { month: view.month }), view.notes), standing(state))
+      return withReactions(page(fill(monthEnd.title, { month: view.month }), view.notes), monthCards(state, view.moved))
     case 'review': {
       if (state.ending === 'burnout') return burnoutScene(state)
       const { verdict, causes } = finalReview(structuredClone(state))

@@ -476,7 +476,7 @@ The mood comes from state, first match wins: trust broken, angry; near breaking 
 
 #### 5C: Reactions
 
-After a choice, show the teammates it affected: proud if trust rose, angry if it fell by 10 or more, worried if it fell less, otherwise their new state. Month-end and the final review show how each teammate ended up.
+After a choice, show the teammates it affected: proud if trust rose, angry if it fell by 10 or more, worried if it fell less, otherwise their new state. Month-end and the final review show how each teammate ended up; month-end marks trust and energy changes with arrows on the portrait cards instead of sentences. Strain is shown to the player as Energy, so an up arrow is always good: more strain is energy going down.
 
 **Done when:** all six moods appear in play, reactions survive a refresh, and no reaction relies on the face alone (the text says what changed).
 

@@ -146,6 +146,18 @@ test('each sector shows an icon that starts unknown', async ({ page }) => {
   }
 })
 
+test('month end shows teammate changes as labelled arrows', async ({ page }) => {
+  await firstEvent(page)
+  await page.locator('[data-choice="lead-leads"]').click()
+  while (!(await page.locator('[data-screen="month-end"]').count())) {
+    const choice = page.locator('[data-choice]:enabled').first()
+    await (await choice.count() ? choice : page.locator('[data-continue]')).click()
+  }
+  await expect(page.locator('[data-reaction="steve"]').getByRole('img', { name: 'Energy down' })).toBeVisible()
+  await expect(page.locator('[data-region="stage"]')).not.toContainText('Steve trusts you')
+  await expect(page.locator('[data-continue]')).toBeInViewport({ ratio: 1 })
+})
+
 test('a missing portrait never blocks play', async ({ page }) => {
   await page.route('**/portraits/**', (route) => route.abort())
   await firstEvent(page)

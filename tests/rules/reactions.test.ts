@@ -1,5 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import type { TeammateId } from '../../src/content/team'
+import { events } from '../../src/content'
+import { monthEnd } from '../../src/content/ui'
 import { seededRandom } from '../../src/sim'
 import { moods } from '../../src/ui/portraits'
 import { choose, load, newSession, pick, proceed, scene, store, type Session } from '../../src/ui/session'
@@ -83,9 +85,45 @@ test('month end and the final review show how every teammate ended up', () => {
       const shown = reactions(session)!
       expect(shown.map((item) => item.id)).toEqual(['steve', 'nadia', 'tomas'] satisfies TeammateId[])
       for (const item of shown) {
-        expect(item.text).toEqual(session.state.teammates[item.id].left ? 'Has left' : expect.stringMatching(/^Trust in you: .+\. Strain: .+\.$/))
+        const { left } = session.state.teammates[item.id]
+        if (left) expect(item.text).toBe('Has left')
+        else if (session.view.kind === 'review') expect(item.text).toMatch(/^Trust in you: .+\. Energy: .+\.$/)
+        else expect(item.readings!.map((reading) => reading.label)).toEqual(['Trust', 'Energy'])
       }
     })
   }
   expect([...kinds].sort()).toEqual(['month-end', 'review'])
+})
+
+/** Ends month 2 after `change`, starting from a quiet, settled month. */
+function monthEndAfter(change: (session: Session) => void): Session {
+  const session = newSession(1)
+  session.state.month = 2
+  session.state.causes = events.filter((event) => event.kind !== 'pool')
+    .map((event) => ({ month: 2, eventId: event.id, choiceId: '', cause: '', cast: {}, score: 0 }))
+  session.monthStart.teammates = Object.fromEntries(Object.entries(session.state.teammates)
+    .map(([id, mate]) => [id, { trust: mate.trust, strain: mate.strain, response: mate.skill.response }]))
+  change(session)
+  return proceed({ ...session, view: { kind: 'result', title: '', choice: '', result: '', reactions: [] } })
+}
+
+test('month end marks what moved with arrows instead of sentences', () => {
+  const after = monthEndAfter((session) => {
+    session.state.teammates.nadia.trust += 3
+    session.state.teammates.tomas.trust -= 3
+    session.state.teammates.tomas.strain += 40
+    session.state.busy.teammates.tomas = true
+    session.state.busy.teammates.nadia = true
+  })
+  const changes = (id: TeammateId) => reactions(load(store(after)))!.find((item) => item.id === id)!.readings!.map((item) => item.change)
+  expect(changes('nadia')).toEqual([1, 0])
+  expect(changes('tomas')).toEqual([-1, -1])
+  expect(scene(after)!.paragraphs.join(' ')).not.toMatch(/Nadia|Tomas|Steve/)
+})
+
+test('a month is only quiet if nothing moved, for the team either', () => {
+  const lines = (change: (session: Session) => void) => scene(monthEndAfter(change))!.paragraphs
+  // Steve's monthly strain always moves unless a quiet month cancels it.
+  const still = (session: Session) => { session.monthStart.publicTrust = session.state.publicTrust }
+  expect(lines((session) => { still(session); session.state.teammates.nadia.trust += 3 })).not.toContain(monthEnd.quiet)
 })

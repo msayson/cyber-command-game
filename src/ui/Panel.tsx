@@ -45,7 +45,7 @@ export function Team({ state }: { state: GameState }) {
               {mate.left ? <p>{labels.left}</p> : (
                 <dl>
                   <Reading label={labels.trust} value={word('trust', mate.trust)} />
-                  <Reading label={labels.strain} value={word('strain', mate.strain)} />
+                  <Reading label={labels.energy} value={word('strain', mate.strain)} />
                 </dl>
               )}
               {isInTraining(state, id) && <p>{labels.away}</p>}
