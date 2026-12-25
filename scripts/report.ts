@@ -44,7 +44,10 @@ export interface Report {
 
 const stressLine = 70
 
-/** The six good calls listed under "Steve's numbers" in PLAN.md. */
+/**
+ * The six good calls: the lead doesn't lead event 1 alone, gets at least two conversations in months 2-5,
+ * keeps leave, doesn't lead the breach alone, isn't blamed, and outside help covers the month 5 gap.
+ */
 function goodCalls(state: GameState): number {
   const picked = (eventId: string) => state.causes.find((cause) => cause.eventId === eventId)?.choiceId
   const lead = state.roles.incidentLead
@@ -186,7 +189,7 @@ export interface Target { name: string; value: string; met: boolean }
 const share = (part: number, whole: number) => (whole === 0 ? 0 : part / whole)
 const percent = (value: number) => `${(100 * value).toFixed(1)}%`
 
-/** The "Done when" list for Phase 2 in PLAN.md. */
+/** The balance targets the game must meet. */
 export function targets(report: Report): Target[] {
   const random = report.strategies.random
   const resigned = share(random.resigned, random.games)

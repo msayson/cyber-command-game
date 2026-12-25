@@ -4,8 +4,8 @@ import { balance } from '../../src/sim/balance'
 import { createInitialState, playSixMonths, type Decider } from '../../src/sim'
 import { choice, event, talks } from './fixtures'
 
-// Replays every path through "Steve's numbers" in PLAN.md on the real engine and
-// compares the result with the plan's "Expected results" table.
+// Replays every path through the incident lead's numbers on the real engine and
+// compares the odds of resignation with the expected figures below.
 const strain = (size: string, extra = {}) => ({ type: 'strain', who: 'lead', size, ...extra })
 const trust = (size: string, extra = {}) => ({ type: 'trust', who: 'lead', size, ...extra })
 const remember = (fact: string) => ({ type: 'remember', fact })
