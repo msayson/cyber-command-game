@@ -6,7 +6,7 @@ export default eventSchema.parse({
   kind: 'story',
   title: 'A hospital pushes back',
   when: { month: [2, 2] },
-  cast: { partner: 'partnerLead' },
+  cast: { lead: 'incidentLead', partner: 'partnerLead' },
   text: 'The new access rules require a security key, a small device you plug in or tap, for all staff signing into hospital systems. A stolen password would no longer be enough, and a fake login page can\'t copy the key.\n\nDr. Imelda Carrow, who directs the county hospital group, will not sign. Thousands of keys have to be handed out and set up, some older clinical software can\'t use them, and suppliers who dial in will need their own. A surgeon who has forgotten a key can\'t wait for the help desk between operations, she says. If you force it, she will say on the record that your office put paperwork ahead of patients.\n\nShe is partly right. So are you. {partner} thinks there is a deal in it and would like to be the one who finds it.',
   choices: [
     {
@@ -18,6 +18,7 @@ export default eventSchema.parse({
       effects: [
         { type: 'publicTrust', size: 'medium' },
         { type: 'stress', size: 'small' },
+        { type: 'trust', who: 'lead', size: 'small' },
         { type: 'trust', who: 'partner', size: '-small' },
       ],
     },

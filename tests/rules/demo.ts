@@ -51,6 +51,7 @@ export const worstCalls: Plan = {
   picks: {
     'hospital-ransomware': 'lead-leads',
     'fund-two-of-three': 'hospitals-schools',
+    'hospital-pushback': 'compromise',
     'train-junior': 'train',
     'leave-cancelled': 'accept',
     'benefits-breach': 'lead-leads',

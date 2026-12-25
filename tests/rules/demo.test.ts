@@ -2,6 +2,7 @@ import { readdirSync } from 'node:fs'
 import { describe, expect, test } from 'vitest'
 import { events } from '../../src/content'
 import {
+  balance,
   advanceMonth,
   applyChoice,
   availableChoiceIds,
@@ -358,14 +359,24 @@ describe('the ransom question', () => {
     expect(play().played.slice(0, 3)).toEqual(['hospital-ransomware', 'ransom-demand', 'meet-the-team'])
   })
 
-  test.each(answers)('%s is offered and leaves the lead\'s numbers alone', (answer) => {
+  test.each(answers)('%s is offered, and only advising payment costs the lead\'s trust', (answer) => {
     const item = byId('ransom-demand')
     const state = createInitialState(1)
     const before = structuredClone(state.teammates.steve)
     expect(availableChoiceIds(state, item)).toEqual(answers)
     applyChoice(state, item, item.choices.find((option) => option.id === answer)!)
-    expect(state.teammates.steve).toEqual(before)
+    const lost = answer === 'advise-pay' ? balance.effectSizes.small : 0
+    expect(state.teammates.steve).toEqual({ ...before, trust: before.trust - lost })
   })
+})
+
+test('insisting on the hospital rules pleases the lead and costs the partner\'s trust', () => {
+  const item = byId('hospital-pushback')
+  const state = createInitialState(1)
+  const { steve, nadia } = structuredClone(state.teammates)
+  applyChoice(state, item, item.choices.find((option) => option.id === 'insist')!)
+  expect(state.teammates.steve.trust).toBe(steve.trust + balance.effectSizes.small)
+  expect(state.teammates.nadia.trust).toBe(nadia.trust - balance.effectSizes.small)
 })
 
 describe.each([

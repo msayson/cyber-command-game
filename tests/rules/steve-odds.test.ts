@@ -67,7 +67,8 @@ const demoPicks: Record<string, [string[], Record<string, string>]> = {
 }
 
 function demoChoices(picks: Record<string, string>): Record<string, string> {
-  const result: Record<string, string> = {}
+  // The table has no row for this one, so it takes an answer that leaves the lead's numbers alone.
+  const result: Record<string, string> = { 'hospital-pushback': 'compromise' }
   for (const [key, [eventIds, renamed]] of Object.entries(demoPicks)) {
     const pick = picks[key === 'e9' ? 'e9-sector' : key]
     if (pick) for (const id of eventIds) result[id] = renamed[pick] ?? pick
@@ -163,5 +164,5 @@ test.each(['fixture', 'demo'])("Steve's resignation odds match the plan: %s even
   }).toEqual(source === 'fixture'
     // The fixture never stresses the player, so its conversations are never weakened.
     ? { all: 12, deputy: 5, noDeputy: 27, good01: 82, good3: 36, good4: 19, good5: 7, good6: 0 }
-    : { all: 14, deputy: 6, noDeputy: 30, good01: 82, good3: 40, good4: 23, good5: 9, good6: 0 })
+    : { all: 14, deputy: 6, noDeputy: 29, good01: 82, good3: 39, good4: 22, good5: 8, good6: 0 })
 }, 120_000)

@@ -30,6 +30,7 @@ export default eventSchema.parse({
       effects: [
         { type: 'publicTrust', size: '-medium' },
         { type: 'stress', size: '-small' },
+        { type: 'trust', who: 'lead', size: '-small' },
         { type: 'trust', who: 'partner', size: 'small' },
       ],
     },

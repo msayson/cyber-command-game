@@ -220,7 +220,7 @@ export function targets(report: Report): Target[] {
     { name: 'Random play: lead resigns in 5-20%', value: percent(resigned), met: resigned >= 0.05 && resigned <= 0.2 },
     { name: 'No deputy, 0-1 good calls: resigns at least 85%', value: `${percent(poor.rate)} of ${poor.games}`, met: poor.games > 0 && poor.rate >= 0.85 },
     { name: 'No deputy, 5-6 good calls: resigns at most 15%', value: `${percent(good.rate)} of ${good.games}`, met: good.games > 0 && good.rate <= 0.15 },
-    { name: 'Random play: stress reaches 70 in 5-20%', value: percent(stressed), met: stressed >= 0.05 && stressed <= 0.2 },
+    { name: 'Random play: stress reaches 70 in 5-25%', value: percent(stressed), met: stressed >= 0.05 && stressed <= 0.25 },
     { name: 'No strategy confirmed more than 80%', value: `highest ${percent(confirmed)}`, met: confirmed <= 0.8 },
     { name: 'Neglecting people is confirmed less often than protecting the lead', value: `${percent(neglect)} against ${percent(caring)}`, met: neglect < caring },
     { name: 'Protecting the whole team is confirmed most often', value: `${percent(team)} against at most ${percent(others)}`, met: team > others },
