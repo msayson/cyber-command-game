@@ -42,7 +42,7 @@ export default eventSchema.parse({
       id: 'keep-running',
       label: 'Keep the schools open',
       tradeoff: 'Classes go on. Children\'s records keep leaking, and the schools come out weaker.',
-      result: 'No school closes. It takes the technician nine days to shut the last way in, and by then the records of eleven thousand children are gone. Four families have to be moved. You sign the letters. They say the office judged this the lesser harm, which is true and doesn\'t help.',
+      result: 'No school closes. It takes the technician nine days to shut the last way in. By then 270 pages are online: the names, phone numbers and home addresses of eleven thousand children. Four of them were on the list of children being kept from an abusive parent. Their families are moved that night. You sign the letters to the rest. They say the office judged this the lesser harm, which is true and doesn\'t help.',
       cause: 'You kept the schools open while children\'s records leaked.',
       effects: [
         { type: 'publicTrust', size: '-medium', if: { sectors: [{ sector: 'schools', below: 2 }] } },
