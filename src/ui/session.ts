@@ -320,7 +320,7 @@ export function scene(session: Session): Scene | undefined {
   }
   switch (view.kind) {
     case 'intro':
-      return page(intro.title, intro.paragraphs, intro.button)
+      return page(intro.heading, intro.paragraphs, intro.button)
     case 'briefing': {
       const briefing = briefings[state.month]
       const gone = state.teammates[state.roles.incidentLead].left

@@ -47,7 +47,12 @@ export default function App() {
   return (
     <div className={intoPlay ? 'game' : 'game alone'}>
       <header>
-        <h1>{intro.title}</h1>
+        <h1>
+          <picture>
+            <source srcSet="/logo-on-dark.svg" media="(prefers-color-scheme: dark)" />
+            <img className="logo" src="/logo.svg" alt={intro.title} width="418" height="128" />
+          </picture>
+        </h1>
         {intoPlay && <StatusBar state={session.state} />}
         {intoPlay && (confirming ? (
           <div className="confirm">

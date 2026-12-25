@@ -1,7 +1,9 @@
 // Text shown by the screens themselves. Event text lives in ./events.
 
 export const intro = {
+  /** The game's name, carried by the logo. */
   title: 'Cyber Command',
+  heading: 'Your first day',
   paragraphs: [
     'The national cyber office has a new director. It is you.',
     'The last one left in a hurry. What you inherit is a small team, a thin budget, and three sectors that other people depend on every day: hospitals, schools and government agencies. Nobody can tell you how well any of them are protected.',

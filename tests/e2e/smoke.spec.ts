@@ -166,3 +166,13 @@ test('a missing portrait never blocks play', async ({ page }) => {
   await page.locator('[data-choice="take-over"]').click()
   await expect(page.locator('[data-continue]')).toBeVisible()
 })
+
+test('the header shows the logo, matched to the colour scheme', async ({ page }) => {
+  for (const [scheme, file] of [['light', 'logo.svg'], ['dark', 'logo-on-dark.svg']] as const) {
+    await page.emulateMedia({ colorScheme: scheme })
+    await page.goto('/')
+    const logo = page.getByRole('heading', { level: 1, name: 'Cyber Command' }).locator('img')
+    await expect.poll(() => logo.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0)
+    expect(await logo.evaluate((img: HTMLImageElement) => img.currentSrc)).toContain(`/${file}`)
+  }
+})

@@ -34,6 +34,8 @@ body { margin: 0; }
 header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 10px; }
 header div.confirm { display: flex; gap: 8px; }
 h1 { font-size: 20px; margin: 0; }
+.logo { display: block; width: auto; height: 44px; }
+.alone .logo { height: 72px; }
 h2 { font-size: 20px; line-height: 1.25; margin: 0 0 10px; }
 h2:focus { outline: none; }
 h3 { font-size: 15px; margin: 14px 0 4px; }
