@@ -62,7 +62,7 @@ export const facts = {
   },
   resigning: {
     id: 'resigning',
-    description: 'The incident lead is resigning.',
+    description: 'A teammate is resigning.',
     values: ['false', 'true'],
   },
   investigated: {

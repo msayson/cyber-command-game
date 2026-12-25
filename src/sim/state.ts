@@ -16,6 +16,9 @@ export interface TeammateState {
   /** Month ends in a row spent near breaking, and spent worn with broken trust. */
   nearBreakingMonths: number
   estrangedMonths: number
+  /** Trust, and whether they had gone, as this month began. */
+  startTrust: number
+  startLeft: boolean
 }
 
 export interface CauseEntry {
@@ -79,6 +82,8 @@ export function createInitialState(
       left: false,
       nearBreakingMonths: 0,
       estrangedMonths: 0,
+      startTrust: starting.trust,
+      startLeft: false,
     }
   }
 

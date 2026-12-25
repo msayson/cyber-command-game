@@ -84,7 +84,7 @@ interface Comparison { everWorse: boolean; everBetter: boolean }
  */
 function outcomes(state: GameState, event: GameEvent, choiceId: string, events: GameEvent[]): number[][] {
   const after = preview(state, event, choiceId)
-  const next = event.handler === 'resignation' ? nextEvent(after, events) : undefined
+  const next = choiceId === 'investigate' ? nextEvent(after, events) : undefined
   if (next?.handler !== 'resignation') return [standing(after)]
   return availableChoiceIds(after, next).map((id) => standing(preview(after, next, id)))
 }

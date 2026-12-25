@@ -144,7 +144,7 @@ describe('the resignation', () => {
 
     const shaky = toResignation()
     shaky.teammates.tomas.trust = 45
-    respond(shaky, 'aggressive')
+    respond(shaky, 'aggressive', 'conciliatory')
     expect(shaky.teammates.tomas.left).toBe(true)
     expect(shaky.teammates.nadia.left).toBe(false)
   })
@@ -216,8 +216,9 @@ describe('the resignation', () => {
     const state = respond(toResignation({ trust: 55 }), 'investigate', 'conciliatory')
     expect(state.teammates.steve.left).toBe(true)
     expect(state.teammates.nadia.left).toBe(false)
-    expect(state.teammates.nadia.trust).toBe(65)
-    expect(state.teammates.tomas.trust).toBe(65)
+    // Respected, but nobody's trust rises in a month someone leaves.
+    expect(state.teammates.nadia.trust).toBe(state.teammates.nadia.startTrust)
+    expect(state.teammates.tomas.trust).toBe(state.teammates.tomas.startTrust)
   })
 
   test('after investigating, a deal below trust 40 fails and costs nothing', () => {

@@ -22,6 +22,8 @@ const teammateSaveSchema = z.object({
   left: z.boolean(),
   nearBreakingMonths: z.number(),
   estrangedMonths: z.number(),
+  startTrust: z.number(),
+  startLeft: z.boolean(),
 })
 
 export const saveEnvelopeSchema = z.object({

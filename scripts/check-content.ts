@@ -210,8 +210,8 @@ export function validateEvents(events: GameEvent[]): string[] {
     }
   }
 
-  if (handlerCount > 3) {
-    errors.push(`More than 3 custom handlers: found ${handlerCount}`)
+  if (handlerCount > 5) {
+    errors.push(`More than 5 custom handlers: found ${handlerCount}`)
   }
 
   for (const [factId] of Object.entries(facts)) {

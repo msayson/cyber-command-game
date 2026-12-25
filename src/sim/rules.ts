@@ -17,6 +17,15 @@ export function addTrust(state: GameState, id: TeammateId, points: number): void
   state.teammates[id].trust = clamp(state.teammates[id].trust + points)
 }
 
+/** Nobody thinks better of the player in a month a colleague walks out. Drops stand. */
+export function holdTrustAfterDeparture(state: GameState): void {
+  const team = Object.values(state.teammates)
+  if (!team.some((mate) => mate.left && !mate.startLeft)) return
+  for (const mate of team) {
+    if (!mate.left) mate.trust = Math.min(mate.trust, mate.startTrust)
+  }
+}
+
 export function addStress(state: GameState, points: number): void {
   state.stress = clamp(state.stress + points)
   if (state.stress >= balance.stress.burnoutAt) {

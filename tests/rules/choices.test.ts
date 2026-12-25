@@ -56,7 +56,7 @@ describe('no choice is worse in every way than another', () => {
     ['untrained junior', () => {}],
     ['trained junior', (state) => { state.teammates.tomas.skill.response = 3; state.facts['tomas.trained'] = true }],
     ['junior led the breach', (state) => { state.facts['tomas.led_breach'] = true }],
-    ['lead gone', (state) => { state.teammates.steve.left = true; state.facts['steve.quit'] = true }],
+    ['lead gone', (state) => { Object.assign(state.teammates.steve, { left: true, startLeft: true }); state.facts['steve.quit'] = true }],
   ]
   // The resignation is tested on its own: its choices differ in who leaves.
   const cases = events

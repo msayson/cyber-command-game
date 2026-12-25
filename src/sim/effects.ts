@@ -46,7 +46,7 @@ export function applyChoice(
   if (choice.handledBy) handleIncident(state, castTeammate(cast, choice.handledBy))
   if (event.kind === 'conversation') applyConversation(state, castTeammate(cast, event.with ?? ''), distracted)
 
-  if (event.handler) runHandler(state, event.handler, choice)
+  if (event.handler) runHandler(state, event, cast, choice)
 
   state.causes.push({ month: state.month, eventId: event.id, choiceId: choice.id, cause, cast, score })
   return state

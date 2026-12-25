@@ -118,7 +118,7 @@ export default {
 - **Effects:** start with `budget`, `publicTrust`, `stress`, `security`, `reveal`, `trust`, `strain`, `skill`, `busy`, `remember`, `forget`, `schedule` and `end`. Keep the total to about 15. Any effect may carry an `if` condition.
 - **`schedule`** sets a fact after a number of months. This is how consequences return later without one event naming another.
 - **`busy`** marks a teammate or the player as heavily involved this month, so they get no quiet-month relief.
-- **Custom handlers:** only for scenes the format cannot express. The demo may have at most three. Two are planned: the resignation and the final review.
+- **Custom handlers:** only for scenes the format cannot express. The demo may have at most five events that use one: the four resignation scenes (two for the lead) and the final review.
 
 ### Roles
 
@@ -506,7 +506,11 @@ Wrap the game in Electron, move saves to files and build a Windows installer. If
 
 ## Quitting
 
-At each month end, Nadia or Tomas quits after 2 month ends in a row near breaking (strain 60 or more), or 2 in a row with broken trust (20 or less) while worn out or worse (strain 45 or more). The incident lead leaves only through the resignation, under the rule in Steve's numbers. A departure sets the teammate's `quit` fact, counts as "a teammate has left" in the verdict, and no choice can require anything of someone who has gone. In practice it first happens going into month 6; any earlier month that names them would need new wording.
+In a month someone leaves, nobody else's trust rises: each ends the month at no more than they began it, and drops stand.
+
+At each month end, Nadia or Tomas resigns after 2 month ends in a row near breaking (strain 60 or more), or 2 in a row with broken trust (20 or less) while worn out or worse (strain 45 or more). The lead's departure also makes anyone with broken trust resign. The incident lead resigns only under the rule in Steve's numbers.
+
+Each plays a scene before the next month starts. A deal to stay costs 2 budget and works at trust 40 or more; a refused deal costs stress. Otherwise they are thanked or blamed, and leave. A departure sets the teammate's `quit` fact, counts as "a teammate has left" in the verdict, and no choice can require anything of someone who has gone.
 
 ## Upcoming work: what player stress does
 

@@ -71,13 +71,13 @@ describe('Phase 1A content format', () => {
       structuredClone(storyExample),
       structuredClone(poolExample),
       structuredClone(conversationExample),
-      { ...structuredClone(storyExample), id: 'handler-four', handler: 'finalReview' as const },
+      ...['four', 'five', 'six'].map((n) => ({ ...structuredClone(storyExample), id: `handler-${n}`, handler: 'finalReview' as const })),
     ]
     broken[0].handler = 'resignation'
     broken[1].handler = 'resignation'
     broken[2].handler = 'finalReview'
     const errors = validateEvents(broken)
-    expect(errors.some((error) => error.includes('More than 3 custom handlers'))).toBe(true)
+    expect(errors.some((error) => error.includes('More than 5 custom handlers'))).toBe(true)
   })
 
   test('content check requires conversations to say who they are with', () => {

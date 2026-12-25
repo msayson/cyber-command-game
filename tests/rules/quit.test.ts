@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest'
 import { contentVersion, events } from '../../src/content'
 import { monthEnd } from '../../src/content/ui'
 import { advanceMonth, castEvent, createInitialState, matchesCondition, type GameState } from '../../src/sim'
-import { newSession, proceed, scene } from '../../src/ui/session'
+import { choose, newSession, proceed, scene } from '../../src/ui/session'
 
 /** Runs month ends with a teammate held at the given numbers. */
 function months(count: number, id: 'steve' | 'nadia' | 'tomas', trust: number, strain: number, state = createInitialState(1, contentVersion)) {
@@ -27,8 +27,8 @@ describe('quitting', () => {
   ])('%s', (_, count, trust, strain, gone) => {
     for (const id of ['nadia', 'tomas'] as const) {
       const state = months(count, id, trust, strain)
-      expect(state.teammates[id].left).toBe(gone)
-      expect(Boolean(state.facts[`${id}.quit`])).toBe(gone)
+      // They resign; the scene decides whether they go.
+      expect(Boolean(state.facts[`${id}.resigning`])).toBe(gone)
     }
   })
 
@@ -47,9 +47,10 @@ describe('quitting', () => {
     let session = newSession(1)
     Object.assign(session.state.teammates.tomas, { strain: 90, nearBreakingMonths: 1 })
     session.state.busy.teammates.tomas = true
-    session.state.causes = events.filter((event) => event.id.startsWith('talk-') || event.kind === 'story')
+    session.state.causes = events.filter((event) => event.id.startsWith('talk-') || (event.kind === 'story' && !event.handler))
       .map((event) => ({ month: 1, eventId: event.id, choiceId: '', cause: '', cast: {}, score: 0 }))
     session = proceed({ ...session, view: { kind: 'result', title: '', choice: '', result: '', reactions: [] } })
+    session = proceed(choose(session, 'conciliatory'))
     expect(session.view.kind).toBe('month-end')
     expect(scene(session)!.paragraphs).toContain(monthEnd.quit.replace('{name}', 'Tomas'))
   })

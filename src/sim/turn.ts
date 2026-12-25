@@ -106,7 +106,7 @@ function checkResignation(state: GameState): void {
   }
 }
 
-/** The incident lead doesn't simply quit: see checkResignation. */
+/** Raises a resignation for the month end. The incident lead has their own rule: see checkResignation. */
 function checkQuitting(state: GameState): void {
   const { quit, departureTrust } = balance
   for (const id of teammateIds) {
@@ -116,8 +116,7 @@ function checkQuitting(state: GameState): void {
     const estranged = mate.trust <= departureTrust && mate.strain >= quit.brokenTrustStrain
     mate.estrangedMonths = estranged ? mate.estrangedMonths + 1 : 0
     if (mate.nearBreakingMonths >= quit.nearBreakingMonths || mate.estrangedMonths >= quit.brokenTrustMonths) {
-      mate.left = true
-      state.facts[`${id}.${ruleFacts.quit}`] = true
+      state.facts[`${id}.${ruleFacts.resigning}`] = true
     }
   }
 }
@@ -143,6 +142,10 @@ export function advanceMonth(state: GameState): void {
   state.busy = { player: false, teammates: {} }
   if (state.month < 6) state.month += 1
   processScheduledFacts(state)
+  for (const mate of Object.values(state.teammates)) {
+    mate.startTrust = mate.trust
+    mate.startLeft = mate.left
+  }
 }
 
 /** Play from the current month to the end of month 6, or until the game ends. */
