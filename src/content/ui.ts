@@ -17,7 +17,7 @@ export const intro = {
       heading: 'Six months to prove it',
       paragraphs: [
         'Steve has led the incident desk for longer than the office has had its current name. Nadia keeps the partners talking to you. Tomas joined last spring and still writes everything down.',
-        'You have six months of probation. Then a board decides whether you stay. It will ask how safe the sectors are, whether the public trusts you, who is still on your team and how they are holding up.',
+        'You have six months of probation. Then the board decides whether you stay. It will ask how safe the sectors are, whether the public trusts you, who is still on your team and how they are holding up.',
         'Every choice costs something: money, goodwill, your own nerves, or somebody on your team.',
       ],
       button: 'Take the job',
