@@ -28,7 +28,6 @@ Commands: `npm run dev`, `npm run build`, `npm test`, `npm run e2e`, `npm run si
 
 ### Finish Phase 3
 
-- Time a full run: it should take 20-30 minutes at normal reading speed.
 - **Human task:** rewrite events 1, 10, 11A and 6 and mark them `final`, keeping the role tokens in event 6. Edit the rest for voice and check that the security details ring true.
 
 ### Phase 4: Fun test (the agent cannot do this)
@@ -48,12 +47,6 @@ One subphase at a time. Keep the rules unchanged. Each must still pass all earli
 - **5E: SVG map.** Place the three sectors on a map in the sector strip and mark the one an event concerns. **Done when:** new players understand the map without explanation.
 - **5F: Sound.** A few short cues (new event, month end, verdict) with a mute control that is remembered. **Done when:** the game is complete and understandable with sound off.
 
-### Phase 6: PC version (only after Phase 5)
-
-Wrap the game in Electron, move saves to files and build a Windows installer. If releasing on Steam, add Steamworks and disclose any AI-generated art or story text that players see.
-
-**Done when:** it installs and runs offline on a clean Windows PC.
-
 ## Growing past the demo (only after passing Phase 4)
 
 - **Content mix:** about 10% signature scenes written by you, 30% reactive events you edit heavily, and 60% short routine events.
@@ -64,4 +57,4 @@ Wrap the game in Electron, move saves to files and build a Windows installer. If
 
 ## Out of scope for the demo
 
-The full five-year term, recruiting, revenue, partnerships, consoles, multiplayer, live AI dialogue, and more than three teammates (the deputy is an effect, not a character).
+The full five-year term, recruiting, revenue, partnerships, consoles, live dialogue, and more than three teammates (the deputy is an effect, not a character).
