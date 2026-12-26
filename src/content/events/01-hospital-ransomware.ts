@@ -7,7 +7,7 @@ export default eventSchema.parse({
   title: 'Ransomware on day one',
   when: { month: [1, 1] },
   cast: { lead: 'incidentLead', partner: 'partnerLead', junior: 'junior' },
-  text: 'Your first morning, 7:40. St. Brannoch Regional Hospital has lost its patient records system to ransomware. Screens on every ward show the same demand and a clock that started at 96 hours. The note says patient records were copied too. If so, the hospital has 60 days at most to tell patients and federal health regulators.\n\nThe hospital has called the FBI and switched to paper. Ambulances are being sent to the next town. Their chief executive is on line two and would like to know who is in charge.\n\n{lead} is already standing, headset on, waiting for you to say something. {partner} is looking for the hospital\'s press officer. {junior} has opened a new notebook and written the date.',
+  text: 'Your first morning, 7:40am. St. Brannoch Regional Hospital has lost its patient records system to ransomware. Screens on every ward show the same demand and a clock that started at 96 hours. The note says patient records were copied too. If so, the hospital has 60 days at most to tell patients and federal health regulators.\n\nThe hospital has called the FBI and switched to paper. Ambulances are being sent to the next town. Their chief executive is on line two and would like to know who is in charge.\n\n{lead} is already standing, headset on, waiting for you to say something. {partner} is looking for the hospital\'s press officer. {junior} has opened a new notebook and written the date.',
   choices: [
     {
       id: 'lead-leads',
@@ -35,7 +35,7 @@ export default eventSchema.parse({
       id: 'coordinate-team',
       label: 'Coordinate as a team',
       tradeoff: 'Slower to start, and everyone gets a late night. The hospital sees a whole office behind it.',
-      result: 'Everyone takes a piece. {lead} works containment, {partner} keeps the hospital and the press office calm, {junior} keeps the log, and you make the decisions that need a signature. The first hour is untidy. By the third it looks like a team that has met before.',
+      result: 'Everyone takes a piece. {lead} works containment, {partner} keeps the hospital and the press office calm, {junior} keeps the log, and you make the decisions that need a signature. The first hour is messy. By the third it looks like a team that has met before.',
       cause: 'You ran the day-one ransomware as a team.',
       requires: { value: { name: 'stress', below: 75 } },
       effects: [
