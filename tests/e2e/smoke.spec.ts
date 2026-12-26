@@ -25,7 +25,7 @@ async function play(page: Page, picks: Picks, talkTo: string): Promise<string[]>
       const wanted = event.locator(`[data-choice="${picks[id]}"]:enabled`)
       await ((await wanted.count()) ? wanted : event.locator('[data-choice]:enabled').first()).click()
     } else if (await page.locator('[data-conversation]').count()) {
-      const wanted = page.locator(`[data-conversation="${talkTo}"]`)
+      const wanted = page.locator('[data-conversation]', { has: page.getByText(talkTo, { exact: true }) })
       await ((await wanted.count()) ? wanted : page.locator('[data-conversation]').first()).click()
     } else {
       await page.locator('[data-continue]').click()
@@ -61,7 +61,7 @@ test('the opening introduces the team on its second page', async ({ page }, info
 
 test('a run through the resignation', async ({ page }) => {
   await page.goto('/?seed=1')
-  const seen = await play(page, againstTheLead, 'nadia')
+  const seen = await play(page, againstTheLead, 'Nadia')
   expect(seen).toContain('resignation')
   expect(seen).not.toContain('weakest-sector-turns')
   await expect(review(page)).toContainText('What the board remembers')
@@ -69,7 +69,7 @@ test('a run through the resignation', async ({ page }) => {
 
 test('a run where the lead stays', async ({ page }) => {
   await page.goto('/?seed=1')
-  const seen = await play(page, forTheLead, 'steve')
+  const seen = await play(page, forTheLead, 'Steve')
   expect(seen).toContain('weakest-sector-turns')
   expect(seen).not.toContain('resignation')
   await expect(review(page)).toContainText('What the board remembers')

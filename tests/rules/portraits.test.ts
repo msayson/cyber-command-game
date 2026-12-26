@@ -62,6 +62,28 @@ describe('who is on stage', () => {
     expect(shown.cast).toEqual(['steve', 'nadia', 'tomas'])
   })
 
+  test.each([2, 3, 4, 5])('month %i lists people to talk to in team order', (value) => {
+    const names = teammateIds.map((id) => teammates[id].name as string)
+    for (const roles of [undefined, swapped]) {
+      const session = newSession(1)
+      if (roles) session.state = createInitialState(1, session.state.contentVersion, roles)
+      session.state.month = value
+      session.state.causes = events.filter((item) => item.kind !== 'conversation')
+        .map((item) => ({ month: value, eventId: item.id, choiceId: '', cause: '', cast: {}, score: 0 }))
+      const shown = scene({ ...session, view: { kind: 'decide', conversationId: null } })!
+      if (shown.type !== 'conversations') throw new Error('Expected the conversation picker')
+      const listed = shown.options.map((option) => option.with)
+      expect(listed.length).toBeGreaterThan(1)
+      expect(listed).toEqual(names.filter((name) => listed.includes(name)))
+      expect(shown.cast.map((id) => teammates[id].name)).toEqual(listed)
+    }
+  })
+
+  test('month end lists everyone in team order', () => {
+    const shown = scene({ ...newSession(1), view: { kind: 'month-end', month: 1, notes: [], moved: {} } })!
+    expect(shown.reactions!.map((item) => item.id)).toEqual(['steve', 'nadia', 'tomas'])
+  })
+
   test('a briefing shows the teammates it names', () => {
     expect(onStage({ kind: 'briefing' }, month(1))).toEqual(['steve'])
     expect(onStage({ kind: 'briefing' }, month(6))).toEqual([])

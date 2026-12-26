@@ -338,7 +338,10 @@ export function scene(session: Session): Scene | undefined {
       const event = pending(session)
       if (event) return eventScene(state, event)
       const open = availableConversations(state, events).map((item) => ({ item, cast: castEvent(state, item) }))
-      const present = new Set(open.map(({ item, cast }) => castTeammate(cast, item.with ?? '')))
+      const partner = ({ item, cast }: (typeof open)[number]) => castTeammate(cast, item.with ?? '')
+      // Events come in file order. Show people in team order, as everywhere else.
+      open.sort((a, b) => teammateIds.indexOf(partner(a)) - teammateIds.indexOf(partner(b)))
+      const present = new Set(open.map(partner))
       return {
         type: 'conversations',
         ...conversationPicker,
