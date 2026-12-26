@@ -35,6 +35,7 @@ export function applyChoice(
   // Judged on how the player walked in, not on what this talk does to them.
   const distracted = isDistracted(state)
 
+  const publicTrustBefore = state.publicTrust
   state.budget -= choice.cost ?? 0
   let score = 0
   for (const effect of choice.effects) {
@@ -48,6 +49,9 @@ export function applyChoice(
 
   if (event.handler) runHandler(state, event, cast, choice)
 
-  state.causes.push({ month: state.month, eventId: event.id, choiceId: choice.id, cause, cast, score })
+  const publicTrust = state.publicTrust - publicTrustBefore
+  state.causes.push({
+    month: state.month, eventId: event.id, choiceId: choice.id, cause, cast, score, ...(publicTrust !== 0 && { publicTrust }),
+  })
   return state
 }

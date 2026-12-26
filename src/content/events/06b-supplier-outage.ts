@@ -30,7 +30,6 @@ export default eventSchema.parse({
       result: 'Payroll goes out on time. The hospital group spends two weeks building staff schedules on whiteboards and cancels clinics it cannot staff. {partner} thinks you listened, and the Courier thinks you chose badly.',
       cause: 'You put the schools ahead of the hospitals when a supplier went down.',
       effects: [
-        { type: 'publicTrust', size: '-small', if: { sectors: [{ sector: 'hospitals', below: 2 }] } },
         { type: 'security', sector: 'hospitals', amount: -1 },
         { type: 'strain', who: 'partner', size: 'small' },
         { type: 'busy', who: 'partner' },

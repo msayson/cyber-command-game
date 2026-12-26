@@ -214,8 +214,23 @@ export const pause = {
   aggrieved: 'What gave them pause was {names}, still at work and not ready to forgive you.',
 }
 
+/** Says why the player was dismissed: one sentence for each problem the board found. */
+export const dismissal = {
+  one: 'The letter on top of it gives one reason.',
+  several: 'The letter on top of it gives the reasons.',
+  public: 'You lost the public\'s trust.',
+  /** Low, but not low enough to end it alone. */
+  publicWeak: 'The public was losing trust in you.',
+  exposed: 'You left {names} exposed.',
+  left: 'You lost {names}.',
+  team: 'You lost the trust of your team.',
+  worn: 'You wore {names} to the edge.',
+  aggrieved: 'You broke faith with {names}.',
+}
+
 export const reviewText = {
   causes: 'What the board remembers',
+  publicCauses: 'What cost you the public\'s trust',
   sectors: 'Where each sector stands',
   sectorLine: '{sector}: {level}.',
   left: '{name} is no longer on the team.',

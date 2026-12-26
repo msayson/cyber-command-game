@@ -54,6 +54,7 @@ export const saveEnvelopeSchema = z.object({
       cause: z.string(),
       cast: z.record(z.string(), z.union([teammateId, sectorId])),
       score: z.number(),
+      publicTrust: z.number().optional(),
     })),
     busy: z.object({
       player: z.boolean(),

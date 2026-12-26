@@ -441,6 +441,8 @@ describe('the door left open', () => {
 
   test.each(doors)('%s: every answer is free, costs something and leaves the lead alone', (sector) => {
     const item = byId(`open-door-${sector}`)
+    // The public forgives more when it is the schools.
+    const least: Record<string, number> = sector === 'schools' ? { 'shut-down': 10, 'keep-running': 15 } : {}
     for (const level of [1, 2]) {
       for (const option of item.choices) {
         const state = createInitialState(1)
@@ -455,7 +457,7 @@ describe('the door left open', () => {
         const publicCost = before.publicTrust - state.publicTrust
         const strainCost = state.teammates.nadia.strain - before.teammates.nadia.strain
           + state.teammates.tomas.strain - before.teammates.tomas.strain
-        expect(publicCost + strainCost + 10 * (level - state.sectors[sector].level), option.id).toBeGreaterThanOrEqual(20)
+        expect(publicCost + strainCost + 10 * (level - state.sectors[sector].level), option.id).toBeGreaterThanOrEqual(least[option.id] ?? 20)
       }
     }
   })

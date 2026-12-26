@@ -4,7 +4,7 @@ import { contentVersion, events, teammates } from '../content'
 import type { GameEvent } from '../content/schema'
 import type { TeammateId } from '../content/team'
 import {
-  briefings, burnout, conversationDistracted, conversationPicker, intro, labels, memo, teamGone, monthEnd, pause, reactionText, reviewText, sectorNames, sectorWords, unfunded, verdicts,
+  briefings, burnout, conversationDistracted, conversationPicker, intro, dismissal, labels, memo, teamGone, monthEnd, pause, reactionText, reviewText, sectorNames, sectorWords, unfunded, verdicts,
 } from '../content/ui'
 import {
   advanceMonth,
@@ -22,6 +22,7 @@ import {
   isDistracted,
   matchesCondition,
   nextEvent,
+  publicTrustCosts,
   renderText,
   reviewProblems,
   sectorIds,
@@ -357,12 +358,18 @@ export function scene(session: Session): Scene | undefined {
     case 'review': {
       if (state.ending === 'burnout' || state.ending === 'teamGone') return gameOverScene(state)
       const { verdict, causes } = finalReview(structuredClone(state))
+      const problems = reviewProblems(state)
+      // Quote what the board held against the player: public trust, if that was part of it.
+      const overPublic = verdict === 'fired' && problems.some((problem) => problem.kind === 'public')
+      const [opening, ...rest] = verdicts[verdict].paragraphs
       return withReactions(page(verdicts[verdict].title, [
-        ...verdicts[verdict].paragraphs,
+        opening,
+        ...(verdict === 'fired' ? [dismissalLine(state, problems)] : []),
+        ...rest,
         ...(verdict === 'extended' ? [pauseLine(state)] : []),
         ...teammateIds.filter((id) => state.teammates[id].left).map((id) => fill(reviewText.left, { name: teammates[id].name })),
-        reviewText.causes,
-        ...causes.map((cause) => cause.cause),
+        overPublic ? reviewText.publicCauses : reviewText.causes,
+        ...(overPublic ? publicTrustCosts(state) : causes).map((cause) => cause.cause),
         reviewText.sectors,
         ...sectorIds.map((id) => fill(reviewText.sectorLine, { sector: sectorNames[id], level: sectorWords[state.sectors[id].level - 1] })),
         // The last choice's result carries the unresolved hint.
@@ -385,6 +392,19 @@ function pauseLine(state: GameState): string {
   if (!('teammates' in problem)) return pause[problem.kind]
   const key = problem.kind === 'left' && problem.teammates.length > 1 ? 'leftSeveral' : problem.kind
   return fill(pause[key], { names: listed(problem.teammates.map((id) => teammates[id].name)) })
+}
+
+/** Why the board let the player go, with every problem it found. */
+function dismissalLine(state: GameState, problems: ReturnType<typeof reviewProblems>): string {
+  const reasons = problems.map((problem) => {
+    if (problem.kind === 'public') {
+      return state.publicTrust < balance.review.firedBelowPublicTrust ? dismissal.public : dismissal.publicWeak
+    }
+    if ('sectors' in problem) return fill(dismissal.exposed, { names: listed(problem.sectors.map((id) => sectorNames[id].toLowerCase())) })
+    if (!('teammates' in problem)) return dismissal[problem.kind]
+    return fill(dismissal[problem.kind], { names: listed(problem.teammates.map((id) => teammates[id].name)) })
+  })
+  return [reasons.length > 1 ? dismissal.several : dismissal.one, ...reasons].join(' ')
 }
 
 /** No verdict: the game ended before the board could give one. */

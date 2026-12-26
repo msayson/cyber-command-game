@@ -29,6 +29,8 @@ export interface CauseEntry {
   cause: string
   cast: Cast
   score: number
+  /** What the choice did to public trust. Left out if nothing. */
+  publicTrust?: number
 }
 
 export interface ScheduledFact {

@@ -55,3 +55,10 @@ export function finalReview(state: GameState): Review {
   const causes = [...state.causes].sort((a, b) => b.score - a.score).slice(0, balance.review.quotedCauses)
   return { verdict: verdict(state), causes }
 }
+
+/** The choices that cost the most public trust, worst first. Ties keep the earlier choice first. */
+export function publicTrustCosts(state: GameState): CauseEntry[] {
+  const lost = (cause: CauseEntry) => cause.publicTrust ?? 0
+  return state.causes.filter((cause) => lost(cause) < 0)
+    .sort((a, b) => lost(a) - lost(b)).slice(0, balance.review.quotedCauses)
+}

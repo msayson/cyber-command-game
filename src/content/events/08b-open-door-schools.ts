@@ -33,7 +33,7 @@ export default eventSchema.parse({
         },
       ],
       effects: [
-        { type: 'publicTrust', size: '-severe' },
+        { type: 'publicTrust', size: '-medium' },
         { type: 'trust', who: 'partner', size: '-small' },
         { type: 'stress', size: 'small', if: { facts: ['partner.quit'] } },
       ],
@@ -45,9 +45,8 @@ export default eventSchema.parse({
       result: 'No school closes. It takes the technician nine days to shut the last way in. By then 270 pages are online: the names, phone numbers and home addresses of eleven thousand children. Four of them were on the list of children being kept from an abusive parent. Their families are moved that night. You sign the letters to the rest. They say the office judged this the lesser harm, which is true and doesn\'t help.',
       cause: 'You kept the schools open while children\'s records leaked.',
       effects: [
-        { type: 'publicTrust', size: '-medium', if: { sectors: [{ sector: 'schools', below: 2 }] } },
         { type: 'security', sector: 'schools', amount: -1 },
-        { type: 'publicTrust', size: '-medium' },
+        { type: 'publicTrust', size: '-large' },
       ],
     },
     {

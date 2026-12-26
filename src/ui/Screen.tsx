@@ -14,7 +14,7 @@ interface Props {
   onContinue: () => void
 }
 
-const headings = new Set([reviewText.causes, reviewText.sectors, memo.heading])
+const headings = new Set([reviewText.causes, reviewText.publicCauses, reviewText.sectors, memo.heading])
 
 const arrowWords = (label: string, change: number) =>
   (change > 0 ? changeWords.up : change < -1 ? changeWords.fell : changeWords.down).replace('{label}', label)

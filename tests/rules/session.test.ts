@@ -32,6 +32,60 @@ function words(session: Session): string {
   throw new Error('Nothing on screen')
 }
 
+describe('a dismissal says why', () => {
+  type State = Session['state']
+  const cause = (text: string, score: number, publicTrust?: number) =>
+    ({ month: 4, eventId: text, choiceId: '', cause: text, cast: {}, score, publicTrust })
+  function dismissed(change: (state: State) => void) {
+    const session = newSession(1)
+    session.state.publicTrust = 60
+    for (const sector of Object.values(session.state.sectors)) sector.level = 2
+    for (const mate of Object.values(session.state.teammates)) Object.assign(mate, { trust: 60, strain: 20 })
+    session.state.causes = [cause('Big, no loss', 90), cause('Gain', 80, 10), cause('Small loss', 5, -5), cause('Worst loss', 20, -15), cause('Loss', 10, -10), cause('Late small loss', 70, -5)]
+    change(session.state)
+    const shown = scene({ ...session, view: { kind: 'review' } })!
+    expect(shown.title).toBe('Dismissed')
+    return shown.paragraphs
+  }
+  const quoted = (lines: string[], heading: string) =>
+    lines.slice(lines.indexOf(heading) + 1, lines.indexOf('Where each sector stands'))
+
+  test('public trust alone: one reason, and only what cost the most of it, worst first', () => {
+    const lines = dismissed((state) => { state.publicTrust = 25 })
+    expect(lines[1]).toBe("The letter on top of it gives one reason. You lost the public's trust.")
+    expect(lines).not.toContain('What the board remembers')
+    expect(quoted(lines, "What cost you the public's trust")).toEqual(['Worst loss', 'Loss', 'Small loss'])
+  })
+
+  test('every problem is named', () => {
+    const lines = dismissed((state) => {
+      state.publicTrust = 40
+      state.sectors.hospitals.level = 1
+      state.sectors.agencies.level = 1
+      state.teammates.steve.left = true
+      state.teammates.nadia.strain = 60
+      state.teammates.tomas.trust = 0
+    })
+    expect(lines[1]).toBe('The letter on top of it gives the reasons. The public was losing trust in you. You left hospitals and government agencies exposed. '
+      + 'You lost Steve. You lost the trust of your team. You wore Nadia to the edge. You broke faith with Tomas.')
+    expect(lines).toContain("What cost you the public's trust")
+  })
+
+  test('with the public content, it quotes the biggest choices as before', () => {
+    const lines = dismissed((state) => { state.teammates.steve.left = true; state.teammates.nadia.strain = 60 })
+    expect(lines[1]).not.toMatch(/public/)
+    expect(quoted(lines, 'What the board remembers')).toEqual(['Big, no loss', 'Gain', 'Late small loss'])
+  })
+
+  test('what each choice did to public trust survives a save', () => {
+    const last = run(3)
+    const { causes, publicTrust } = last.state
+    expect(causes.some((item) => (item.publicTrust ?? 0) < 0)).toBe(true)
+    expect(50 + causes.reduce((sum, item) => sum + (item.publicTrust ?? 0), 0)).toBe(publicTrust)
+    expect(load(store(last)).state.causes).toEqual(causes)
+  })
+})
+
 describe('an extended probation says what held the player back', () => {
   type State = Session['state']
   test.each<[string, (state: State) => void, string]>([
