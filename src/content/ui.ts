@@ -229,6 +229,8 @@ export const dismissal = {
 }
 
 export const reviewText = {
+  /** Closes the review when someone has left or the sectors are badly exposed. */
+  wrongThing: 'As you leave, a message arrives from an unknown sender. It has no subject line, one screenshot of your own staff directory and five words: "You fixed the wrong thing."',
   causes: 'What the board remembers',
   publicCauses: 'What cost you the public\'s trust',
   sectors: 'Where each sector stands',

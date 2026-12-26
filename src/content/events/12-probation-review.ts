@@ -14,7 +14,7 @@ export default eventSchema.parse({
       id: 'hear-verdict',
       label: 'Hear the verdict',
       tradeoff: 'You find out what the last six months added up to.',
-      result: 'As you leave, a message arrives from an unknown sender. It has no subject line, one screenshot of your own staff directory and five words: "You fixed the wrong thing."',
+      result: 'The chair opens the file at the first yellow tab.',
       cause: 'You faced your probation review.',
       effects: [
         { type: 'end', result: 'probation' },

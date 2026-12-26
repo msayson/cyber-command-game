@@ -86,6 +86,39 @@ describe('a dismissal says why', () => {
   })
 })
 
+describe('the message from an unknown sender', () => {
+  const sent = (lines: string[]) => lines.filter((text) => text.includes('You fixed the wrong thing'))
+  type Sector = 'hospitals' | 'schools' | 'agencies'
+  test.each<[string, Sector[], ('steve' | 'nadia' | 'tomas')[], number, boolean]>([
+    ['nothing exposed, everyone here', [], [], 60, false],
+    ['the same, dismissed over public trust', [], [], 25, false],
+    ['only hospitals exposed', ['hospitals'], [], 60, false],
+    ['only schools exposed', ['schools'], [], 25, false],
+    ['agencies exposed', ['agencies'], [], 60, true],
+    ['hospitals and schools exposed', ['hospitals', 'schools'], [], 60, true],
+    ['every sector exposed', ['hospitals', 'schools', 'agencies'], [], 60, true],
+    ['Steve gone', [], ['steve'], 60, true],
+    ['Tomas gone', [], ['tomas'], 25, true],
+  ])('%s', (_, exposed, gone, publicTrust, expected) => {
+    const session = newSession(1)
+    session.state.publicTrust = publicTrust
+    for (const [id, sector] of Object.entries(session.state.sectors)) sector.level = exposed.includes(id as Sector) ? 1 : 2
+    for (const mate of Object.values(session.state.teammates)) Object.assign(mate, { trust: 60, strain: 20 })
+    for (const id of gone) session.state.teammates[id].left = true
+    const { paragraphs } = scene({ ...session, view: { kind: 'review' } })!
+    expect(sent(paragraphs)).toHaveLength(expected ? 1 : 0)
+    if (expected) expect(sent(paragraphs)[0]).toBe(paragraphs.at(-1))
+  })
+
+  test('it never comes before the verdict', () => {
+    for (let seed = 0; seed < 20; seed += 1) {
+      run(seed, (session) => {
+        if (session.view.kind !== 'review') expect(sent([words(session)])).toEqual([])
+      })
+    }
+  })
+})
+
 describe('an extended probation says what held the player back', () => {
   type State = Session['state']
   test.each<[string, (state: State) => void, string]>([

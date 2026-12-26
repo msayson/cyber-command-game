@@ -372,8 +372,7 @@ export function scene(session: Session): Scene | undefined {
         ...(overPublic ? publicTrustCosts(state) : causes).map((cause) => cause.cause),
         reviewText.sectors,
         ...sectorIds.map((id) => fill(reviewText.sectorLine, { sector: sectorNames[id], level: sectorWords[state.sectors[id].level - 1] })),
-        // The last choice's result carries the unresolved hint.
-        lastResult(state),
+        ...(fixedWrongThing(state) ? [reviewText.wrongThing] : []),
       ], null), standing(state))
     }
   }
@@ -439,10 +438,10 @@ function advice(state: GameState): string[] {
   ]
 }
 
-function lastResult(state: GameState): string {
-  const last = state.causes.at(-1)
-  const option = events.find((event) => event.id === last?.eventId)?.choices.find((item) => item.id === last?.choiceId)
-  return last && option ? renderText(option.result, last.cast) : ''
+/** Someone has left, the agencies are Exposed, or at least two sectors are. */
+function fixedWrongThing(state: GameState): boolean {
+  const exposed = sectorIds.filter((id) => state.sectors[id].level <= 1)
+  return teammateIds.some((id) => state.teammates[id].left) || exposed.includes('agencies') || exposed.length >= 2
 }
 
 const storedSchema = z.object({ save: z.string(), view: viewSchema, monthStart: snapshotSchema })
