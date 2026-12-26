@@ -100,6 +100,8 @@ button:disabled { cursor: not-allowed; opacity: 0.55; }
 dl, dd { margin: 0; }
 .reading { display: flex; justify-content: space-between; gap: 8px; }
 .reading dt { color: var(--muted); }
+.team .reading { justify-content: flex-start; gap: 0.35em; }
+.team .reading dt::after { content: ":"; }
 .status { display: flex; flex-wrap: wrap; gap: 4px 22px; }
 .status .month { font-weight: 600; }
 .sectors { display: flex; align-items: center; gap: 24px; padding: 4px 14px; }
