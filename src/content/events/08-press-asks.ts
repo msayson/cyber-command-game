@@ -53,6 +53,7 @@ export default eventSchema.parse({
       ],
       effects: [
         { type: 'publicTrust', size: '-small' },
+        { type: 'stress', size: 'small' },
         { type: 'trust', who: 'lead', size: 'medium' },
       ],
     },

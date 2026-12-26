@@ -6,6 +6,8 @@ const conditionFields = z.object({
   month: z.array(z.number().int().min(1).max(6)).min(1).max(2).optional(),
   facts: z.array(z.string().min(1)).optional(),
   notFacts: z.array(z.string().min(1)).optional(),
+  /** At least one of these. */
+  anyFacts: z.array(z.string().min(1)).min(1).optional(),
   value: z.object({ name: z.enum(['budget', 'publicTrust', 'stress']), ...limit }).optional(),
   people: z.array(z.object({
     who: z.string().min(1),
@@ -13,6 +15,8 @@ const conditionFields = z.object({
     ...limit,
   })).min(1).optional(),
   sectors: z.array(z.object({ sector: z.string().min(1), ...limit })).min(1).optional(),
+  /** At least one of these. */
+  anySectors: z.array(z.object({ sector: z.string().min(1), ...limit })).min(1).optional(),
 })
 
 export const conditionSchema = conditionFields.refine(

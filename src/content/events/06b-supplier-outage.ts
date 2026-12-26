@@ -16,7 +16,6 @@ export default eventSchema.parse({
       result: 'The hospital group is back within days. The school districts run payroll from last month\'s spreadsheet and get it wrong for some hundreds of people. {partner} takes those calls, and does not quite forgive you for the order of the list.',
       cause: 'You put the hospitals ahead of the schools when a supplier went down.',
       effects: [
-        { type: 'publicTrust', size: '-small', if: { sectors: [{ sector: 'schools', below: 2 }] } },
         { type: 'security', sector: 'schools', amount: -1 },
         { type: 'strain', who: 'partner', size: 'small' },
         { type: 'busy', who: 'partner' },
@@ -44,7 +43,6 @@ export default eventSchema.parse({
       result: 'Both get through on manual workarounds. For two weeks nobody is properly watching the agency systems, and you take the overnight alerts yourself, reading what you can. A backlog builds that nobody will ever quite clear.',
       cause: 'You stripped the watch on the agencies to cover a supplier outage.',
       effects: [
-        { type: 'publicTrust', size: '-small', if: { sectors: [{ sector: 'agencies', below: 2 }] } },
         { type: 'security', sector: 'agencies', amount: -1 },
         { type: 'stress', size: 'small' },
         { type: 'trust', who: 'lead', size: '-small' },

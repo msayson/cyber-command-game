@@ -74,6 +74,7 @@ export function matchesCondition(state: GameState, cast: Cast, condition: GameCo
   const hasFact = (fact: string) => Boolean(state.facts[resolveFactName(cast, fact)])
   if (condition.facts && !condition.facts.every(hasFact)) return false
   if (condition.notFacts?.some(hasFact)) return false
+  if (condition.anyFacts && !condition.anyFacts.some(hasFact)) return false
   if (condition.value && !withinLimits(state[condition.value.name], condition.value)) return false
   for (const person of condition.people ?? []) {
     const { trust, strain, skill, left } = state.teammates[castTeammate(cast, person.who)]
@@ -81,9 +82,10 @@ export function matchesCondition(state: GameState, cast: Cast, condition: GameCo
     if (left) return false
     if (!withinLimits({ trust, strain, ...skill }[person.stat], person)) return false
   }
-  for (const item of condition.sectors ?? []) {
-    if (!withinLimits(state.sectors[castSector(cast, item.sector)].level, item)) return false
-  }
+  const sectorFits = (item: NonNullable<GameCondition['sectors']>[number]) =>
+    withinLimits(state.sectors[castSector(cast, item.sector)].level, item)
+  if (condition.sectors && !condition.sectors.every(sectorFits)) return false
+  if (condition.anySectors && !condition.anySectors.some(sectorFits)) return false
   return true
 }
 

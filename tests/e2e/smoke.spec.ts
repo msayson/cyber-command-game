@@ -9,6 +9,8 @@ const againstTheLead: Picks = {
 const forTheLead: Picks = {
   'hospital-ransomware': 'coordinate-team', 'fund-two-of-three': 'hospitals-schools', 'hospital-pushback': 'compromise',
   'train-junior': 'keep-working', 'benefits-breach': 'both-lead', 'press-asks': 'take-blame', 'gap-hit-deputy': 'outside-help',
+  // Taking the blame adds stress. An easier talk keeps the player from burning out.
+  'gone-quiet': 'offer-time',
 }
 
 const review = (page: Page) => page.locator('[data-screen="review"]')

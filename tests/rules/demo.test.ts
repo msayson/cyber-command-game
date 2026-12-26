@@ -408,24 +408,50 @@ describe.each([
     expect(state.budget).toBe(10)
   })
 
-  test.each(item?.choices.map((option) => option.id) ?? ['missing'])('%s costs public trust when the sector cannot fall further', (answer) => {
+  test.each(item?.choices.map((option) => option.id) ?? ['missing'])('%s costs the same public trust when the sector cannot fall further', (answer) => {
     const exposed = stateAt(1)
     const patchy = stateAt(2)
     for (const state of [exposed, patchy]) applyChoice(state, item, item.choices.find((option) => option.id === answer)!)
-    expect(exposed.publicTrust).toBe(patchy.publicTrust - 5)
+    expect(exposed.publicTrust).toBe(patchy.publicTrust)
   })
 })
 
-test('an untrained junior\'s shaky fix on the gateway flaw is noticed', () => {
+describe('the gateway flaw costs public trust by who is left to send', () => {
   const item = byId('gateway-flaw')
-  const publicTrust = (response: number) => {
+  // The sectors left alone, with the team whole and when it is short.
+  const leaves = {
+    'leave-hospitals': [['hospitals'], ['hospitals', 'agencies']],
+    'leave-schools': [['schools'], ['hospitals', 'schools']],
+    'leave-agencies': [['agencies'], ['schools', 'agencies']],
+  } as const
+  const cost = (id: string, gone: readonly ('nadia' | 'tomas')[], weak: readonly string[], level: number, response = 2) => {
     const state = createInitialState(1)
-    for (const sector of Object.values(state.sectors)) sector.level = 2
+    state.month = 4
+    for (const [sector, value] of Object.entries(state.sectors)) value.level = weak.includes(sector) ? level : 3
     state.teammates.tomas.skill.response = response
-    applyChoice(state, item, item.choices[0])
-    return state.publicTrust
+    for (const mate of gone) {
+      state.teammates[mate].left = true
+      state.facts[`${mate}.quit`] = true
+    }
+    const before = state.publicTrust
+    applyChoice(state, item, item.choices.find((option) => option.id === id)!)
+    return before - state.publicTrust
   }
-  expect(publicTrust(2)).toBe(publicTrust(3) - 5)
+  const teams = [[[], 5], [['nadia'], 10], [['tomas'], 10], [['nadia', 'tomas'], 20]] as const
+
+  describe.each(Object.entries(leaves))('%s', (id, [whole, short]) => {
+    test.each(teams)('without %j it costs %i, once, unless every sector left is Solid', (gone, expected) => {
+      const left: readonly string[] = gone.length ? short : whole
+      const covered = ['hospitals', 'schools', 'agencies'].filter((sector) => !left.includes(sector))
+      for (const response of [2, 3]) {
+        for (const level of [1, 2]) {
+          for (const sector of left) expect(cost(id, gone, [sector], level, response), sector).toBe(expected)
+          expect(cost(id, gone, left, level, response)).toBe(expected)
+          expect(cost(id, gone, covered, level, response)).toBe(0)
+        }
+      }
+    })
+  })
 })
 
 describe('the door left open', () => {

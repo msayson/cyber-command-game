@@ -53,7 +53,7 @@ function conditionChecks(
     }
   }
 
-  for (const fact of [...(value.facts ?? []), ...(value.notFacts ?? [])]) {
+  for (const fact of [...(value.facts ?? []), ...(value.notFacts ?? []), ...(value.anyFacts ?? [])]) {
     const resolved = resolveFact(fact, cast)
     if (!resolved) {
       errors.push(`${eventId}: unknown fact "${fact}" in a condition`)
@@ -67,7 +67,7 @@ function conditionChecks(
       errors.push(`${eventId}: unknown target "${person.who}" in a condition`)
     }
   }
-  for (const item of value.sectors ?? []) {
+  for (const item of [...(value.sectors ?? []), ...(value.anySectors ?? [])]) {
     if (!isSectorTarget(item.sector, cast)) {
       errors.push(`${eventId}: unknown sector "${item.sector}" in a condition`)
     }
@@ -77,7 +77,7 @@ function conditionChecks(
   const limits = [
     ...(value.value ? [{ ...value.value, min: 0, max: value.value.name === 'budget' ? Infinity : 100 }] : []),
     ...(value.people ?? []).map((item) => ({ ...item, min: 0, max: item.stat === 'trust' || item.stat === 'strain' ? 100 : 5 })),
-    ...(value.sectors ?? []).map((item) => ({ ...item, min: 1, max: 3 })),
+    ...[...(value.sectors ?? []), ...(value.anySectors ?? [])].map((item) => ({ ...item, min: 1, max: 3 })),
   ]
   for (const { above, below, min, max } of limits) {
     if (Math.max(min, (above ?? -Infinity) + 1) > Math.min(max, (below ?? Infinity) - 1)) {

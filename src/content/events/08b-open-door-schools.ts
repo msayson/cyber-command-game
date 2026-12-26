@@ -85,7 +85,7 @@ export default eventSchema.parse({
         { type: 'strain', who: 'junior', size: 'medium', if: { facts: ['partner.quit'] } },
         { type: 'strain', who: 'partner', size: 'medium', if: { facts: ['junior.quit'] } },
         // Nobody left to send: the job is done badly, and the reason gets out.
-        { type: 'publicTrust', size: '-large', if: { facts: ['partner.quit', 'junior.quit'] } },
+        { type: 'publicTrust', size: '-small', if: { facts: ['partner.quit', 'junior.quit'] } },
         { type: 'stress', size: 'large', if: { facts: ['partner.quit', 'junior.quit'] } },
         { type: 'busy', who: 'player', if: { facts: ['partner.quit', 'junior.quit'] } },
         { type: 'trust', who: 'partner', size: '-small' },
