@@ -190,3 +190,43 @@ test('the header shows the logo, matched to the colour scheme', async ({ page })
     expect(await logo.evaluate((img: HTMLImageElement) => img.currentSrc)).toContain(`/${file}`)
   }
 })
+
+const phones = { 'a phone': [390, 844], 'a small phone': [320, 568], 'a phone on its side': [844, 390] } as const
+
+for (const [name, [width, height]] of Object.entries(phones)) {
+  test.describe(`on ${name}`, () => {
+    test.use({ viewport: { width, height }, hasTouch: true, isMobile: true })
+
+    test('every screen fits the width and has buttons big enough to tap', async ({ page }) => {
+      await page.goto('/?seed=1')
+      for (let step = 0; step < 150; step += 1) {
+        const screen = await page.locator('[data-screen]').getAttribute('data-screen')
+        expect(await page.evaluate(() => document.documentElement.scrollWidth), screen!).toBeLessThanOrEqual(width)
+        const heights = await page.getByRole('button').evaluateAll((all) => all.map((item) => item.getBoundingClientRect().height))
+        expect(Math.min(...heights), screen!).toBeGreaterThanOrEqual(44)
+        if (await review(page).isVisible()) return
+        await page.locator('main button:enabled').first().tap()
+      }
+      throw new Error('No final review')
+    })
+
+    test('the status bar stays in view at the last choice', async ({ page }) => {
+      await firstEvent(page)
+      const status = page.locator('[data-region="status"]')
+      await page.locator('[data-choice]').last().scrollIntoViewIfNeeded()
+      await expect(page.locator('[data-choice]').last()).toBeInViewport({ ratio: 1 })
+      expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0)
+      await expect(status).toBeInViewport({ ratio: 1 })
+      await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+      await expect(status).toBeInViewport({ ratio: 1 })
+    })
+
+    test('starting over fits while it asks to confirm', async ({ page }, info) => {
+      await firstEvent(page)
+      await page.getByRole('button', { name: 'New game' }).tap()
+      await expect(page.getByRole('button', { name: 'Yes, start over' })).toBeInViewport({ ratio: 1 })
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+      await page.screenshot({ path: info.outputPath('confirm.png') })
+    })
+  })
+}

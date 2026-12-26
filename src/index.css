@@ -77,7 +77,10 @@ button {
   padding: 6px 14px;
   cursor: pointer;
 }
-button:hover:enabled { border-color: var(--accent); }
+/* A tap would leave the hover style stuck on. */
+@media (hover: hover) {
+  button:hover:enabled { border-color: var(--accent); }
+}
 button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 button:disabled { cursor: not-allowed; opacity: 0.55; }
 
@@ -106,11 +109,71 @@ dl, dd { margin: 0; }
 .sector .reading { display: block; }
 .sector-icon { flex: none; }
 
-@media (max-width: 820px) {
-  .game { height: auto; }
-  .layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
-  .scene { height: auto; }
-  .scene.with-cast { grid-template-columns: minmax(0, 1fr); }
+/* Phones, small tablets and phones on their side: the whole page scrolls, in one column. */
+@media (max-width: 820px), (max-height: 500px) {
+  /* The logo row's height, which scrolls away and leaves the status row stuck to the top. */
+  :root { --logo-row: 52px; scroll-padding-top: 60px; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  .game {
+    height: auto;
+    min-height: 100dvh;
+    padding: 0 max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  }
+  button { min-height: 44px; }
+
+  .game:not(.alone) header {
+    position: sticky;
+    top: calc(-1 * var(--logo-row));
+    z-index: 1;
+    display: grid;
+    grid-template-columns: auto auto;
+    grid-template-rows: var(--logo-row) auto;
+    gap: 0 8px;
+    padding: 0;
+    background: var(--bg);
+  }
+  .game:not(.alone) .logo { height: 36px; }
+  header > button, header div.confirm { justify-self: end; }
+  header div.confirm { gap: 6px; }
+  header div.confirm button { padding: 4px 8px; font-size: 14px; line-height: 1.2; }
+  .status {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    gap: 0 10px;
+    padding: max(6px, env(safe-area-inset-top)) 0 6px;
+    border-bottom: 1px solid var(--border);
+  }
+  .status .reading { display: block; }
+  .status .month { align-self: center; }
+
+  .layout, .alone .layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  .scene, .alone .scene { height: auto; max-height: none; overflow: visible; padding: 14px; }
+  .scene.with-cast { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .cast { position: static; grid-auto-flow: column; justify-content: start; }
-  .portrait.stage { width: 90px; }
+  .portrait.stage { width: 68px; }
+  .alone .portrait.stage { width: 84px; }
+
+  /* One row for each teammate, with the picture beside the words. */
+  .reactions { display: grid; gap: 10px; }
+  .reactions li { display: grid; grid-template-columns: 64px minmax(0, 1fr); column-gap: 14px; align-content: center; width: auto; max-width: 340px; text-align: left; }
+  .portrait.reaction { width: 64px; grid-row: 1 / span 4; }
+  .reactions dl.arrows { justify-content: start; }
+  .continue { width: 100%; }
+
+  .team { overflow: visible; }
+  .sectors { display: block; padding: 10px 14px; }
+  .sectors h2 { margin-bottom: 6px; }
+  .sectors dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .sector { flex-direction: column; gap: 4px; text-align: center; }
+}
+
+@media (max-width: 360px) {
+  .status { font-size: 12px; }
+}
+
+/* Compact but wide: the teammates sit side by side, so labels stay near their values. */
+@media (min-width: 600px) and (max-width: 820px), (min-width: 600px) and (max-height: 500px) {
+  .team { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 20px; }
+  .team > h2, .team > dl { grid-column: 1 / -1; }
 }
