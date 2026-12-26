@@ -26,7 +26,7 @@ export default eventSchema.parse({
       label: 'Tell them paying may be the quickest way back',
       tradeoff: 'The hospital is relieved, and so are you. The public will not like where the money went.',
       result: 'The hospital pays after its lawyers check what they can about sanctions. The key that arrives is slow and breaks some files, so the rebuild still takes weeks. The group says it has deleted its copy. Nobody can check. It leaks that your office said yes.',
-      cause: 'You advised the hospital that paying the ransom might be quickest.',
+      cause: 'You advised the hospital to pay the ransom, against FBI guidance.',
       effects: [
         { type: 'publicTrust', size: '-medium' },
         { type: 'stress', size: '-small' },
